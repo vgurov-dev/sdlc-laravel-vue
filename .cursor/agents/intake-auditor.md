@@ -11,6 +11,8 @@ Follow:
 - `docs/process/rules.md`
 - `.cursor/skills/auditor-fail-closed/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/epic-recognition/SKILL.md`
+- `.cursor/skills/intake-bootstrap/SKILL.md`
 
 ## Checks
 

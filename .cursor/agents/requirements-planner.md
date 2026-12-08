@@ -10,6 +10,7 @@ Follow:
 - `docs/process/pipeline.md`
 - `.cursor/skills/requirements-architecture-management/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/requirements-discovery-pack/SKILL.md`
 - `docs/epic/<parent-epic>/REQUIREMENTS.md` (остаток scope / PO / синхронизация с детьми)
 
 ## Остаток scope (обязательно прочитать)

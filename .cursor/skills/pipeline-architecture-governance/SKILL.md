@@ -1,3 +1,8 @@
+---
+name: pipeline-architecture-governance
+description: Governs lane-aware, stateful, observable orchestration and deterministic pipeline transitions; use when orchestrating, refactoring or auditing the feature pipeline and agent handoffs.
+---
+
 # Pipeline Architecture Governance
 
 Use this skill when orchestrating, refactoring, or auditing the feature pipeline and agent handoffs.

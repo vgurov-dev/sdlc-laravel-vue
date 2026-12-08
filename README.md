@@ -13,7 +13,7 @@
   agents/        37 агентов: триады planner / generator / auditor по доменам + pipeline-orchestrator
                  + on-demand (skill-factory, frontend-designer-coder, visual-qa-reviewer)
   rules/         10 правил Cursor (.mdc): docker compose, deploy-local-first, shell-scripts-durable, ...
-  skills/        55 навыков (SKILL.md): Laravel/Vue delivery, QA, security, design, infra, CI
+  skills/        63 навыка (SKILL.md): Laravel/Vue delivery, QA, security, design, infra, CI
   scripts/       ensure-docker.sh, install.sh, start.sh, prepare-env.sh  (окружение Cursor / Cloud Agent)
   mcp.json       MCP: Laravel Boost + Playwright (без секретов)
   environment.json   конфигурация окружения Cursor (порты app 8080, vite 5173)
@@ -25,9 +25,12 @@
 docs/
   process/       SSOT процесса: config.yaml (lanes, hard gates), pipeline.md, rules.md, glossary.md,
                  context-map.md, traceability.md, handoff-to-dev.md, infrastructure-triad.md,
-                 admin-panel-screens.md, process-kit-manifest.md, project-profile-schema.md, templates/
-  templates/     шаблоны артефактов по ролям (<domain>-<role>/...)
+                 admin-panel-screens.md, process-kit-manifest.md, project-profile-schema.md, templates/,
+                 principles.md, docflow.md, handoff-checklist.md, onboarding.md        (из AIDevWorkflow)
+                 epic-model.md, final-audit-and-process-feedback.md, schemas/          (опционально, из AIDevWorkflow)
+  templates/     шаблоны артефактов по ролям (<domain>-<role>/...), в т.ч. CONTEXT.md
   epic/          README.md и INDEX.md — место для эпиков (docs/epic/<epic>/...)
+  testops/       шаблоны TestOps: стратегия тестирования, merge/isolation, smoke-spec (из AIDevWorkflow)
 scripts/
   ci/            валидаторы процесса (+ self-tests), lint-shell-scripts.sh, pr-report-comment-bodies.sh
   dev/           laravel-boost-mcp.sh, quality-gates.sh
@@ -167,9 +170,32 @@ Filament-админка (`docs/process/admin-panel-screens.md`, правила A
 
 ---
 
+## Что пришло из AIDevWorkflow
+
+[`vgurov-dev/AIDevWorkflow`](https://github.com/vgurov-dev/AIDevWorkflow) (v0.6.0) — приватный stack-agnostic фреймворк, эволюционировавший из того же RivProject: абстрактные «core»-политики вместо Laravel-специфики, Python-CLI, SkillFactory (генерация стековых скиллов из профиля), адаптеры Cursor/Claude/Opencode. Кит остаётся **Cursor-native и Laravel/Vue-конкретным**; из AIDevWorkflow перенесено только то, что полезно без CLI и генерации.
+
+**Добавлено (новое):**
+
+| Что | Где |
+| --- | --- |
+| 8 абстрактных policy-скиллов: `epic-recognition`, `intake-bootstrap`, `requirements-discovery-pack`, `architecture-threat-boundaries`, `architecture-nfr-profile`, `implementation-contract-safety`, `change-integration`, `platform-security-baseline` (с секцией «Laravel + Vue mapping») | `.cursor/skills/`, подключены в `rules.md`, агентов и `AGENTS.example.md` |
+| Принципы и журнал решений (D-xx), doc-flow, handoff-чеклист (preflight ролей, owner touchpoints, PR-wave separation), onboarding | `docs/process/{principles,docflow,handoff-checklist,onboarding}.md` |
+| Модель epic → increment, recognition gate, charter/registry (опционально) | `docs/process/epic-model.md`, шаблоны `epic-charter.md`, `epic-index.md`, `recognition.yaml` |
+| Frozen candidate, final audit, неизменяемые риски + отдельные dispositions, process observations / feedback loop (опционально) | `docs/process/final-audit-and-process-feedback.md`, шаблоны `risk*.yaml`, `process-observation*.yaml`, `final-audit-review.yaml`, `evidence-manifest.yaml`, `process-report*` |
+| JSON Schemas для этих артефактов (проверены на шаблонах) | `docs/process/schemas/` |
+| TestOps-шаблоны (strategy, merge/isolation, smoke-spec) | `docs/testops/` |
+| Шаблон `CONTEXT.md` (discovery pack) | `docs/templates/requirements-planner/context.md` |
+| Проверка целостности `.cursor`: имена/описания skills и agents, все ссылки `.cursor/skills/<x>` существуют | `scripts/ci/validate-process-kit.py` (job `process-kit`) |
+
+**Слито в существующие скиллы:** `auditor-fail-closed` (acceptance + failure protocol), `qa-contract-verification`, `qa-nfr-checks`, `qa-regression-smoke-pack`, `qa-testing-workflow` (production-parity: БД как в проде, `uiState=error`, QA run evidence), `release-risk-closure` (immutable risk + отдельный disposition), `triad-agent-governance` (приоритет core-политики над проектными скиллами). У AIDevWorkflow более абстрактные версии `contracts-quality-gate`, `planner-scope-guardrails`, `runtime-evidence-pack`, `ux-heuristic-audit`, `visual-qa-gate`, `mockup-element-sverka`, `requirements-management`, `pipeline-architecture-governance`, `architecture-decision-engine`, `qa-bootstrap-gate`, `pre-commit-quality-gates`, `ui-*` — в ките оставлены более подробные Laravel/Vue-версии (по размеру и содержанию они богаче; новых политик в абстрактных версиях не найдено сверх уже слитого).
+
+**Намеренно не перенесено:** `automation/aidewf.py` (CLI на 2500 строк: init/generate/sync/check) и `skillfactory/` — это инструментарий другой архитектуры (вендоринг + генерация скиллов + adapters), дублирует валидаторы кита; `adapters/` (Claude/Opencode); `schemas/` `state/event/manifest/lock/installation-state/project-profile` (привязаны к CLI и модели client/deployment-инстансов); `modules/traceability` (упрощённая матрица — в ките более полная реализация `traceability.md` + `validate-traceability.py`); `onboarding/MIGRATION_FROM_RIVPROJECT.md`, `UPGRADE.md`, `adapters/reference/riv` (специфика миграции). Доменная модель AIDevWorkflow (`client`/`deployment`/`workflow`/`final_audit` как волны и instance-state) в `config.yaml` кита **не** вносилась — это потребовало бы переписать валидаторы; идеи доступны как опциональные модули.
+
+---
+
 ## Валидация кита
 
 - `actionlint` по `.github/workflows/*.yml` — без замечаний;
 - `shellcheck` через `scripts/ci/lint-shell-scripts.sh`; `bash -n` для всех `.sh`;
-- self-tests валидаторов: `python3 scripts/ci/validate-process-kit.py --run-self-tests`;
+- self-tests валидаторов и целостность `.cursor` (frontmatter, ссылки на skills): `python3 scripts/ci/validate-process-kit.py --run-self-tests`;
 - JSON (`.cursor/mcp.json`, `.cursor/environment.json`, `templates/laravel-app/*.json`) — валидны.

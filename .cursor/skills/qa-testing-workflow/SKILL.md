@@ -99,3 +99,11 @@ When one search client/service is shared by the **public search** and an **admin
 - Keep naming consistent per feature and scenario intent.
 - Prefer incremental updates over rewriting existing approved documentation.
 - After generator/auditor execution: **QA run evidence** from the **Cursor environment** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR. Fail closed without it.
+
+## Production-parity evidence (from AIDevWorkflow D-29)
+
+- **QA run evidence** = environment identity + `git rev-parse HEAD` + exact commands + pass/fail counts. Informal claims on shared stands are never sufficient.
+- SQL/storage integration checks must run on the **production DB engine**; SQLite/in-memory-only passes are insufficient when production uses PostgreSQL/MySQL.
+- UI integration checks assert the page does **not** render the catch-all error copy (`uiState=error`) — HTTP 200 alone proves nothing.
+- Skipping the frontend triad does not waive browser smoke when user-visible UI (including server-rendered/admin screens) is in scope; only an explicit owner-approved waiver does.
+- Defects found in owner (PO) visual review go to the QA triad first (reproduction + failing/gap test), then implementation — never into silent waivers.

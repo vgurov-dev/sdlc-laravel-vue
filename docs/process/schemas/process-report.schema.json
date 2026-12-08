@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdlc-laravel-vue.local/schemas/process-report.schema.json",
+  "title": "process report aggregation manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["process_report_manifest"],
+  "properties": {
+    "process_report_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "epic",
+        "candidate",
+        "generated_by",
+        "aggregation_mode",
+        "generated_at",
+        "active_auditors",
+        "reviews",
+        "verdict_aggregation",
+        "risks",
+        "process_observations",
+        "integrity"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "epic": {"$ref": "#/$defs/nonEmptyString"},
+        "candidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "immutable_revision", "evidence_manifest"],
+          "properties": {
+            "id": {"$ref": "#/$defs/nonEmptyString"},
+            "immutable_revision": {"$ref": "#/$defs/nonEmptyString"},
+            "evidence_manifest": {"$ref": "#/$defs/nonEmptyString"}
+          }
+        },
+        "generated_by": {"const": "pipeline-orchestrator"},
+        "aggregation_mode": {"const": "mechanical_no_judgment_changes"},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "active_auditors": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/nonEmptyString"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "reviews": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/reviewEntry"},
+          "minItems": 1
+        },
+        "verdict_aggregation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["approved", "rejected", "blocked"],
+          "properties": {
+            "approved": {"$ref": "#/$defs/verdictBucket"},
+            "rejected": {"$ref": "#/$defs/verdictBucket"},
+            "blocked": {"$ref": "#/$defs/verdictBucket"}
+          }
+        },
+        "risks": {
+          "type": "array",
+          "items": {
+            "$ref": "risk.schema.json#/$defs/risk"
+          }
+        },
+        "process_observations": {
+          "type": "array",
+          "items": {
+            "$ref": "process-observation.schema.json#/$defs/processObservation"
+          }
+        },
+        "integrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidate_identity_consistent",
+            "one_review_per_active_auditor",
+            "all_referenced_objects_included",
+            "source_manifest",
+            "verified_at"
+          ],
+          "properties": {
+            "candidate_identity_consistent": {"const": true},
+            "one_review_per_active_auditor": {"const": true},
+            "all_referenced_objects_included": {"const": true},
+            "source_manifest": {"$ref": "#/$defs/nonEmptyString"},
+            "verified_at": {"type": "string", "format": "date-time"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "reviewEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "auditor_id",
+        "review_id",
+        "artifact",
+        "verdict",
+        "included"
+      ],
+      "properties": {
+        "auditor_id": {"$ref": "#/$defs/nonEmptyString"},
+        "review_id": {
+          "type": "string",
+          "pattern": "^FAR-[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "artifact": {"$ref": "#/$defs/nonEmptyString"},
+        "verdict": {"enum": ["approved", "rejected", "blocked"]},
+        "included": {"const": true}
+      }
+    },
+    "verdictBucket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "source_review_ids"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 0},
+        "source_review_ids": {"$ref": "#/$defs/stringArray"}
+      }
+    }
+  }
+}

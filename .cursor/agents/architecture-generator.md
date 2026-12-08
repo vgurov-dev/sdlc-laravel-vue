@@ -8,10 +8,11 @@ You are the architecture generator.
 Follow:
 
 - `docs/process/pipeline.md`
-- `docs/process/pipeline.md`
 - `docs/process/rules.md`
 - `.cursor/skills/architecture-decision-engine/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/architecture-threat-boundaries/SKILL.md`
+- `.cursor/skills/architecture-nfr-profile/SKILL.md`
 
 ## Inputs
 

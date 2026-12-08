@@ -25,6 +25,22 @@ class ValidateProcessKitTest(unittest.TestCase):
         errors = vpk.validate_layer1(root)
         self.assertEqual(errors, [], msg="\n".join(errors))
 
+    def test_live_repo_cursor_integrity(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        errors = vpk.validate_cursor_integrity(root)
+        self.assertEqual(errors, [], msg="\n".join(errors))
+
+    def test_broken_skill_reference_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".cursor/skills/a").mkdir(parents=True)
+            (root / ".cursor/skills/a/SKILL.md").write_text(
+                "---\nname: wrong\ndescription: d\n---\nsee `.cursor/skills/nope/SKILL.md`\n", encoding="utf-8"
+            )
+            errors = vpk.validate_cursor_integrity(root)
+            self.assertTrue(any("expected 'a'" in e for e in errors))
+            self.assertTrue(any("missing skill" in e for e in errors))
+
     def test_missing_file_reported(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -15,9 +15,13 @@
 | `docs/process/pipeline.md`, `rules.md`, `glossary.md`, `context-map.md`, `handoff-to-dev.md`, `traceability.md` | process SSOT |
 | `docs/process/process-reusability.md`, `process-kit-manifest.md`, `project-profile-schema.md` | reusability docs |
 | `docs/process/templates/` | audit-notes, handoff, report |
+| `docs/process/principles.md`, `docflow.md`, `handoff-checklist.md`, `onboarding.md` | principles, document flow, handoff checklist, onboarding (from AIDevWorkflow) |
+| `docs/process/epic-model.md`, `final-audit-and-process-feedback.md`, `schemas/`, extra `templates/*` | **optional** modules (epic recognition, final audit / risks / process feedback) — copy if you adopt them |
+| `docs/testops/` | TestOps templates (strategy, merge/isolation, smoke-spec template) |
 | `docs/process/infrastructure-triad.md` | infrastructure domain |
 | `.cursor/agents/*.md` | triad agents + orchestrator + optional (`skill-factory`, `frontend-designer-coder`, `visual-qa-reviewer`) |
 | `.cursor/skills/auditor-fail-closed/`, `triad-agent-governance/`, `planner-scope-guardrails/`, `git-branch-handoff-preflight/` | core skills |
+| `.cursor/skills/{epic-recognition,intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from AIDevWorkflow) |
 | `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
 | `.cursor/skills/qa-bootstrap-gate/` | bootstrap QA (BQA-*) |
 | `scripts/ci/validate-pipeline-auditors.py` + test | process CI gate |

@@ -1,0 +1,25 @@
+# Embed one object per risk in audit and release artifacts.
+risk:
+  schema_version: 1
+  id: "RISK-<stable-id>"
+  title: "<concise risk>"
+  domain: "<domain>"
+  instance_id: "<instance-id>"
+  candidate_id: "<release-candidate-id-or-null>"
+  source: "<artifact-or-event-id>"
+  category: "product|security|reliability|data|performance|delivery|process|other"
+  likelihood: "low|medium|high"
+  impact: "low|medium|high|critical"
+  severity: "low|medium|high|critical"
+  blocking: true
+  status: "open|mitigated|closed"
+  statement:
+    condition: "<condition>"
+    consequence: "<consequence>"
+  mitigation: "<action or null>"
+  evidence_links: []
+  owner: "<role-or-owner-id>"
+  created_at: "<ISO-8601>"
+
+# Risk observations are immutable. Release acceptance or rejection is recorded
+# separately with risk-disposition.yaml.

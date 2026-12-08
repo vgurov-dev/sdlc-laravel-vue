@@ -1,3 +1,8 @@
+---
+name: triad-agent-governance
+description: Shared governance contract for every triad role (planner, generator, auditor): scope, handoff packets, evidence, verdicts, policy precedence.
+---
+
 # Triad Agent Governance
 
 Shared governance contract for all triad subagents (`planner`, `generator`, `auditor`).
@@ -157,3 +162,8 @@ blocking_reason: "Отсутствует evidence_links на REQUIREMENTS.md п�
 
 - **`fast`**: handoff-схема не отменяется; допускается короче `notes` и один объединённый evidence-файл, но `input_complete`/`output_complete` остаются осмысленными.
 - **`critical`**: каждый переход должен иметь явный `checked_by` и метку времени; при сомнении — `blocked`, а не «договоримся потом».
+
+## Policy precedence (from AIDevWorkflow)
+
+Stack/project skills (`laravel-*`, `vue-*`, `*-delivery`, `*-gate`) add execution detail but must not weaken role separation, evidence requirements, verdict rules or hard gates. If instructions conflict, the core policy wins: record the conflict and block execution. Never infer approval from silence; never advance a stage from chat-only claims.
+

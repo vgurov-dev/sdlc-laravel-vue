@@ -4,6 +4,9 @@
 Checks that all paths listed in docs/process/process-kit-manifest.md Layer 1
 exist in the repository. Optional: run CI validator self-tests.
 
+Also checks `.cursor` integrity: skill/agent frontmatter names and that every
+`.cursor/skills/<name>` reference resolves.
+
 Exit 0 when kit is complete. Exit 1 on missing paths.
 
 Usage:
@@ -14,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -32,12 +36,26 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/process/templates/audit-notes.md",
     "docs/process/templates/handoff.md",
     "docs/process/templates/report.md",
+    "docs/process/principles.md",
+    "docs/process/docflow.md",
+    "docs/process/handoff-checklist.md",
+    "docs/process/onboarding.md",
+    "docs/testops/TESTING_STRATEGY.md",
+    "docs/testops/MERGE_AND_ISOLATION.md",
     ".cursor/skills/auditor-fail-closed/SKILL.md",
     ".cursor/skills/triad-agent-governance/SKILL.md",
     ".cursor/skills/planner-scope-guardrails/SKILL.md",
     ".cursor/skills/git-branch-handoff-preflight/SKILL.md",
     ".cursor/skills/qa-bootstrap-gate/SKILL.md",
     ".cursor/skills/skill-factory/SKILL.md",
+    ".cursor/skills/epic-recognition/SKILL.md",
+    ".cursor/skills/intake-bootstrap/SKILL.md",
+    ".cursor/skills/requirements-discovery-pack/SKILL.md",
+    ".cursor/skills/architecture-threat-boundaries/SKILL.md",
+    ".cursor/skills/architecture-nfr-profile/SKILL.md",
+    ".cursor/skills/implementation-contract-safety/SKILL.md",
+    ".cursor/skills/change-integration/SKILL.md",
+    ".cursor/skills/platform-security-baseline/SKILL.md",
     "scripts/ci/validate-pipeline-auditors.py",
     "scripts/ci/test_validate_pipeline_auditors.py",
     "scripts/ci/project-profile-lint.py",
@@ -76,6 +94,58 @@ def validate_layer1(root: Path) -> list[str]:
     return errors
 
 
+_FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+_SKILL_REF_RE = re.compile(r"\.cursor/skills/([A-Za-z0-9._-]+)")
+_REF_SOURCES = (".cursor/agents", ".cursor/rules", ".cursor/skills", "docs/process", "docs/templates")
+_REF_FILES = ("AGENTS.example.md", "README.md")
+
+
+def _frontmatter(text: str) -> dict[str, str]:
+    m = _FRONTMATTER_RE.match(text)
+    if not m:
+        return {}
+    out: dict[str, str] = {}
+    for line in m.group(1).splitlines():
+        if ":" in line and not line.startswith((" ", "\t")):
+            k, v = line.split(":", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def validate_cursor_integrity(root: Path) -> list[str]:
+    """Skills/agents frontmatter and `.cursor/skills/<name>` references must resolve."""
+    errors: list[str] = []
+    skills_dir = root / ".cursor/skills"
+    skill_names = {p.name for p in skills_dir.iterdir() if p.is_dir()} if skills_dir.is_dir() else set()
+    for name in sorted(skill_names):
+        skill_md = skills_dir / name / "SKILL.md"
+        if not skill_md.is_file():
+            errors.append(f"skill `{name}` has no SKILL.md")
+            continue
+        fm = _frontmatter(skill_md.read_text(encoding="utf-8"))
+        if fm.get("name") != name:
+            errors.append(f"skill `{name}`: frontmatter name is {fm.get('name')!r}, expected {name!r}")
+        if not fm.get("description"):
+            errors.append(f"skill `{name}`: missing frontmatter description")
+    agents_dir = root / ".cursor/agents"
+    if agents_dir.is_dir():
+        for agent in sorted(agents_dir.glob("*.md")):
+            fm = _frontmatter(agent.read_text(encoding="utf-8"))
+            if fm.get("name") != agent.stem:
+                errors.append(f"agent `{agent.name}`: frontmatter name is {fm.get('name')!r}, expected {agent.stem!r}")
+    files: list[Path] = [root / f for f in _REF_FILES if (root / f).is_file()]
+    for src in _REF_SOURCES:
+        base = root / src
+        if base.is_dir():
+            files.extend(p for p in base.rglob("*") if p.is_file() and p.suffix in {".md", ".mdc", ".yaml", ".yml"})
+    for f in files:
+        for ref in sorted(set(_SKILL_REF_RE.findall(f.read_text(encoding="utf-8", errors="ignore")))):
+            ref = ref.rstrip(".")
+            if ref not in skill_names and not ref.startswith("<"):
+                errors.append(f"{f.relative_to(root)}: references missing skill `.cursor/skills/{ref}`")
+    return errors
+
+
 def run_self_tests(root: Path) -> list[str]:
     errors: list[str] = []
     for script in SELF_TESTS:
@@ -104,6 +174,7 @@ def main() -> int:
     root = repo_root()
 
     errors = validate_layer1(root)
+    errors.extend(validate_cursor_integrity(root))
     if args.run_self_tests:
         errors.extend(run_self_tests(root))
 

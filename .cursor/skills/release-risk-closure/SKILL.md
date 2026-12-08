@@ -57,6 +57,13 @@ Activate when release domain starts and before any final `done` pipeline closure
 - Missing risk disposition -> `blocked`.
 - Contradictory closure evidence -> `failed` with escalation path.
 
+## Immutable risks and separate dispositions (from AIDevWorkflow D-21/D-22)
+
+- The auditor-authored risk record is never rewritten. Acceptance / rejection / deferral by an authorized owner is a **separate append-only record** (`docs/process/templates/risk-disposition.yaml`) referencing the risk id; the risk itself follows `docs/process/templates/risk.yaml`.
+- "Mitigated" needs verified evidence — a future action is not a mitigation; business acceptance is not technical mitigation; never accept risk on behalf of an unauthorized party.
+- Generated/execution evidence never becomes the release decision itself. Never default to release.
+- For `critical` epics consider the optional frozen-candidate / final-audit flow: `docs/process/final-audit-and-process-feedback.md`.
+
 ## References
 
 - https://sre.google/sre-book/launch-checklist/

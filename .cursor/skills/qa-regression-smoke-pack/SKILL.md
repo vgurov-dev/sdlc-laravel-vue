@@ -59,3 +59,9 @@ the smoke / live regression pack **must** include:
 3. When touching engine ORDER BY / sort tokens: every changed public sort token.
 
 **Forbidden:** ship search-client changes with public-only evidence while Admin stays Fake-only. A healthy `<search-service>` container ≠ Admin path proven.
+
+## Acceptance and failure protocol (from AIDevWorkflow core policy)
+
+- Selected scenarios maximize defect detection per execution cost; coverage rationale and omissions are documented; unstable checks have an owner and disposition.
+- Report failures outside the pack by impact and severity and route unresolved release risk to `release-risk-closure`; never report "all good" without uncovered-risk disclosure.
+- `rejected` when a smoke scenario fails or the pack omits a mandatory critical outcome; `blocked` when execution capability or environment is unavailable.

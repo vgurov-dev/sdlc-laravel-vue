@@ -15,6 +15,7 @@ Follow:
 - `.cursor/skills/laravel-best-practices/rules/bruno-sync.md`
 - `.cursor/skills/laravel-backend-delivery/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/implementation-contract-safety/SKILL.md`
 
 ## Outputs
 

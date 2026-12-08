@@ -8,8 +8,9 @@ You are the architecture planner.
 Follow:
 
 - `docs/process/pipeline.md`
-- `docs/process/pipeline.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/architecture-threat-boundaries/SKILL.md`
+- `.cursor/skills/architecture-nfr-profile/SKILL.md`
 
 ## Inputs
 

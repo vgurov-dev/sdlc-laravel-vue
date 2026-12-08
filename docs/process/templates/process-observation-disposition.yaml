@@ -1,0 +1,12 @@
+process_observation_disposition:
+  schema_version: 1
+  observation_id: "PO-<stable-id>"
+  decision: "approved|rejected|deferred"
+  actor: "<process-owner-id>"
+  occurred_at: "<ISO-8601>"
+  evidence: "<decision evidence path or event id>"
+  workflow_trigger_required: false
+
+# This artifact is append-only and never edits the source observation.
+# When workflow_trigger_required is true, the orchestrator creates a separate
+# process_feedback_approved trigger that references this disposition.

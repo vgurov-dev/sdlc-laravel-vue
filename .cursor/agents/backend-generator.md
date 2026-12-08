@@ -18,6 +18,8 @@ Follow:
 - `.cursor/skills/design-concept-compliance/SKILL.md` — when touching `app/Filament/**` or `AdminPanelProvider`
 - `.cursor/skills/git-branch-handoff-preflight/SKILL.md` — **before** handoff to `backend-auditor`, commit all work on the feature branch and **`git push`** to origin; downstream roles must see changes on remote; if uncommitted or unpushed, **blocked** (see skill).
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/implementation-contract-safety/SKILL.md`
+- `.cursor/skills/change-integration/SKILL.md`
 
 ## Outputs
 

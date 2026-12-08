@@ -13,6 +13,7 @@ Follow:
 - `docs/process/infrastructure-triad.md`
 - `.cursor/skills/planner-scope-guardrails/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/platform-security-baseline/SKILL.md`
 - `.cursor/skills/architecture-decision-engine/SKILL.md` when adding new platform services (search broker, queue, observability stack)
 
 ## Outputs

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdlc-laravel-vue.local/schemas/risk.schema.json",
+  "title": "risk artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["risk"],
+  "properties": {
+    "risk": {"$ref": "#/$defs/risk"}
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nullableString": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "title",
+        "domain",
+        "instance_id",
+        "candidate_id",
+        "source",
+        "category",
+        "likelihood",
+        "impact",
+        "severity",
+        "blocking",
+        "status",
+        "statement",
+        "mitigation",
+        "evidence_links",
+        "owner",
+        "created_at"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "id": {
+          "type": "string",
+          "pattern": "^RISK-[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "title": {"$ref": "#/$defs/nonEmptyString"},
+        "domain": {"$ref": "#/$defs/nonEmptyString"},
+        "instance_id": {"$ref": "#/$defs/nonEmptyString"},
+        "candidate_id": {"$ref": "#/$defs/nullableString"},
+        "source": {"$ref": "#/$defs/nonEmptyString"},
+        "category": {
+          "enum": [
+            "product",
+            "security",
+            "reliability",
+            "data",
+            "performance",
+            "delivery",
+            "process",
+            "other"
+          ]
+        },
+        "likelihood": {"enum": ["low", "medium", "high"]},
+        "impact": {"enum": ["low", "medium", "high", "critical"]},
+        "severity": {"enum": ["low", "medium", "high", "critical"]},
+        "blocking": {"type": "boolean"},
+        "status": {"enum": ["open", "mitigated", "closed"]},
+        "statement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["condition", "consequence"],
+          "properties": {
+            "condition": {"$ref": "#/$defs/nonEmptyString"},
+            "consequence": {"$ref": "#/$defs/nonEmptyString"}
+          }
+        },
+        "mitigation": {"$ref": "#/$defs/nullableString"},
+        "evidence_links": {"$ref": "#/$defs/stringArray"},
+        "owner": {"$ref": "#/$defs/nonEmptyString"},
+        "created_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

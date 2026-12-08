@@ -19,6 +19,14 @@ Delivery pipeline for `docs/epic/<epic>/`. Product architecture lives in `docs/a
 | [`process-reusability.md`](./process-reusability.md) | Greenfield bootstrap: lane `bootstrap`, profile, kit (R1–R6) |
 | [`process-kit-manifest.md`](./process-kit-manifest.md) | Transfer manifest — copy kit to new repo, first 5 PRs |
 | [`project-profile-schema.md`](./project-profile-schema.md) | `project-profile.yaml` schema (repo root) |
+| [`principles.md`](./principles.md) | Non-negotiables and decision record (from AIDevWorkflow) |
+| [`docflow.md`](./docflow.md) | How documents flow: inbox → CONTEXT → requirements → plans → report; immutability rules |
+| [`handoff-checklist.md`](./handoff-checklist.md) | Planner/generator/auditor preflight, owner touchpoints, PR-wave separation, pre-merge verification |
+| [`onboarding.md`](./onboarding.md) | New-project interview, platform-bootstrap checklist, kit upgrade |
+| [`epic-model.md`](./epic-model.md) | *Optional:* epic vs increment, recognition gate, charter/registry |
+| [`final-audit-and-process-feedback.md`](./final-audit-and-process-feedback.md) | *Optional:* frozen candidate, final audit, risks, process observations |
+| [`schemas/`](./schemas/) | JSON Schemas for the optional artifacts (recognition, risk, observation, final audit, evidence manifest, process report) |
+| [`../testops/`](../testops/) | TestOps templates: strategy, merge/isolation, smoke-spec template |
 
 **Terminology:** pipeline **stage** = `domain` id in `config.yaml` = prefix in `<domain>-<role>` agents. See glossary — do not confuse with product **bounded context** in code.
 

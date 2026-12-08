@@ -126,3 +126,19 @@ Do not confuse with **product** bounded contexts in code (`Order`, `Catalog`, �
 | Informal `TC-001` / `MS-*` / `GAP-Q-*` as coverage | `IT-*` / `SM-*` / `REG-*` / `GAP-<EPIC>-<nnn>`, or matrix `waiver` |
 | `AC-001` as a global or zero-padded id | `AC-<n>` inside `UC-<EPIC>-<NNN>` |
 | PASS / FAIL as auditor verdict | `approved` \| `rejected` \| `blocked` |
+
+## Terms from AIDevWorkflow (optional modules)
+
+| Term | Meaning |
+| --- | --- |
+| **Recognition** | Intake verdict `existing_epic` \| `new_epic` \| `not_pipeline_work` (`epic-recognition`); `new_epic` needs owner approval |
+| **Epic registry / charter** | `docs/epic/INDEX.md` / `docs/epic/<epic>/EPIC.md` — see `epic-model.md` |
+| **Increment** | (Optional layout) one pipeline run inside a long-lived epic |
+| **CONTEXT.md** | Discovery pack (sources, external systems, constraints, assumptions, out of scope, environments, open decisions) — complete before architecture (`requirements-discovery-pack`) |
+| **Frozen release candidate** | Immutable revision + evidence manifest reviewed by the final audit |
+| **Final audit** | Delta/risk review of one frozen candidate by all active auditors (`final-audit-and-process-feedback.md`) |
+| **Process report** | Mechanical, judgment-preserving aggregation of final-audit reviews |
+| **Process observation** | Workflow-quality finding; cannot change skills directly — needs an owner disposition |
+| **Risk disposition** | Separate append-only record accepting/rejecting/deferring an immutable risk |
+| **Core policy vs project skill** | Abstract policy (what conformity means) vs stack skill (how Laravel/Vue runs it); policy wins on conflict |
+

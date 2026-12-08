@@ -67,14 +67,14 @@ All: `triad-agent-governance`.
 
 | Role | Additional |
 | --- | --- |
-| `intake-generator` | — |
-| `requirements-generator` | `requirements-architecture-management` |
-| `architecture-generator` | `architecture-decision-engine` |
+| `intake-generator` | `epic-recognition`, `intake-bootstrap` |
+| `requirements-generator` | `requirements-architecture-management`, `requirements-discovery-pack` |
+| `architecture-generator` | `architecture-decision-engine`, `architecture-threat-boundaries`, `architecture-nfr-profile` |
 | `design-generator` | `design-system-delivery`, `design-screen-recipe`, `design-concept-compliance`, `design-spec-quality-gate`, `design-consistency-audit`, `ux-heuristic-audit` (self-score on recipe; not a verdict); figma branch uses same role (no separate figma-designer); figma branch also `figma-kit-map.md` |
 | `contracts-generator` | `contracts-quality-gate` |
-| `infrastructure-generator` | `infrastructure-compose-delivery`, `ci-workflow-delivery`, `docker-compose-runtime-preflight`, `application-security-gate`, `vps-ci-cd-delivery` when remote, `vps-deploy-integration-gate` after deploy, `observability-platform-gate` when Loki/Grafana scope, `git-branch-handoff-preflight` |
-| `backend-generator` | `laravel-best-practices`, `laravel-backend-delivery`, `backend-db-safety-gate`, `application-security-gate` |
-| `frontend-generator` | `vue-frontend-delivery`, `design-screen-recipe` (consume), `design-live-consistency` (self-check), `vue-inertia-contract-safety`, `frontend-contract-regression`, `design-concept-compliance`, `vue-component-architecture`, `tailwindcss-development`, `vue-performance-and-reactivity`, `vue-ui-decomposition`, `vue-ux-states-checklist`, `vue-a11y-patterns`, `vue-list-performance`, `frontend-docker-integration-gate`, `vue-testing-and-smoke-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight` |
+| `infrastructure-generator` | `infrastructure-compose-delivery`, `ci-workflow-delivery`, `docker-compose-runtime-preflight`, `application-security-gate`, `vps-ci-cd-delivery` when remote, `vps-deploy-integration-gate` after deploy, `observability-platform-gate` when Loki/Grafana scope, `git-branch-handoff-preflight`, `platform-security-baseline` |
+| `backend-generator` | `laravel-best-practices`, `laravel-backend-delivery`, `backend-db-safety-gate`, `application-security-gate`, `implementation-contract-safety`, `change-integration` |
+| `frontend-generator` | `vue-frontend-delivery`, `design-screen-recipe` (consume), `design-live-consistency` (self-check), `vue-inertia-contract-safety`, `frontend-contract-regression`, `design-concept-compliance`, `vue-component-architecture`, `tailwindcss-development`, `vue-performance-and-reactivity`, `vue-ui-decomposition`, `vue-ux-states-checklist`, `vue-a11y-patterns`, `vue-list-performance`, `frontend-docker-integration-gate`, `vue-testing-and-smoke-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
 | `qa-generator` | `qa-executor-phpunit`, `qa-contract-verification`, `qa-integration-testing-laravel`, `application-security-gate`; when `lane: bootstrap` → `qa-bootstrap-gate` instead of phpunit/testing-workflow |
 | `runtime-generator` | `runtime-evidence-pack`, `backend-db-safety-gate` if DB impact |
 | `release-generator` | `release-risk-closure` |
@@ -88,6 +88,7 @@ Explicit planner additions:
 | `design-planner` | `design-system-delivery`, `design-screen-recipe`, `design-spec-quality-gate`, `design-concept-compliance`, `design-consistency-audit`, `ux-heuristic-audit` (optional self-check) |
 | `frontend-planner` | `vue-frontend-delivery`, `design-screen-recipe`, `vue-inertia-contract-safety`, `design-concept-compliance`, `vue-ux-states-checklist`, `vue-ui-decomposition` |
 | `contracts-planner` | `contracts-quality-gate` |
+| `backend-planner`, `frontend-planner` (contract surfaces) | `implementation-contract-safety` (identify contract surfaces and compatibility obligations; `change-integration` is generator/auditor only) |
 | `backend-planner` | `laravel-backend-delivery`, `laravel-best-practices` (`rules/bruno-sync.md`) — every plan includes a Bruno section |
 
 ---
@@ -98,14 +99,14 @@ All: `auditor-fail-closed`, `triad-agent-governance`.
 
 | Role | Additional |
 | --- | --- |
-| `intake-auditor` | — |
-| `requirements-auditor` | `requirements-architecture-management` |
-| `architecture-auditor` | `architecture-decision-engine`; `application-security-gate` when the wave mutates auth, Filament login/path, destructive actions, uploads, or policies (SEC-* and FIL-01…FIL-06 in audit-notes) |
+| `intake-auditor` | `epic-recognition`, `intake-bootstrap` |
+| `requirements-auditor` | `requirements-architecture-management`, `requirements-discovery-pack` |
+| `architecture-auditor` | `architecture-decision-engine`; `application-security-gate` when the wave mutates auth, Filament login/path, destructive actions, uploads, or policies (SEC-* and FIL-01…FIL-06 in audit-notes), `architecture-threat-boundaries`, `architecture-nfr-profile` |
 | `design-auditor` | `design-spec-quality-gate`, `design-screen-recipe`, `design-concept-compliance`, `design-consistency-audit`, `ux-heuristic-audit` (UX-H + UX-CR; not a substitute for 35-pt) |
 | `contracts-auditor` | `contracts-quality-gate` |
-| `infrastructure-auditor` | `infrastructure-compose-delivery`, `ci-workflow-delivery`, `docker-compose-runtime-preflight`, `application-security-gate`, `vps-deploy-integration-gate` when remote, `observability-platform-gate` when observability scope, `git-branch-handoff-preflight` |
-| `backend-auditor` | `laravel-best-practices`, `qa-contract-verification`, `backend-db-safety-gate`, `design-concept-compliance` (Filament UI scope), `application-security-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight` |
-| `frontend-auditor` | `vue-frontend-delivery`, `design-live-consistency`, `design-screen-recipe`, `vue-inertia-contract-safety`, `frontend-contract-regression`, `design-concept-compliance`, `vue-component-architecture`, `vue-ux-states-checklist`, `vue-a11y-patterns`, `vue-testing-and-smoke-gate`, `frontend-docker-integration-gate`, `qa-contract-verification`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight` |
+| `infrastructure-auditor` | `infrastructure-compose-delivery`, `ci-workflow-delivery`, `docker-compose-runtime-preflight`, `application-security-gate`, `vps-deploy-integration-gate` when remote, `observability-platform-gate` when observability scope, `git-branch-handoff-preflight`, `platform-security-baseline` |
+| `backend-auditor` | `laravel-best-practices`, `qa-contract-verification`, `backend-db-safety-gate`, `design-concept-compliance` (Filament UI scope), `application-security-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
+| `frontend-auditor` | `vue-frontend-delivery`, `design-live-consistency`, `design-screen-recipe`, `vue-inertia-contract-safety`, `frontend-contract-regression`, `design-concept-compliance`, `vue-component-architecture`, `vue-ux-states-checklist`, `vue-a11y-patterns`, `vue-testing-and-smoke-gate`, `frontend-docker-integration-gate`, `qa-contract-verification`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
 | `qa-auditor` | `qa-testing-workflow`, `qa-e2e-browser-tests`, `visual-qa-gate` (required on `standard`/`critical` UI; `fast` = screenshot evidence OK), `qa-contract-verification`, `qa-regression-smoke-pack`, `qa-nfr-checks`, `qa-integration-testing-laravel`, `application-security-gate`, `docker-compose-runtime-preflight`; read `docs/testops/PLAYWRIGHT_MCP.md` for MCP self-check (exploratory only); when `lane: bootstrap` → `qa-bootstrap-gate` (BQA-*) instead of full QA stack; **`validate-traceability.py`** on impl PRs (`traceability.md`) |
 | `runtime-auditor` | `runtime-evidence-pack`, `backend-db-safety-gate`, `docker-compose-runtime-preflight` |
 | `release-auditor` | `release-risk-closure` |
@@ -123,6 +124,11 @@ Optional (not domains): `skill-factory` (`skill-factory` — do not treat as tri
 | `auditor-fail-closed` | all `*-auditor` |
 | `planner-scope-guardrails` | all `*-planner` |
 | `architecture-decision-engine` | architecture planner/generator/auditor |
+| `architecture-threat-boundaries`, `architecture-nfr-profile` | architecture planner/generator/auditor (before options are selected; NFR targets feed `qa-nfr-checks`) |
+| `epic-recognition`, `intake-bootstrap` | intake planner/generator/auditor |
+| `requirements-discovery-pack` | requirements planner/generator/auditor (`CONTEXT.md` before architecture) |
+| `platform-security-baseline` | infrastructure planner/generator/auditor |
+| `implementation-contract-safety`, `change-integration` | backend/frontend planner (contract safety) and generator/auditor (both) |
 | `contracts-quality-gate` | contracts planner/generator/auditor |
 | `backend-db-safety-gate` | backend generator/auditor, runtime generator/auditor |
 | `application-security-gate` | backend generator/auditor, qa generator/auditor, infrastructure generator/auditor, architecture-auditor (auth/admin mutations), on-demand security-review |

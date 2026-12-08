@@ -20,6 +20,7 @@ Follow:
 - `.cursor/skills/observability-platform-gate/SKILL.md` when Loki/Grafana scope
 - `.cursor/skills/git-branch-handoff-preflight/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/platform-security-baseline/SKILL.md`
 
 ## Checks
 

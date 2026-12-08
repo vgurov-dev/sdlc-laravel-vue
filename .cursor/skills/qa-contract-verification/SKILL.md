@@ -50,3 +50,10 @@ Use when requirements/spec contracts exist and tests must prove implementation c
 - Contract omits field optionality/nullability: mark as ambiguous and request clarification.
 - Implementation diverges from contract but product relies on it: escalate as decision point, do not silently normalize.
 - Non-deterministic fields (timestamps/IDs): assert pattern/invariant, not fixed literal values.
+
+## Acceptance and failure protocol (from AIDevWorkflow core policy)
+
+- Every critical contract clause maps to at least one effective assertion; positive **and** negative protocol behavior is covered; compatibility outcomes are explicit.
+- No unresolved critical mismatch; evidence is reproducible via the configured runner.
+- Do **not** assert unspecified ordering, metadata or exact wording; never use current behavior as the contract source of truth; do not guess omitted optionality/nullability.
+- Ambiguous contract → `blocked` with a precise question to the contract owner. Implementation mismatch → `rejected` with deterministic reproduction. If the implementation is relied upon but differs from the contract, require an explicit contract decision — approve neither interpretation by default.

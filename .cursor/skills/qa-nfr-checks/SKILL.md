@@ -41,3 +41,10 @@ Use when a feature has non-functional requirements or risk of regressions in per
 - Missing measurable thresholds in docs: propose temporary thresholds and ask for approval.
 - NFR checks require non-approved tooling: mark blocked and provide options with tradeoffs.
 - Local environment noise affects perf evidence: provide relative trend and caveat, not absolute claim.
+
+## Evidence quality (from AIDevWorkflow core policy)
+
+- Each check traces to an NFR, an architecture risk (`architecture-nfr-profile`) or an approved threat (`architecture-threat-boundaries`); the check matrix lists objective, metric, threshold, workload/threat condition, method and owner.
+- Use measurable thresholds or explicitly approved provisional targets; report environmental noise and limitations; do not extrapolate beyond the tested operating range without stating uncertainty.
+- Never report subjective impressions as measurements; never hide failed or inconclusive checks; never turn design assumptions into product guarantees.
+- `blocked` when workload shape, environment or owner-approved thresholds are missing; `rejected` when checks are unmeasurable/untraceable.

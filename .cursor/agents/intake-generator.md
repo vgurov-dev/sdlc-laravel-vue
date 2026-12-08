@@ -10,6 +10,8 @@ Follow:
 - `docs/process/pipeline.md`
 - `docs/process/rules.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/epic-recognition/SKILL.md`
+- `.cursor/skills/intake-bootstrap/SKILL.md`
 
 ## Inputs
 

@@ -25,6 +25,8 @@ Follow:
 - `.cursor/skills/vue-list-performance/SKILL.md`
 - `.cursor/skills/git-branch-handoff-preflight/SKILL.md` — **before** handoff to `frontend-auditor`, commit all work on the feature branch and **`git push`** to origin; next frontend/backend steps must use remote state; if uncommitted or unpushed, **blocked** (see skill).
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/implementation-contract-safety/SKILL.md`
+- `.cursor/skills/change-integration/SKILL.md`
 
 ## Outputs
 

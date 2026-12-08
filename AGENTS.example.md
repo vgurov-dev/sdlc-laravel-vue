@@ -67,6 +67,11 @@ This project has domain-specific skills available. You MUST activate the relevan
 - `design-screen-recipe` — ACTIVATE when planning or implementing UI composition; P0 regions need RECIPE-ID + KIT-ID + `Ui*` (not concept § citation alone).
 - `frontend-designer-entry` — ACTIVATE for on-demand «нужен экран»: produce a screen-recipe and hand off to design-planner (default) or frontend-generator after design-auditor.
 - `design-live-consistency` — ACTIVATE for frontend-auditor (and generator self-check) V-LIVE vs recipe/kit.
+- `epic-recognition`, `intake-bootstrap` — ACTIVATE for intake: decide existing/new epic against `docs/epic/INDEX.md`, validate the profile, pick the lane.
+- `requirements-discovery-pack` — ACTIVATE for requirements before architecture: write `docs/epic/<epic>/CONTEXT.md` (sources, integrations, constraints, assumptions).
+- `architecture-threat-boundaries`, `architecture-nfr-profile` — ACTIVATE for architecture: trust zones/data classification and measurable NFR targets before options are chosen.
+- `implementation-contract-safety`, `change-integration` — ACTIVATE for backend/frontend work: implement only approved contracts; isolated, published change line before auditor handoff.
+- `platform-security-baseline` — ACTIVATE for infrastructure/CI/staging: secrets, environment isolation, reproducible provisioning.
 - `skill-factory` — ACTIVATE when creating/patching Cursor skills or agents, or running a post-cycle skill retro. Search allowlisted sources **only when adopting an external** skill (record URL+license). Never writes `src/`.
 - `design-spec-quality-gate` — ACTIVATE for design-auditor and design planning; spec-level DC-AUD before contracts/frontend.
 - `vue-frontend-delivery` — ACTIVATE for frontend-planner/generator/auditor; mirror backend delivery from design-spec + contracts + approved frontend-plan.

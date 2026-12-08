@@ -16,6 +16,7 @@ Follow:
 - `.cursor/skills/vue-ux-states-checklist/SKILL.md`
 - `.cursor/skills/vue-ui-decomposition/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
+- `.cursor/skills/implementation-contract-safety/SKILL.md`
 
 Start: `docs/platform/design-system/READ_INDEX.md`.
 
