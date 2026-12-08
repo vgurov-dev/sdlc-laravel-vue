@@ -15,7 +15,7 @@ Follow:
 - `.cursor/skills/laravel-backend-delivery/SKILL.md`
 - `.cursor/skills/backend-db-safety-gate/SKILL.md`
 - `.cursor/skills/application-security-gate/SKILL.md` — authorize mutating actions, validate input, scope queries; run `composer audit` after dependency changes
-- `.cursor/skills/design-concept-compliance/SKILL.md` — when touching `app/Filament/**` or `AdminPanelProvider`
+- `.cursor/rules/design-concept-compliance.mdc` (glob rule) — when touching `app/Filament/**` or `AdminPanelProvider`
 - `.cursor/skills/git-branch-handoff-preflight/SKILL.md` — **before** handoff to `backend-auditor`, commit all work on the feature branch and **`git push`** to origin; downstream roles must see changes on remote; if uncommitted or unpushed, **blocked** (see skill).
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 - `.cursor/skills/implementation-contract-safety/SKILL.md`

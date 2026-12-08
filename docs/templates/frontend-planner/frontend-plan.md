@@ -30,9 +30,11 @@ Skill: `.cursor/skills/vue-frontend-delivery/SKILL.md`.
 
 ## UX states to implement
 
-| Route/region | initial | loading | empty | error | partial |
-|--------------|---------|---------|-------|-------|---------|
-| | | | | | |
+Это же — вход `ui-probes.routes.json` (маршрут × состояние × вьюпорты 390/768/1280/1440).
+
+| Route/region | UI-ID | initial | loading | empty | error | partial | long text | State URL / fixture |
+|--------------|-------|---------|---------|-------|-------|---------|-----------|---------------------|
+| | | | | | | | | |
 
 ## Component architecture
 
@@ -45,8 +47,8 @@ Bind to `screen-recipe.md`. New controls = `Components/UI/*`.
 ## Skills to apply
 
 - `vue-component-architecture`, `tailwindcss-development`
-- `vue-inertia-contract-safety`, `frontend-contract-regression`
-- `design-concept-compliance`, `design-screen-recipe`, `design-live-consistency`
+- `vue-inertia-contract-safety`, `ui-states`
+- `design-spec` (recipe rows, `data-ui`), `ui-probes` (static lint + live probes)
 
 ## Verification plan
 
@@ -55,6 +57,8 @@ Bind to `screen-recipe.md`. New controls = `Components/UI/*`.
 | Build | `docker compose exec node npm run build` |
 | Smoke routes | list URLs + states to verify |
 | Lint (optional) | `docker compose exec node npm run lint` |
+| UI static lint | `python3 scripts/ci/ui-static-lint.py --changed origin/dev` |
+| UI probes | `cd src/tests/ui-probes && APP_URL=… npx playwright test` → `test-results/ui-probes-report.json` |
 
 ## Planned file changes
 

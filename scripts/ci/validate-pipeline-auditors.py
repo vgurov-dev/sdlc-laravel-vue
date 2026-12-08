@@ -178,8 +178,12 @@ def hard_gates_for_lane(config: dict, lane: str) -> list[dict]:
         if "epic_done_requires" in gate:
             continue
         gate_lane = gate.get("lane")
-        if gate_lane is None or gate_lane == lane:
-            gates.append(gate)
+        gate_lanes = gate.get("lanes")
+        if gate_lane is not None and gate_lane != lane:
+            continue
+        if isinstance(gate_lanes, list) and lane not in gate_lanes:
+            continue
+        gates.append(gate)
     return gates
 
 

@@ -1,0 +1,21 @@
+{
+  "viewports": [390, 768, 1280, 1440],
+  "routes": [
+    {
+      "name": "home",
+      "path": "/",
+      "screenshot": true
+    },
+    {
+      "name": "search",
+      "path": "/search",
+      "states": {
+        "empty": "/search?q=__no_results__",
+        "many": "/search?q=stress-many",
+        "long-text": "/search?q=stress-long",
+        "error": "/search?q=__force_error__"
+      },
+      "screenshot": true
+    }
+  ]
+}

@@ -20,7 +20,7 @@ Skill: `.cursor/skills/skill-factory/SKILL.md`
 | Which required skill was not opened? | |
 | Which skill duplicated another? | |
 | Where was citation theater (link without kit/recipe)? | |
-| Did V-LIVE / visual-verdict fire as designed? | |
+| Did ui-probes / visual-verdict / acceptance fire as designed? | |
 | Allowlisted external skill that would close a gap? (URL + license) | |
 
 ## Proposals (max 5)

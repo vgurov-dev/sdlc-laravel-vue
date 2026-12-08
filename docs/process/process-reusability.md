@@ -37,7 +37,7 @@
 
 ## R2 — Порядок greenfield
 
-`order_overrides.bootstrap` в `config.yaml`: architecture (3) → infrastructure (4) → contracts/backend/frontend wave (5) → qa (6) → runtime (7) → release (8).
+`order_overrides.bootstrap` в `config.yaml`: architecture (3) → infrastructure (4) → contracts/backend/frontend wave (5) → qa (6) → runtime (7) → acceptance (8, optional) → release (9).
 
 Обычные lanes (fast/standard/critical) **не меняются**.
 

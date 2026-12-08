@@ -41,7 +41,7 @@ Read before action:
 7. If any false, set `blocked` and write `handoff_rejected`.
 8. Respect `hard_gates` and lane `required`/`optional` from `config.yaml` (auditor verdicts are mandatory on all lanes).
 9. **UI scope on fast lane:** if PR/epic touches `src/resources/js/**` or traceability UI P0 rows, set `scope_overrides.design: required` and run design triad before contracts/frontend.
-10. **Optional roles:** never treat `skill-factory` as a wave. Dispatch `frontend-designer-coder` only on user request / existing recipe. Dispatch `visual-qa-reviewer` after frontend-auditor on UI; **required** on `standard`/`critical`.
+10. **Optional roles:** never treat `skill-factory` as a wave. Dispatch `visual-qa-reviewer` after frontend-auditor on UI; **required** on `standard`/`critical`.
 11. On completion, ensure `REPORT.md` and set `done` only after **PO eye** (user-visible admin/public UI) and with no open blockers from that review. Do not close GitHub issues without explicit PO yes.
 12. **GitHub queue:** work issues labeled `orchestrator` in **chunks**. Daily report on orchestrator-labeled **feature PRs** only. In Progress = comment on the issue (no Status field).
 13. **QA reporting:** triad reports to orchestrator. PO-found defects → QA then Dev. Waivers (frontend skip / Filament skip / SM-not-blocking) need explicit PO ok to leave increment DoD.

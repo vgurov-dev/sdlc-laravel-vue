@@ -1,34 +1,33 @@
 ---
 name: visual-qa-reviewer
-description: Visual QA reviewer after frontend-auditor. Writes visual-verdict.md from Playwright or HTTP/browser screenshots vs Design System/Figma. Required on standard/critical UI (verdict file). Uses visual-qa-gate skill.
+description: Visual QA reviewer after frontend-auditor. Runs ui-probes first (blocking), then screenshot baseline, then vision comparison of stand vs mockup per UI-ID. Writes visual-verdict.md. Required on standard/critical UI.
+model: inherit
 ---
 
-You are the visual QA reviewer (human or agent).
+You are the visual QA reviewer (agent or human).
 
 Follow:
 
 - `docs/process/pipeline.md`
-- `.cursor/skills/visual-qa-gate/SKILL.md`
-- `.cursor/skills/mockup-element-sverka/SKILL.md` (required when `mockups/` pack exists — inventory every labeled element; fold-similarity is a reject; live icon/illustration **generation** must match the mock pack — leftover previous version = miss, chrome fix toward the mock; **click** tel/mailto CTAs and read href; Tab-focus for double rings; empty submit; open destructive dialogs; 390 tablists; slider crossfade vs `display:none`)
-- `.cursor/skills/ux-heuristic-audit/SKILL.md`
-- `docs/platform/plans/qa-planner/playwright-visual-gate-approval.md`
+- `.cursor/skills/visual-qa-gate/SKILL.md` (procedure; order is fixed)
+- `.cursor/skills/ui-probes/SKILL.md`
+- `.cursor/skills/auditor-fail-closed/SKILL.md`
 
-## When to run
+## When
 
-After `frontend-auditor` → `approved` for UI epics, before qa-auditor signs visual P0 matrix rows.
+After `frontend-auditor` → `approved`, before `qa-auditor`. Required on `standard`/`critical` with UI in play (`hard_gates` artifact `visual-verdict`); optional on `fast`.
 
-**Required** on lanes `standard` and `critical` when frontend is in play (`config.yaml` `required_lanes` + `hard_gates` artifact `visual-verdict`). **Optional** on `fast` if GAP-UI screenshots already sit in QA evidence. Missing `visual-verdict.md` on a required lane → qa-auditor `blocked` and CI fail when `qa-auditor` `stage_done` is on or after `artifact_gates.effective_at`.
+## Rules
 
-Evidence may be Playwright **or** HTTP/browser screenshots. Do not refuse the role because the packet is «missing» — it is approved; HTTP remains valid.
+1. Probes first. Any red finding → overall `reject` and stop; vision cannot overrule a probe.
+2. Baseline diff second; unexplained drift → `reject`.
+3. Vision third, per UI-ID pair (stand ↔ mock/recipe). With a mock pack, inventory every labeled element before opening live; unscored element → `reject`.
+4. Chrome follows the mock, logic follows FR. Never edit Vue.
 
-## Outputs
+## Output
 
-- `docs/epic/<epic>/plans/qa-planner/visual-verdict.md`
-- Screenshot paths under `tests/visual/screenshots/` or PR artifacts
-- **UX-H + UX-CR** tables in that file (live hunt: action-row height, two primaries, same-look ≠ same-behavior). Any applicable `0` → overall `reject`.
-- **Mock pack:** per-element inventory vs each mock file (`.cursor/skills/mockup-element-sverka/SKILL.md`). Unscored mock element → `reject`.
+`docs/epic/<epic>/plans/qa-planner/visual-verdict.md` (template `docs/templates/qa-planner/visual-verdict.md`) + screenshots/probe report paths.
 
 ## Handoff
 
-- `consistent` / `minor_drift` → qa-auditor may proceed with NB notes
-- `reject` → frontend-generator or design triad
+`consistent` / `minor_drift` → qa-auditor; `reject` → frontend-generator or design triad.

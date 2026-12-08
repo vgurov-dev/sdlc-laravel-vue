@@ -17,7 +17,7 @@ Follow:
 - `.cursor/skills/qa-contract-verification/SKILL.md`
 - `.cursor/skills/backend-db-safety-gate/SKILL.md`
 - `.cursor/skills/application-security-gate/SKILL.md`
-- `.cursor/skills/design-concept-compliance/SKILL.md` — when diff includes Filament Resources/Pages or panel theme
+- `.cursor/rules/design-concept-compliance.mdc` (glob rule) — when diff includes Filament Resources/Pages or panel theme
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 - `.cursor/skills/implementation-contract-safety/SKILL.md`
 - `.cursor/skills/change-integration/SKILL.md`

@@ -12,7 +12,7 @@
       пути под docs/ существуют;
   A4  approved: раздел «Checks» непустой; пункты `[ ]` допустимы только с пометкой n/a/waived;
       «Domain quality gate» и «evidence_links» обязаны быть `[x]`;
-  A5  approved: обязательные ID-таблицы роли (SEC-*, INF-*, V-LIVE-*, UX-H/CR-*, QAE-*) присутствуют,
+  A5  approved: обязательные ID-таблицы роли (SEC-*, INF-*, UIP-*, UX-H/CR-*, QAE-*, ACA-*) присутствуют,
       каждая строка оценена (pass|n/a / 0-1-2|n/a), нет fail; UX: сумма ≥ 70% от 2×applicable;
   A6  approved: нулевые findings допустимы только при непустом checklist/ID-таблицах («zero findings + no
       checklist» = ошибка);
@@ -20,6 +20,8 @@
       выполненная команда в `backticks` (docker/php/composer/npm/phpunit/…);
   A8  approved: handoff.input_complete/output_complete = true, evidence_links непустой и существует;
   A9  rejected|blocked: ≥ 1 реальный finding и ≥ 1 пункт Remediation (не `…`).
+  A10 approved: раздел «Not checked / Unknowns» есть и заполнен (строки или явное `none — …`);
+      строка с P0 в этом разделе = approved запрещён (молчание о непроверенном не проходит).
 Grandfather: auditor stage_done раньше `artifact_gates.effective_at` не проверяется.
 
 Usage:
@@ -48,7 +50,7 @@ CMD_RE = re.compile(
     r"`((?:docker|php|composer|npm|npx|pnpm|yarn|node|vendor/bin/\S+|python3?|bash|make|git|gh|curl|"
     r"phpunit|pest|playwright|artisan)\b[^`]*)`"
 )
-RUNTIME_STAGES = frozenset({"backend", "frontend", "qa", "runtime", "infrastructure"})
+RUNTIME_STAGES = frozenset({"backend", "frontend", "qa", "runtime", "infrastructure", "acceptance"})
 PATH_RE = re.compile(r"`?([A-Za-z0-9_.@-]+(?:/[A-Za-z0-9_.@*{}<>-]+)+|[A-Za-z0-9_-]+\.(?:md|ya?ml|json|log|php|vue|ts|js|png|txt))`?")
 REPO_PATH_PREFIXES = ("docs/", ".cursor/", "src/", "scripts/", "tests/", "app/", "resources/", "database/", "routes/")
 
@@ -62,8 +64,9 @@ REQUIRED_IDS: dict[str, list[str]] = {
     "backend": ids("SEC", 6),
     "qa": ids("SEC", 6) + ids("QAE", 5),
     "infrastructure": ids("INF", 7),
-    "frontend": ids("V-LIVE", 5) + ["L-LIVE-01"],
-    "design": ids("UX-H", 10) + ids("UX-CR", 7),
+    "frontend": ids("UIP", 4),
+    "design": ids("UX-H", 10) + ids("UX-CR", 6),
+    "acceptance": ids("ACA", 5),
 }
 SCORE_PREFIXES = ("UX-H-", "UX-CR-")
 
@@ -278,6 +281,22 @@ def check_notes(
             f"A7: для `{stage}-auditor` approved нужна хотя бы одна выполненная команда в `backticks` "
             "(например `docker compose ps`, `php artisan test`)"
         )
+
+    # A10 Not checked / Unknowns — молчание о непроверенном должно быть явным
+    nc_match = re.search(r"^##\s+(?:Not checked|Непроверено|Не проверено).*$", text, re.M | re.I)
+    if not nc_match:
+        errors.append("A10: нет раздела «Not checked / Unknowns» — перечислите, что не проверено (или `none — …`)")
+    else:
+        nc = section(text, r"Not checked|Непроверено|Не проверено")
+        rows = [split_row(ln) for ln in nc.splitlines() if ln.strip().startswith("|")]
+        rows = [r for r in rows[1:] if r and not re.fullmatch(r"[\s:-]*", "".join(r))]  # без заголовка/разделителя
+        real = [r for r in rows if not is_empty(r[0])]
+        stated_none = re.search(r"(?im)^\s*(?:[-*]\s*)?`?(none|нет|ничего)\b", nc)
+        if not real and not stated_none:
+            errors.append("A10: «Not checked / Unknowns» пуст — заполните строки или напишите `none — всё проверено`")
+        for r in real:
+            if re.search(r"\bP0\b", " ".join(r)):
+                errors.append(f"A10: непроверенный P0-пункт при approved: `{clean(r[0])[:60]}`")
 
     # A8 handoff
     _check_handoff_basic(handoff, stage, verdict, errors)

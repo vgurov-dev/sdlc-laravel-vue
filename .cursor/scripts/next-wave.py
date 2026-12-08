@@ -212,6 +212,32 @@ def pending_optional_roles(
     return out
 
 
+def early_planner_steps(
+    config: dict, lane: str, lane_map: dict[str, str], progress: dict[str, DomainProgress], current_order: int,
+) -> list[dict]:
+    """Ранние planner-ы (`planner_after` в domains[]): например acceptance-planner сразу после
+    requirements-auditor approved замораживает чек-лист приёмки, хотя generator/auditor домена
+    идут позже по order. Только для доменов, которые `required` на текущем lane (с учётом overrides)."""
+    over = (config.get("order_overrides") or {}).get(lane)
+    items = over if over else config.get("domains") or []
+    out: list[dict] = []
+    for d in items:
+        dom, after = d.get("id"), d.get("planner_after")
+        if not after or lane_map.get(dom) != "required" or int(d["order"]) <= current_order:
+            continue
+        pa, pr = progress.get(after), progress.get(dom)
+        if not (pa and pa.approved) or pr is None or pr.verdict is not None:
+            continue
+        if pr.next_role != f"{dom}-planner":
+            continue
+        out.append({
+            "domain": dom, "role": pr.next_role, "action": pr.action, "early": True,
+            "reason": f"ранний planner: после {after}-auditor approved (planner_after) — параллельно с текущей волной",
+            "agent_file": f".cursor/agents/{pr.next_role}.md",
+        })
+    return out
+
+
 @dataclass
 class Plan:
     epic: str
@@ -342,6 +368,8 @@ def compute_plan(root: Path, epic: str, now: datetime | None = None) -> Plan:
                     "reason": f"обязателен до {s['role']} (hard_gates artifact {opt['artifact']})",
                     "agent_file": f".cursor/agents/{opt['role']}.md", "skill": opt["skill"],
                 })
+        if not plan.unmet_gates and plan.steps:
+            plan.steps.extend(early_planner_steps(config, lane, lane_map, progress, order))
         if plan.unmet_gates:
             plan.status = "gate_unmet"
             plan.message = "hard_gates не выполнены — волну не запускать"

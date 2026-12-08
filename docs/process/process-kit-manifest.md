@@ -19,7 +19,7 @@
 | `docs/process/epic-model.md`, `final-audit-and-process-feedback.md`, `schemas/`, extra `templates/*` | **optional** modules (epic recognition, final audit / risks / process feedback) — copy if you adopt them |
 | `docs/testops/` | TestOps templates (strategy, merge/isolation, smoke-spec template) |
 | `docs/process/infrastructure-triad.md` | infrastructure domain |
-| `.cursor/agents/*.md` | triad agents + orchestrator + optional (`skill-factory`, `frontend-designer-coder`, `visual-qa-reviewer`) |
+| `.cursor/agents/*.md` | triad agents + orchestrator + optional (`skill-factory`, `visual-qa-reviewer`) |
 | `.cursor/skills/auditor-fail-closed/`, `triad-agent-governance/`, `planner-scope-guardrails/`, `git-branch-handoff-preflight/` | core skills |
 | `.cursor/skills/{epic-recognition,intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from AIDevWorkflow) |
 | `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
@@ -54,7 +54,7 @@
 | `.github/workflows/*` | infrastructure-generator (R5 patterns) |
 | `scripts/server/`, `scripts/deploy/` | platform-stands epic |
 | `docs/platform/**`, `docs/testops/**` | follow-on epics |
-| Vue Design System recipes + compiler skills (`docs/platform/design-system/recipes/`, `design-screen-recipe`, `design-live-consistency`, `frontend-designer-entry`) | **Layer 3** — instance Vue UI kit. Not Layer 1: greenfield may have no Vue UI. The kit ships the skills, **not** the design system itself. |
+| Vue Design System recipes + compiler skills (`docs/platform/design-system/recipes/`, `design-spec`, `ui-probes` route config) | **Layer 3** — instance Vue UI kit. Not Layer 1: greenfield may have no Vue UI. The kit ships the skills, **not** the design system itself. |
 
 ---
 

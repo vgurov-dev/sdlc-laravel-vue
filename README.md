@@ -11,7 +11,7 @@
 ```
 .cursor/
   agents/        37 агентов: триады planner / generator / auditor по доменам + pipeline-orchestrator
-                 + on-demand (skill-factory, frontend-designer-coder, visual-qa-reviewer)
+                 + on-demand (skill-factory, visual-qa-reviewer)
   rules/         10 правил Cursor (.mdc): docker compose, deploy-local-first, shell-scripts-durable, ...
   skills/        63 навыка (SKILL.md): Laravel/Vue delivery, QA, security, design, infra, CI
   scripts/       ensure-docker.sh, install.sh, start.sh, prepare-env.sh  (окружение Cursor / Cloud Agent)
@@ -56,7 +56,7 @@ AGENTS.example.md              шаблон AGENTS.md (Laravel Boost + Skills Ac
 
 Каждая фича — **эпик** `docs/epic/<epic>/`. Стадии (домены) задаются в `docs/process/config.yaml`:
 
-`intake → requirements → architecture → design → contracts → backend / frontend → qa → runtime → release`, плюс `infrastructure` (порядок 6).
+`intake → requirements → architecture → design → contracts → backend / frontend → qa → runtime → acceptance → release`, плюс `infrastructure` (порядок 6). `acceptance-planner` стартует рано — сразу после одобрения requirements.
 
 - На каждую стадию — **триада** агентов `.cursor/agents/<domain>-<role>.md`:
   **planner** (план в `plans/<domain>-planner/`) → **generator** (реализация/артефакты) → **auditor** (вердикт `approved | blocked | …` + матрица проверок).

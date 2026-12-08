@@ -14,6 +14,9 @@ version: 1
 default_lane: standard
 
 # Execution order. backend + frontend share order 7 (may run in parallel).
+# acceptance: planner runs early (planner_after: requirements — freezes the acceptance
+# checklist from requirement IDs); generator + auditor run at order 10 (after runtime,
+# before release). See docs/process/acceptance.md.
 domains:
   - id: intake
     order: 1
@@ -37,8 +40,11 @@ domains:
     order: 8
   - id: runtime
     order: 9
-  - id: release
+  - id: acceptance
     order: 10
+    planner_after: requirements
+  - id: release
+    order: 11
 
 # Per domain: required | optional | scope (orchestrator decides from epic scope)
 # hard_gates apply to all lanes. If contracts is required, architecture is required
@@ -55,6 +61,7 @@ lanes:
     frontend: scope
     qa: required
     runtime: optional
+    acceptance: optional
     release: required
   standard:
     intake: required
@@ -67,6 +74,7 @@ lanes:
     frontend: scope
     qa: required
     runtime: required
+    acceptance: required
     release: required
   critical:
     intake: required
@@ -79,6 +87,7 @@ lanes:
     frontend: scope
     qa: required
     runtime: required
+    acceptance: required
     release: required
   bootstrap:
     intake: required
@@ -91,6 +100,7 @@ lanes:
     frontend: scope
     qa: required
     runtime: required
+    acceptance: optional
     release: required
 
 # Per-lane stage order override. Other lanes use global domains[].order above.
@@ -118,8 +128,11 @@ order_overrides:
       order: 6
     - id: runtime
       order: 7
-    - id: release
+    - id: acceptance
       order: 8
+      planner_after: requirements
+    - id: release
+      order: 9
 
 hard_gates:
   - before: contracts
@@ -144,6 +157,19 @@ hard_gates:
     before: runtime
     requires: infrastructure-auditor
     verdict: approved
+  # Acceptance is its own stage: release never starts without acceptance-auditor approved.
+  # fast/bootstrap: acceptance is optional — skip only via scope_overrides.acceptance: skipped + reason.
+  - before: release
+    requires: acceptance-auditor
+    verdict: approved
+    unless_stage_skipped: acceptance
+  # data-spec (docs/process/data-spec.md): contracts-auditor approves only with validate-data-spec --mode=plan green.
+  # (bootstrap runs contracts ∥ backend, so this gate is lane-scoped.)
+  - lanes: [fast, standard, critical]
+    before: backend
+    requires: contracts-auditor
+    verdict: approved
+    unless_stage_skipped: contracts
   - epic_done_requires:
       role: release-auditor
       verdict: approved
@@ -162,9 +188,16 @@ hard_gates:
     path: plans/design-generator/screen-recipe.md
     unless_stage_skipped: design
     trigger_role: design-auditor
-    absorb_draft: plans/frontend-designer-coder/screen-recipe.md
+  - artifact: acceptance-checklist
+    path: plans/acceptance-planner/acceptance-checklist.md
+    unless_stage_skipped: acceptance
+    trigger_role: acceptance-auditor
+  - artifact: acceptance-report
+    path: plans/acceptance-generator/acceptance-report.md
+    unless_stage_skipped: acceptance
+    trigger_role: acceptance-auditor
 
-# New recipe / V-LIVE / visual-verdict rules apply to auditor stage_done on or after this instant.
+# New recipe / ui-probes / visual-verdict / acceptance artifact rules apply to auditor stage_done on or after this instant.
 # Greenfield kit default = epoch (rules apply from day one). For a project that adopts the kit
 # mid-flight, set this to the adoption date so historical `approved` notes are grandfathered.
 artifact_gates:
@@ -184,13 +217,6 @@ orchestrator_optional_roles:
     when: on_demand
     skill: skill-factory
     notes: Never a pipeline wave. User invoke only. No src/ writes.
-  - id: frontend-designer-coder
-    after_domain: requirements
-    before_domain: design
-    when: ui_scope
-    skill: frontend-designer-entry
-    artifact: docs/epic/<epic>/plans/frontend-designer-coder/screen-recipe.md
-    notes: pipeline_entry default; draft only at this path. Canonical recipe is plans/design-generator/screen-recipe.md. on_demand after design-auditor. Does not replace design-* roles.
   - id: visual-qa-reviewer
     after_domain: frontend
     before_domain: qa
@@ -198,7 +224,7 @@ orchestrator_optional_roles:
     skill: visual-qa-gate
     artifact: docs/epic/<epic>/plans/qa-planner/visual-verdict.md
     required_lanes: [standard, critical]
-    notes: Also mockup-element-sverka when plans/design-generator/mockups/ exists. Fold-similarity without per-element inventory is reject.
+    notes: ui-probes first (blocking), then screenshot baseline, then vision per UI-ID. With a mock pack every labeled element is scored; fold-similarity is reject.
   - id: security-review
     when: on_demand
     skill: application-security-gate

@@ -41,14 +41,14 @@ Agent definitions: `.cursor/agents/<domain>-<role>.md` must match this file.
 
 ## Grandfather — UI compiler (`artifact_gates.effective_at`)
 
-Recipe rows, per-row 35-pt / V-LIVE, and `visual-verdict.md` apply to **new** `design-auditor` / `frontend-auditor` / `qa-auditor` / `visual-qa-reviewer` runs whose `events.log` `stage_done` (or notes `checked_at`) is **on or after `artifact_gates.effective_at`**.
+Recipe rows (UI-ID, stress matrix), per-row kit checklist, ui-probes (UIP-*), `visual-verdict.md` and acceptance artifacts apply to **new** `design-auditor` / `frontend-auditor` / `qa-auditor` / `visual-qa-reviewer` / `acceptance-auditor` runs whose `events.log` `stage_done` (or notes `checked_at`) is **on or after `artifact_gates.effective_at`**.
 
 - Historical `approved` notes stay valid. Do not reopen them to `rejected` for collapsed `V-01…V-10` or a missing recipe/verdict file.
 - Open UI epics: backfill canonical `plans/design-generator/screen-recipe.md` **or** record `events.log` `artifact_gate_waived | screen-recipe | reason=…` (same for `visual-verdict`) before the next post-date auditor run.
 - CI (`validate-pipeline-auditors.py`) enforces `hard_gates` `artifact:` entries using the same `artifact_gates.effective_at`. Epics whose trigger auditor timestamp is before that instant are skipped.
-- **UX-H + UX-CR** (`.cursor/skills/ux-heuristic-audit/SKILL.md`): same date for **new** `design-auditor` / `visual-qa-reviewer` UI runs — missing tables, collapsed pass, any applicable `0`, or sum below 70% → `rejected` / visual `reject`. Historical `approved` notes **without** these tables stay valid. **Not** a `hard_gates` artifact (test rollout; no CI body scan).
+- **UX-H + UX-CR-01…06** (`.cursor/skills/ux-heuristic-audit/SKILL.md`): same date for **new** `design-auditor` UI runs — missing tables, collapsed pass, any applicable `0`, or sum below 70% → `rejected` / visual `reject`. Historical `approved` notes **without** these tables stay valid. **Not** a `hard_gates` artifact (test rollout; no CI body scan).
 
-Canonical recipe path: `docs/epic/<epic>/plans/design-generator/screen-recipe.md`. Coder draft: `plans/frontend-designer-coder/screen-recipe.md` — absorb required.
+Canonical recipe path: `docs/epic/<epic>/plans/design-generator/screen-recipe.md` (the former `frontend-designer-coder` draft path is retired).
 
 ---
 
@@ -70,13 +70,14 @@ All: `triad-agent-governance`.
 | `intake-generator` | `epic-recognition`, `intake-bootstrap` |
 | `requirements-generator` | `requirements-architecture-management`, `requirements-discovery-pack` |
 | `architecture-generator` | `architecture-decision-engine`, `architecture-threat-boundaries`, `architecture-nfr-profile` |
-| `design-generator` | `design-system-delivery`, `design-screen-recipe`, `design-concept-compliance`, `design-spec-quality-gate`, `design-consistency-audit`, `ux-heuristic-audit` (self-score on recipe; not a verdict); figma branch uses same role (no separate figma-designer); figma branch also `figma-kit-map.md` |
-| `contracts-generator` | `contracts-quality-gate` |
+| `design-generator` | `design-spec`, `design-audit` (self-check), `ux-heuristic-audit` (self-score on recipe; not a verdict); figma branch uses same role (no separate figma-designer); figma branch also `figma-kit-map.md` |
+| `contracts-generator` | `contracts-quality-gate`, `data-spec-contract` (writes `traceability/data-spec.yaml`) |
 | `infrastructure-generator` | `infrastructure-compose-delivery`, `ci-workflow-delivery`, `docker-compose-runtime-preflight`, `application-security-gate`, `vps-ci-cd-delivery` when remote, `vps-deploy-integration-gate` after deploy, `observability-platform-gate` when Loki/Grafana scope, `git-branch-handoff-preflight`, `platform-security-baseline` |
 | `backend-generator` | `laravel-best-practices`, `laravel-backend-delivery`, `backend-db-safety-gate`, `application-security-gate`, `implementation-contract-safety`, `change-integration` |
-| `frontend-generator` | `vue-frontend-delivery`, `design-screen-recipe` (consume), `design-live-consistency` (self-check), `vue-inertia-contract-safety`, `frontend-contract-regression`, `design-concept-compliance`, `vue-component-architecture`, `tailwindcss-development`, `vue-performance-and-reactivity`, `vue-ui-decomposition`, `vue-ux-states-checklist`, `vue-a11y-patterns`, `vue-list-performance`, `frontend-docker-integration-gate`, `vue-testing-and-smoke-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
+| `frontend-generator` | `vue-frontend-delivery`, `design-spec` (consume recipe, render `data-ui`), `ui-probes` (static lint + live probes before handoff), `ui-states`, `vue-inertia-contract-safety`, `vue-component-architecture`, `tailwindcss-development`, `vue-performance-and-reactivity`, `vue-a11y-patterns`, `frontend-docker-integration-gate`, `vue-testing-and-smoke-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
 | `qa-generator` | `qa-executor-phpunit`, `qa-contract-verification`, `qa-integration-testing-laravel`, `application-security-gate`; when `lane: bootstrap` → `qa-bootstrap-gate` instead of phpunit/testing-workflow |
 | `runtime-generator` | `runtime-evidence-pack`, `backend-db-safety-gate` if DB impact |
+| `acceptance-generator` | `acceptance-verification` (evidence per checklist row; never edits code) |
 | `release-generator` | `release-risk-closure` |
 
 Planners: `planner-scope-guardrails` + domain skills where listed above for same domain.
@@ -85,8 +86,9 @@ Explicit planner additions:
 
 | Role | Additional (beyond generator parity where noted) |
 | --- | --- |
-| `design-planner` | `design-system-delivery`, `design-screen-recipe`, `design-spec-quality-gate`, `design-concept-compliance`, `design-consistency-audit`, `ux-heuristic-audit` (optional self-check) |
-| `frontend-planner` | `vue-frontend-delivery`, `design-screen-recipe`, `vue-inertia-contract-safety`, `design-concept-compliance`, `vue-ux-states-checklist`, `vue-ui-decomposition` |
+| `design-planner` | `design-spec` (incl. stress-state matrix), `design-audit` (self-check), `ux-heuristic-audit` (optional self-check) |
+| `frontend-planner` | `vue-frontend-delivery`, `design-spec`, `vue-inertia-contract-safety`, `ui-states` (§ UX states = probe input), `vue-component-architecture` |
+| `acceptance-planner` | `acceptance-verification` (runs early: right after `requirements-auditor` approved) |
 | `contracts-planner` | `contracts-quality-gate` |
 | `backend-planner`, `frontend-planner` (contract surfaces) | `implementation-contract-safety` (identify contract surfaces and compatibility obligations; `change-integration` is generator/auditor only) |
 | `backend-planner` | `laravel-backend-delivery`, `laravel-best-practices` (`rules/bruno-sync.md`) — every plan includes a Bruno section |
@@ -100,20 +102,21 @@ All: `auditor-fail-closed`, `triad-agent-governance`.
 | Role | Additional |
 | --- | --- |
 | `intake-auditor` | `epic-recognition`, `intake-bootstrap` |
-| `requirements-auditor` | `requirements-architecture-management`, `requirements-discovery-pack` |
+| `requirements-auditor` | `requirements-architecture-management`, `requirements-discovery-pack`; blind second extraction of requirements from the source + `validate-requirements-coverage.py --stage requirements` green |
 | `architecture-auditor` | `architecture-decision-engine`; `application-security-gate` when the wave mutates auth, Filament login/path, destructive actions, uploads, or policies (SEC-* and FIL-01…FIL-06 in audit-notes), `architecture-threat-boundaries`, `architecture-nfr-profile` |
-| `design-auditor` | `design-spec-quality-gate`, `design-screen-recipe`, `design-concept-compliance`, `design-consistency-audit`, `ux-heuristic-audit` (UX-H + UX-CR; not a substitute for 35-pt) |
-| `contracts-auditor` | `contracts-quality-gate` |
+| `design-auditor` | `design-audit` (DC-AUD + kit checklist), `design-spec`, `ux-heuristic-audit` (UX-H + UX-CR-01…06) |
+| `contracts-auditor` | `contracts-quality-gate`, `data-spec-contract` (`validate-data-spec --mode=plan` green, else no `approved`) |
 | `infrastructure-auditor` | `infrastructure-compose-delivery`, `ci-workflow-delivery`, `docker-compose-runtime-preflight`, `application-security-gate`, `vps-deploy-integration-gate` when remote, `observability-platform-gate` when observability scope, `git-branch-handoff-preflight`, `platform-security-baseline` |
-| `backend-auditor` | `laravel-best-practices`, `qa-contract-verification`, `backend-db-safety-gate`, `design-concept-compliance` (Filament UI scope), `application-security-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
-| `frontend-auditor` | `vue-frontend-delivery`, `design-live-consistency`, `design-screen-recipe`, `vue-inertia-contract-safety`, `frontend-contract-regression`, `design-concept-compliance`, `vue-component-architecture`, `vue-ux-states-checklist`, `vue-a11y-patterns`, `vue-testing-and-smoke-gate`, `frontend-docker-integration-gate`, `qa-contract-verification`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
-| `qa-auditor` | `qa-testing-workflow`, `qa-e2e-browser-tests`, `visual-qa-gate` (required on `standard`/`critical` UI; `fast` = screenshot evidence OK), `qa-contract-verification`, `qa-regression-smoke-pack`, `qa-nfr-checks`, `qa-integration-testing-laravel`, `application-security-gate`, `docker-compose-runtime-preflight`; read `docs/testops/PLAYWRIGHT_MCP.md` for MCP self-check (exploratory only); when `lane: bootstrap` → `qa-bootstrap-gate` (BQA-*) instead of full QA stack; **`validate-traceability.py`** on impl PRs (`traceability.md`) |
+| `backend-auditor` | `laravel-best-practices`, `qa-contract-verification`, `backend-db-safety-gate`, rule `design-concept-compliance.mdc` (Filament UI scope), `application-security-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration`, `data-spec-contract` (`validate-data-spec --mode=impl`) |
+| `frontend-auditor` | `vue-frontend-delivery`, `ui-probes` (UIP-01…04, blocking), `ui-states`, `vue-inertia-contract-safety`, `vue-component-architecture`, `vue-a11y-patterns`, `vue-testing-and-smoke-gate`, `frontend-docker-integration-gate`, `qa-contract-verification`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
+| `qa-auditor` | `qa-testing-workflow`, `qa-e2e-browser-tests`, `visual-qa-gate` (required on `standard`/`critical` UI; `fast` = screenshot evidence OK), `qa-contract-verification`, `qa-regression-smoke-pack`, `qa-nfr-checks`, `qa-integration-testing-laravel`, `application-security-gate`, `docker-compose-runtime-preflight`; read `docs/testops/PLAYWRIGHT_MCP.md` for MCP self-check (exploratory only); when `lane: bootstrap` → `qa-bootstrap-gate` (BQA-*) instead of full QA stack; **`validate-traceability.py`** + **`validate-requirements-coverage.py`** on impl PRs (`traceability.md`) |
 | `runtime-auditor` | `runtime-evidence-pack`, `backend-db-safety-gate`, `docker-compose-runtime-preflight` |
+| `acceptance-auditor` | `acceptance-verification` (ACA-01…05; approves only with zero P0 rows `not_verified` / `not_implemented`; `validate-acceptance.py` + `validate-requirements-coverage.py` green) |
 | `release-auditor` | `release-risk-closure` |
 
 Orchestrator: `pipeline-architecture-governance`, `triad-agent-governance`.
 
-Optional (not domains): `skill-factory` (`skill-factory` — do not treat as triad); `frontend-designer-coder` (`frontend-designer-entry`, `design-screen-recipe`, `design-concept-compliance`, `ux-heuristic-audit` self-score); `visual-qa-reviewer` (`visual-qa-gate`, `mockup-element-sverka` when a mock pack exists, `ux-heuristic-audit` live hunt, ADM-TYPE fonts in `admin-panel-screens.md`); on-demand Cursor `security-review` (PO ask — pairs with architecture-auditor SEC-*).
+Optional (not domains): `skill-factory` (`skill-factory` — do not treat as triad); `visual-qa-reviewer` (`visual-qa-gate`: probes → baseline → vision; ADM-TYPE fonts in `admin-panel-screens.md`); on-demand Cursor `security-review` (PO ask — pairs with architecture-auditor SEC-*).
 
 ---
 
@@ -137,27 +140,22 @@ Optional (not domains): `skill-factory` (`skill-factory` — do not treat as tri
 | `observability-platform-gate` | infrastructure generator/auditor (when scope) |
 | `qa-integration-testing-laravel` | qa generator/auditor (not bootstrap lane) |
 | `qa-bootstrap-gate` | qa planner/generator/auditor when `lane: bootstrap` |
-| `frontend-contract-regression` | frontend generator/auditor, qa-generator |
-| `design-system-delivery` | design planner/generator; SSOT `docs/platform/design-system/` |
-| `design-screen-recipe` | design planner/generator/auditor, frontend-designer-coder, frontend planner/generator/**auditor** |
-| `design-live-consistency` | frontend generator (self-check), frontend-auditor (V-LIVE) |
-| `frontend-designer-entry` | frontend-designer-coder |
+| `ui-states` | frontend planner/generator/auditor, qa-generator (state matrix + contract regression) |
+| `design-spec` | design planner/generator (writes), design-auditor, frontend planner/generator, visual-qa-reviewer (read); SSOT `docs/platform/design-system/` |
+| `design-audit` | design-auditor (verdict), design planner/generator (self-check) |
+| `ui-probes` | frontend generator (run), frontend-auditor (UIP-01…04), visual-qa-reviewer (step 1), CI (`ui-static-lint.py`) |
 | `skill-factory` | skill-factory on-demand agent (**not** a triad domain) |
-| `design-consistency-audit` | design planner/generator/auditor (spec/recipe rows; **not** collapsed V-01…V-10) |
-| `ux-heuristic-audit` | design planner/generator (self-score), design-auditor (verdict), frontend-designer-coder (self-score), visual-qa-reviewer (live). UX-H + UX-CR. **Not** CI. |
-| `design-spec-quality-gate` | design planner/generator/auditor |
+| `ux-heuristic-audit` | design planner/generator (self-score), design-auditor (verdict). UX-H + UX-CR-01…06 on paper; live chrome → `ui-probes`. **Not** CI. |
 | `vue-frontend-delivery` | frontend planner/generator/auditor |
-| `vue-ui-decomposition` | frontend planner/generator |
-| `vue-ux-states-checklist` | frontend planner/generator/auditor |
+| `acceptance-verification` | acceptance planner/generator/auditor |
+| `data-spec-contract` | contracts planner/generator/auditor (`--mode=plan`), backend generator/auditor + qa (`--mode=impl`), release (`--mode=merge`) |
 | `vue-a11y-patterns` | frontend generator/auditor |
-| `vue-list-performance` | frontend planner/generator |
-| `visual-qa-gate` | qa-auditor; visual-qa-reviewer after frontend-auditor (**required** `standard`/`critical` UI) |
-| `mockup-element-sverka` | visual-qa-reviewer (required when `mockups/` pack); frontend-auditor self-check. Per-element live vs mock; not fold-similarity. **Generation match:** live icon/illustration version must equal the mock pack version; leftover previous generation = miss; **mock wins chrome** |
+| `visual-qa-gate` | visual-qa-reviewer after frontend-auditor (**required** `standard`/`critical` UI); qa-auditor reads the verdict |
 | `vue-component-architecture` | frontend generator/auditor |
 | `vue-testing-and-smoke-gate` | frontend generator/auditor |
 | `frontend-docker-integration-gate` | frontend generator/auditor |
 | `tailwindcss-development` | frontend generator |
-| `design-concept-compliance` | design planner/generator/auditor, frontend-designer-coder, frontend generator/auditor, backend generator/auditor (Filament UI) |
+| rule `design-concept-compliance.mdc` | glob on `src/resources/**`, `app/Filament/**` — loaded automatically for any UI edit |
 | `qa-e2e-browser-tests` | qa-planner, qa-generator, qa-auditor (browser/smoke scope) |
 | `docs/testops/PLAYWRIGHT_MCP.md` | qa-planner, qa-generator, qa-auditor — mandatory MCP self-check before browser/TestOps sign-off |
 | `runtime-evidence-pack` | runtime planner/generator/auditor |

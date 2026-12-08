@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bad</title>
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 16px; }
+  .box { width: 150px; border: 1px solid #999; }
+  .clip { width: 100px; overflow: hidden; white-space: nowrap; }
+  .wide { width: 1600px; height: 10px; background: #eee; }
+  .row { display: flex; gap: 8px; }
+  .a { height: 32px; } .b { height: 40px; }
+  button.ring:focus-visible { outline: 2px solid blue; box-shadow: 0 0 0 3px red; }
+  button.noring:focus { outline: none; box-shadow: none; }
+  .cta { width: 70px; }
+  .cta svg { display: block; }
+  .chew { width: 200px; overflow: hidden; }
+  .abs { position: relative; height: 40px; }
+  .abs > div { position: absolute; top: 0; left: 0; width: 120px; height: 30px; background: #fee; }
+</style></head>
+<body>
+<h1>Первый</h1>
+<h1>Второй</h1>
+<h4>Пропуск уровня</h4>
+<h2></h2>
+<div class="box"><p>Оченьоченьоченьдлинноеслово_без_пробелов_которое_вылезает_за_границы_контейнера</p></div>
+<div class="clip">Обрезанный текст без многоточия и без title</div>
+<div class="wide"></div>
+<div class="row"><button class="a ring">Ок</button><button class="b noring">Отмена</button></div>
+<button class="cta"><svg width="16" height="16"><rect width="16" height="16"/></svg>Добавить в корзину</button>
+<div class="chew"><table><tr><td>колонка1колонка1</td><td>колонка2колонка2</td><td>колонка3колонка3</td><td>колонка4колонка4</td></tr></table></div>
+<div class="abs"><div data-ui="UI-BAD-A">A</div><div data-ui="UI-BAD-B">B</div></div>
+<a href="/missing-page.html">Битая</a>
+<a href="/+7 900 123-45-67">Позвонить</a>
+<a href="report.pdf" download="true">Скачать</a>
+</body></html>

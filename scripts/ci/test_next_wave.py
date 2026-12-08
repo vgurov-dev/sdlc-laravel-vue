@@ -121,10 +121,14 @@ class NextWaveTest(unittest.TestCase):
         self.assertEqual(self.roles(self.plan()), ["requirements-planner"])
 
     # ---- lanes, scope, gates ----------------------------------------------------------
-    def _through(self, *domains: str) -> list[str]:
+    def _through(self, *domains: str, acc_planned: bool = True) -> list[str]:
+        """Approve domains in order. acc_planned: the early acceptance-planner (planner_after:
+        requirements) already ran, so unrelated tests see only the regular wave."""
         out: list[str] = []
         for d in domains:
             out += approved(d)
+            if d == "requirements" and acc_planned:
+                out.append(ev("stage_done", "acceptance-planner", "artifact=acceptance-checklist.md"))
         return out
 
     def test_scope_domain_needs_decision_not_a_guess(self) -> None:
@@ -205,12 +209,64 @@ class NextWaveTest(unittest.TestCase):
         self.assertEqual(self.roles(self.plan()), ["qa-auditor"])
 
     def test_done_ready_requires_report(self) -> None:
-        full = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime", "release")
+        full = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime",
+                             "acceptance", "release")
         self.epic(full, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped")
         self.assertEqual(self.plan().status, "blocked")
         self.epic(full, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped", report=True)
         p = self.plan()
         self.assertEqual((p.status, nw.exit_code(p)), ("done_ready", 0))
+
+    # ---- acceptance stage (early planner + order 10 + release gate) ---------------------
+    def test_acceptance_planner_runs_early_after_requirements(self) -> None:
+        self.epic(self._through("intake", "requirements", acc_planned=False))
+        p = self.plan()
+        self.assertEqual(self.roles(p), ["architecture-planner", "acceptance-planner"])
+        early = [s for s in p.steps if s.get("early")]
+        self.assertEqual([s["role"] for s in early], ["acceptance-planner"])
+        self.assertTrue(any("stage_enter | acceptance-planner" in e for e in p.suggested_events))
+
+    def test_acceptance_planner_not_before_requirements_approved(self) -> None:
+        self.epic(self._through("intake", acc_planned=False))
+        self.assertEqual(self.roles(self.plan()), ["requirements-planner"])
+
+    def test_acceptance_planner_not_early_on_fast_lane(self) -> None:
+        self.epic(self._through("intake", "requirements", acc_planned=False), lane="fast")
+        self.assertEqual(self.roles(self.plan()), ["architecture-planner"])
+
+    def test_acceptance_planner_early_when_override_required_on_fast(self) -> None:
+        self.epic(self._through("intake", "requirements", acc_planned=False), lane="fast",
+                  scope="\n  acceptance: required")
+        self.assertIn("acceptance-planner", self.roles(self.plan()))
+
+    def test_acceptance_generator_after_runtime(self) -> None:
+        ev_log = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime")
+        self.epic(ev_log, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped")
+        p = self.plan()
+        self.assertEqual((p.status, self.roles(p)), ("wave", ["acceptance-generator"]))
+
+    def test_release_waits_for_acceptance_auditor(self) -> None:
+        ev_log = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime")
+        ev_log += [ev("stage_done", "acceptance-generator", "artifact=acceptance-report.md"),
+                   ev("stage_done", "acceptance-auditor", "verdict=rejected")]
+        self.epic(ev_log, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped")
+        p = self.plan()
+        self.assertEqual(self.roles(p), ["acceptance-generator"])
+        self.assertEqual(p.steps[0]["action"], "remediate")
+
+    def test_acceptance_skipped_goes_to_release(self) -> None:
+        ev_log = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime")
+        self.epic(ev_log, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped\n  acceptance: skipped")
+        self.assertEqual(self.roles(self.plan()), ["release-planner"])
+
+    def test_fast_lane_acceptance_needs_decision(self) -> None:
+        ev_log = self._through("intake", "requirements", "architecture", "contracts", "qa", acc_planned=False)
+        self.epic(ev_log, lane="fast", scope="\n  design: skipped\n  infrastructure: skipped\n  backend: skipped"
+                  "\n  frontend: skipped\n  runtime: skipped")
+        p = self.plan()
+        self.assertEqual(p.status, "needs_decision")
+        self.assertEqual([d["domain"] for d in p.decisions_needed], ["acceptance"])
+
 
     def test_drift_warning(self) -> None:
         self.epic(approved("intake"), stage="architecture-generator")

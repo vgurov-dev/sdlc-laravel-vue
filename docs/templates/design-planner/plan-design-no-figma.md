@@ -4,7 +4,7 @@
 
 Start: `docs/platform/design-system/READ_INDEX.md`.
 
-Skill: `.cursor/skills/design-system-delivery/SKILL.md` + `.cursor/skills/design-screen-recipe/SKILL.md`.
+Skill: `.cursor/skills/design-spec/SKILL.md`.
 
 ## Метаданные
 

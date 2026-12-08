@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Good</title>
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 16px; color: #1e293b; background: #fff; }
+  main { max-width: 100%; }
+  .card { border: 1px solid #cbd5e1; padding: 12px; overflow-wrap: anywhere; }
+  .row { display: flex; gap: 8px; }
+  button { height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 1px solid #334155; background: #fff; color: #1e293b; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .trunc { display: block; width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scroller { overflow-x: auto; }
+  table { border-collapse: collapse; }
+  a { color: #1d4ed8; }
+</style></head>
+<body>
+<header data-ui="UI-HOME-HEADER"><a href="good.html">Главная</a> <a href="tel:+79001234567">+7 900 123-45-67</a> <a href="mailto:info@example.com">info@example.com</a></header>
+<main data-ui="UI-HOME-MAIN">
+  <h1>Каталог</h1>
+  <section class="card" data-ui="UI-HOME-CARD">
+    <h2>Длинный текст</h2>
+    <p>Оченьоченьоченьдлинноеслово_без_пробелов_которое_должно_переноситься_и_не_вылезать</p>
+    <span class="trunc" title="Полное название товара, обрезанное намеренно" data-ui-truncate="list cell">Полное название товара, обрезанное намеренно</span>
+  </section>
+  <section data-ui="UI-HOME-ACTIONS">
+    <h2>Действия</h2>
+    <div class="row"><button type="button">Сохранить</button><button type="button"><svg width="16" height="16" aria-hidden="true"><rect width="16" height="16"/></svg>Найти</button></div>
+    <h3>Таблица</h3>
+    <div class="scroller"><table><thead><tr><th>ID</th><th>Название</th><th>Цена</th></tr></thead><tbody><tr><td>1</td><td>Товар</td><td>100</td></tr></tbody></table></div>
+  </section>
+</main>
+</body></html>

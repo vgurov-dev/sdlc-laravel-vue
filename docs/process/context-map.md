@@ -57,8 +57,7 @@ Optional roles are **not** stages (see below). Do not put them on the domain flo
 
 | Role | When | Artifact |
 | --- | --- | --- |
-| `frontend-designer-coder` | UI entry before design, or on_demand after design-auditor | **draft** `plans/frontend-designer-coder/screen-recipe.md` → absorb into canonical `plans/design-generator/screen-recipe.md` |
-| `visual-qa-reviewer` | after `frontend-auditor`, before qa visual P0 | `plans/qa-planner/visual-verdict.md` (required `standard`/`critical` when frontend in play; grandfathered by `artifact_gates.effective_at`) + UX-H/UX-CR tables (prompt) |
+| `visual-qa-reviewer` | after `frontend-auditor`, before qa visual P0 | `plans/qa-planner/visual-verdict.md` (required `standard`/`critical` when frontend in play; grandfathered by `artifact_gates.effective_at`) ; order probes → baseline → vision |
 | `skill-factory` | user invoke only — never a wave | skills/agents/process docs; never `src/` |
 
 Canonical recipe catalog (instance Design System — Layer 3, create per project; not a pipeline stage): `docs/platform/design-system/recipes/`.

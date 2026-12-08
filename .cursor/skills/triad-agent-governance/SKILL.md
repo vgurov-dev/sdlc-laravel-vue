@@ -13,7 +13,7 @@ Shared governance contract for all triad subagents (`planner`, `generator`, `aud
 - Validating handoffs between triad roles.
 - Auditing lane-specific gate compliance.
 
-**Not this skill as a Base Contract:** optional roles `skill-factory`, `frontend-designer-coder`, `visual-qa-reviewer` are not domains. They must **not** fill `domain:` from `intake|requirements|architecture|design|contracts|infrastructure|backend|frontend|qa|runtime|release` (`docs/process/config.yaml` → `domains[].id`). They may reuse the handoff YAML shape (`from` / `to` / `evidence_links`) without pretending to be a stage.
+**Not this skill as a Base Contract:** optional roles `skill-factory`, `visual-qa-reviewer`, `security-review` are not domains. They must **not** fill `domain:` from `intake|requirements|architecture|design|contracts|infrastructure|backend|frontend|qa|runtime|acceptance|release` (`docs/process/config.yaml` → `domains[].id`). They may reuse the handoff YAML shape (`from` / `to` / `evidence_links`) without pretending to be a stage.
 
 ## Base Contract (Mandatory)
 

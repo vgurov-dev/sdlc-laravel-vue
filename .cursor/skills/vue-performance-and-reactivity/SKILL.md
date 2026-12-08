@@ -41,3 +41,13 @@ Use when implementing reactive state, watchers, search/filter interactions, list
 - UX demands immediate search while backend is slow: document tradeoff and mitigation.
 - Performance fix introduces complexity: keep simplest solution that meets response expectations.
 - Reactive bug only appears on rapid input: note reproducible steps and race-handling approach.
+
+## Long lists (merged from `vue-list-performance`)
+
+| Rows | Strategy |
+| --- | --- |
+| < 50 | plain list |
+| 50–200 | server-side pagination (when the contract supports it) |
+| > 200 | server pages or virtual scroll (`@tanstack/vue-virtual`; new dependency needs PO approval) |
+
+Map per-row data in script/composable, not in the template. Record expected row counts and the chosen strategy in `frontend-plan.md`.

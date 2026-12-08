@@ -19,7 +19,11 @@ sys.modules["var"] = var
 _SPEC.loader.exec_module(var)
 
 
-def good_note(stage: str, verdict: str = "approved", epic: str = "e1", extra: str = "") -> str:
+NOT_CHECKED_NONE = "## Not checked / Unknowns\n\nnone — every checklist item above was executed\n\n"
+
+
+def good_note(stage: str, verdict: str = "approved", epic: str = "e1", extra: str = "",
+              not_checked: str = NOT_CHECKED_NONE) -> str:
     rows = ""
     for rid in var.REQUIRED_IDS.get(stage, []):
         if rid.startswith(var.SCORE_PREFIXES):
@@ -51,7 +55,7 @@ def good_note(stage: str, verdict: str = "approved", epic: str = "e1", extra: st
 Commands run: `docker compose ps`, `php artisan test --compact`
 
 {body_ids}{extra}
-## Findings
+{not_checked}## Findings
 
 | ID | Severity | Finding | Disposition |
 | --- | --- | --- | --- |
@@ -229,6 +233,37 @@ class AuditReportsTest(unittest.TestCase):
         notes.write_text(good_note("requirements"), encoding="utf-8")
         self.assertEqual(var.validate_epic(self.root, "e1", config, self.vpa), [])
 
+    # ---- A10 Not checked / Unknowns -------------------------------------------------------
+    def a10(self, not_checked: str) -> list[str]:
+        return [e for e in self.check(good_note("backend", not_checked=not_checked), "backend") if e.startswith("A10")]
+
+    def test_a10_missing_section(self) -> None:
+        self.assertTrue(self.a10(""))
+
+    def test_a10_empty_table(self) -> None:
+        self.assertTrue(self.a10("## Not checked / Unknowns\n\n| Item | Why | Risk |\n| --- | --- | --- |\n| — | — | — |\n\n"))
+
+    def test_a10_explicit_none_ok(self) -> None:
+        self.assertEqual(self.a10(NOT_CHECKED_NONE), [])
+
+    def test_a10_listed_p1_ok(self) -> None:
+        self.assertEqual(self.a10("## Not checked / Unknowns\n\n| Item | Why | Risk |\n| --- | --- | --- |\n"
+                                  "| P1 export CSV encoding | no fixture | low |\n\n"), [])
+
+    def test_a10_unchecked_p0_blocks_approved(self) -> None:
+        errs = self.a10("## Not checked / Unknowns\n\n| Item | Why | Risk |\n| --- | --- | --- |\n"
+                        "| P0 checkout total | stand down | high |\n\n")
+        self.assertTrue(any("P0" in e for e in errs), errs)
+
+    def test_acceptance_requires_aca_rows(self) -> None:
+        note = good_note("acceptance").replace("| ACA-03 |", "| XXX-03 |")
+        errs = self.check(note, "acceptance")
+        self.assertTrue(any("ACA-03" in e for e in errs), errs)
+
+    def test_frontend_requires_uip_rows(self) -> None:
+        self.assertEqual([e for e in self.check(good_note("frontend"), "frontend") if e.startswith("A5")], [])
+        note = good_note("frontend").replace("| UIP-03 | check | pass |", "| UIP-03 | check | fail |")
+        self.assertTrue(any("UIP-03" in e for e in self.check(note, "frontend")))
 
 if __name__ == "__main__":
     unittest.main()

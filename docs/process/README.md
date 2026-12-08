@@ -36,7 +36,7 @@ Delivery pipeline for `docs/epic/<epic>/`. Product architecture lives in `docs/a
 
 Runtime definitions: `.cursor/agents/<domain>-<role>.md` — must match `rules.md`.
 
-On-demand (not domains): `skill-factory`, `frontend-designer-coder`, `visual-qa-reviewer` — `config.yaml` → `orchestrator_optional_roles`.
+On-demand (not domains): `skill-factory`, `visual-qa-reviewer`, `security-review` — `config.yaml` → `orchestrator_optional_roles`.
 
 **Orchestrator** is the delivery control plane (`pipeline.md` § Orchestrator) — GitHub `orchestrator` queue, **PO eye**, QA triad reporting — not only `current_stage`.
 
