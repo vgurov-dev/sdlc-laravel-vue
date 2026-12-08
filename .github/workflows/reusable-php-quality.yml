@@ -1,0 +1,146 @@
+# Reusable (workflow_call): Laravel Pint, PHPStan/Larastan, PHPUnit, composer audit
+# in one job (single `composer install`).
+#
+# Caller example: .github/workflows/ci.yml (job `php-quality`).
+#
+# Expected layout of the caller repo:
+#   <working_directory>/composer.json, composer.lock, .env.example, artisan,
+#   vendor/bin/pint (laravel/pint), vendor/bin/phpstan (larastan/larastan + phpstan.neon)
+#   Default working_directory = `src` (monolith: Laravel + Vue/Inertia live in one app dir).
+#   Split layout: `working_directory: backend`.
+#
+# Bootstrap guard (docs/process/process-kit-manifest.md R5): if there is no
+# <working_directory>/composer.json yet, every step after detection is skipped and the job is a
+# green no-op, so the kit can be adopted before the app skeleton exists.
+#
+# Secrets: none.
+
+name: Reusable PHP quality
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        description: Directory with composer.json (Laravel app root), relative to the repo root
+        type: string
+        default: src
+      php_version:
+        description: PHP version for shivammathur/setup-php
+        type: string
+        default: '8.4'
+      php_extensions:
+        description: PHP extensions (comma separated) for setup-php
+        type: string
+        default: mbstring, xml, dom, curl, openssl, sqlite3, pdo_sqlite, bcmath, ctype, fileinfo, json, tokenizer, intl, zip
+      run_tests:
+        description: Run PHPUnit after env bootstrap (cp .env.example .env + key:generate)
+        type: boolean
+        default: true
+      test_command:
+        description: Command that runs the test suite (executed in working_directory)
+        type: string
+        default: php artisan test --compact
+      run_pint:
+        description: Run Pint in test mode
+        type: boolean
+        default: true
+      run_phpstan:
+        description: Run PHPStan (config and baseline come from phpstan.neon in working_directory)
+        type: boolean
+        default: true
+      phpstan_memory_limit:
+        description: Memory limit passed to PHPStan
+        type: string
+        default: 2G
+      run_composer_audit:
+        description: Run composer audit (supply chain)
+        type: boolean
+        default: true
+      extra_check_script:
+        description: >-
+          Optional project-specific check, a bash script path relative to the repo root
+          (e.g. scripts/ci/check-something.sh). Runs from the repo root. Empty = skip.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  php-quality:
+    name: PHP quality
+    runs-on: ubuntu-latest
+    env:
+      APP_DIR: ${{ inputs.working_directory }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect Laravel app
+        id: detect
+        run: |
+          if [ -f "${APP_DIR}/composer.json" ]; then
+            echo "has_app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_app=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No ${APP_DIR}/composer.json yet - PHP quality skipped (bootstrap phase)"
+          fi
+
+      - name: Setup PHP
+        if: steps.detect.outputs.has_app == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php_version }}
+          tools: composer
+          extensions: ${{ inputs.php_extensions }}
+          coverage: none
+
+      - name: Cache Composer
+        if: steps.detect.outputs.has_app == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-${{ hashFiles(format('{0}/composer.lock', inputs.working_directory)) }}
+
+      - name: Install Composer dependencies
+        if: steps.detect.outputs.has_app == 'true'
+        working-directory: ${{ inputs.working_directory }}
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Laravel Pint
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_pint
+        working-directory: ${{ inputs.working_directory }}
+        run: vendor/bin/pint --test
+
+      - name: PHPStan
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_phpstan
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          PHPSTAN_MEMORY_LIMIT: ${{ inputs.phpstan_memory_limit }}
+        run: vendor/bin/phpstan analyse --memory-limit="${PHPSTAN_MEMORY_LIMIT}" --no-progress
+
+      - name: Prepare environment for tests
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_tests
+        working-directory: ${{ inputs.working_directory }}
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Tests
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_tests
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          TEST_COMMAND: ${{ inputs.test_command }}
+        run: bash -c "${TEST_COMMAND}"
+
+      - name: Composer audit
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_composer_audit
+        working-directory: ${{ inputs.working_directory }}
+        run: composer audit --no-interaction
+
+      - name: Project-specific check
+        if: steps.detect.outputs.has_app == 'true' && inputs.extra_check_script != ''
+        env:
+          EXTRA_CHECK_SCRIPT: ${{ inputs.extra_check_script }}
+        run: bash "${EXTRA_CHECK_SCRIPT}"

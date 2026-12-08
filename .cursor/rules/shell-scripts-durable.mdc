@@ -1,0 +1,35 @@
+---
+description: Durable shell scripts — no one-shot VPS hotfixes; one-command operator path
+globs:
+  - scripts/**/*.sh
+alwaysApply: true
+---
+
+# Shell scripts: durable, idempotent, one command on VPS
+
+Applies to all agents touching `scripts/**/*.sh` (especially `scripts/deploy/`).
+
+## Must
+
+- Fix **canonical** scripts in the repo (`deploy.sh`, `lib/common.sh`, `preflight-*.sh`, `diagnose-*.sh`, etc.).
+- Keep steps **idempotent**: safe to re-run after `compose down/up`, container recreate, or a second `deploy.sh`.
+- Operator instructions for the VPS = **one command** (one entrypoint script + args). Prefer:
+
+  ```bash
+  cd <remote.app_path> && git pull origin <integration-branch> && bash scripts/deploy/<script>.sh …
+  ```
+
+- Server runtime path is the integration branch (**`dev`** by default in this kit) (or the env’s deploy branch after merge). Do **not** tell operators to checkout `fix/*` on the VPS for routine diagnose/deploy.
+- Diagnostics belong in a **permanent** script under `scripts/deploy/` (stdout = evidence pack), not ad-hoc curl/docker/tail lists in chat as the primary path.
+- After editing deploy/setup-server scripts: run `bash scripts/deploy/preflight-local-deploy.sh` on the **current** environment (Cloud Agent / laptop) before VPS. See `.cursor/rules/deploy-local-first.mdc`.
+- Do not print secrets; redact env values when dumping config.
+
+## Must not
+
+- Create one-shot patch scripts (`fix-once.sh`, `hotfix-vps.sh`, `fix-remote-500.sh`, etc.) or treat chat copy-paste `chown`/`sed` as the lasting fix.
+- Leave the server depending on manual host tweaks that a restart or re-deploy would undo.
+- Open one giant “fix everything” PR when several small PRs into the integration branch are clearer (rule / diagnose / one root-cause fix each).
+
+## After merge
+
+Operators pull **`origin/<integration-branch>`** and run the single script again. Agents open PRs to the integration branch and wait for explicit merge approval unless the user says otherwise.

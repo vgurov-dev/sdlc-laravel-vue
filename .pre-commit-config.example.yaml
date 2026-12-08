@@ -1,0 +1,46 @@
+# Pre-commit hooks — mirror the CI linters (Pint, PHPStan, ESLint) + actionlint.
+# TEMPLATE: copy to `.pre-commit-config.yaml` in your project (see skill `pre-commit-quality-gates`:
+# adding hook infrastructure needs explicit approval).
+# Install: pip install pre-commit && pre-commit install
+# Hooks use scripts/pre-commit/* (Docker Compose when app/node are Up, else <app_dir>/ on the host).
+# The paths below assume the app lives in `src/` — change `files:` if your app_dir differs
+# (and export APP_DIR for the scripts).
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: end-of-file-fixer
+        exclude: ^(docs/|src/public/)
+      - id: trailing-whitespace
+        exclude: ^(docs/|src/public/)
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.7
+    hooks:
+      - id: actionlint
+
+  - repo: local
+    hooks:
+      - id: pint
+        name: Laravel Pint (dirty)
+        entry: scripts/pre-commit/pint.sh
+        language: script
+        files: ^src/.*\.php$
+        exclude: \.blade\.php$
+        pass_filenames: false
+
+      - id: phpstan
+        name: PHPStan
+        entry: scripts/pre-commit/phpstan.sh
+        language: script
+        files: ^src/.*\.php$
+        exclude: \.blade\.php$
+        pass_filenames: false
+
+      - id: eslint
+        name: ESLint (resources/js)
+        entry: scripts/pre-commit/eslint.sh
+        language: script
+        files: ^src/resources/js/.*\.(vue|js|ts)$
+        pass_filenames: false

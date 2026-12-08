@@ -1,0 +1,16 @@
+{
+  "name": "<project-name> (Laravel + Vue/Inertia, Docker Compose)",
+  "user": "ubuntu",
+  "install": "bash .cursor/scripts/install.sh",
+  "start": "bash .cursor/scripts/start.sh",
+  "terminals": [
+    {
+      "name": "compose-logs",
+      "command": "cd /workspace && docker compose logs -f --tail=50"
+    }
+  ],
+  "ports": [
+    { "name": "app", "port": 8080 },
+    { "name": "vite", "port": 5173 }
+  ]
+}

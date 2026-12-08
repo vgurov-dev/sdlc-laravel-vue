@@ -1,0 +1,16 @@
+---
+description: Prefer Tailwind v4 canonical class names when editing Vue/JSX (matches suggestCanonicalClasses / IDE warnings).
+globs: "**/*.vue,**/*.tsx,**/*.jsx"
+alwaysApply: false
+---
+
+# Tailwind: canonical class forms
+
+When writing or editing `class` strings, prefer forms that match Tailwind v4 tooling (`suggestCanonicalClasses`), not longer arbitrary equivalents.
+
+- **Color opacity:** use the slash scale (percent), not arbitrary decimals — e.g. `border-zinc-900/6` instead of `border-zinc-900/[0.06]` (same as ~6% opacity).
+- **`@supports`:** prefer built-in variants when available — e.g. `supports-backdrop-filter:bg-white/60` instead of `supports-[backdrop-filter]:bg-white/60`.
+- **Order:** prefer `order-0` over `order-none` when the linter suggests it.
+- **Spacing / max-width:** prefer theme utilities when they match — e.g. `max-w-56` instead of `max-w-[14rem]` when equivalent.
+
+After edits, fix any remaining Tailwind-related warnings in the same file when they are straightforward substitutions like the above.

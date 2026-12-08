@@ -1,0 +1,205 @@
+# Feature pipeline configuration — edit this file to change lanes and domain gates.
+# Human-readable commentary: docs/process/pipeline.md
+#
+# scope_overrides (in epic pipeline/state.yaml) may include:
+#   frontend: skipped     — Vue/Inertia triad N/A only (NOT Playwright off-ramp)
+#   browser_smoke: required | skipped
+#     Playwright SM-* / tests/smoke/<epic>/ DoD. Default required on
+#     standard/critical when any user-visible UI (Filament OR Vue) is in the wave.
+#     Skip only with browser_smoke: skipped + explicit PO ok + matrix waiver.
+#     CI validator does NOT treat browser_smoke as an auditor stage.
+# Filament admin UI is delivered by backend (+ design light), not the frontend domain.
+
+version: 1
+default_lane: standard
+
+# Execution order. backend + frontend share order 7 (may run in parallel).
+domains:
+  - id: intake
+    order: 1
+  - id: requirements
+    order: 2
+  - id: architecture
+    order: 3
+  - id: design
+    order: 4
+  - id: contracts
+    order: 5
+  - id: infrastructure
+    order: 6
+  - id: backend
+    order: 7
+    parallel_with: frontend
+  - id: frontend
+    order: 7
+    parallel_with: backend
+  - id: qa
+    order: 8
+  - id: runtime
+    order: 9
+  - id: release
+    order: 10
+
+# Per domain: required | optional | scope (orchestrator decides from epic scope)
+# hard_gates apply to all lanes. If contracts is required, architecture is required
+# (architecture-auditor must approve before contracts) — fast is not a bypass.
+lanes:
+  fast:
+    intake: required
+    requirements: required
+    architecture: required
+    design: optional
+    contracts: required
+    infrastructure: scope
+    backend: scope
+    frontend: scope
+    qa: required
+    runtime: optional
+    release: required
+  standard:
+    intake: required
+    requirements: required
+    architecture: required
+    design: required
+    contracts: required
+    infrastructure: scope
+    backend: scope
+    frontend: scope
+    qa: required
+    runtime: required
+    release: required
+  critical:
+    intake: required
+    requirements: required
+    architecture: required
+    design: required
+    contracts: required
+    infrastructure: scope
+    backend: scope
+    frontend: scope
+    qa: required
+    runtime: required
+    release: required
+  bootstrap:
+    intake: required
+    requirements: required
+    architecture: required
+    design: skipped
+    contracts: scope
+    infrastructure: required
+    backend: scope
+    frontend: scope
+    qa: required
+    runtime: required
+    release: required
+
+# Per-lane stage order override. Other lanes use global domains[].order above.
+# Same order value = one dispatch wave (orchestrator rule for bootstrap).
+order_overrides:
+  bootstrap:
+    - id: intake
+      order: 1
+    - id: requirements
+      order: 2
+    - id: architecture
+      order: 3
+    - id: infrastructure
+      order: 4
+    - id: contracts
+      order: 5
+      parallel_with: [backend, frontend]
+    - id: backend
+      order: 5
+      parallel_with: [contracts, frontend]
+    - id: frontend
+      order: 5
+      parallel_with: [contracts, backend]
+    - id: qa
+      order: 6
+    - id: runtime
+      order: 7
+    - id: release
+      order: 8
+
+hard_gates:
+  - before: contracts
+    requires: architecture-auditor
+    verdict: approved
+  - before: contracts
+    requires: design-auditor
+    verdict: approved
+    unless_stage_skipped: design
+  - before: frontend
+    requires: design-auditor
+    verdict: approved
+    unless_stage_skipped: design
+  - before: architecture
+    requires: requirements-auditor
+    verdict: approved
+  - lane: bootstrap
+    before: infrastructure
+    requires: architecture-auditor
+    verdict: approved
+  - lane: bootstrap
+    before: runtime
+    requires: infrastructure-auditor
+    verdict: approved
+  - epic_done_requires:
+      role: release-auditor
+      verdict: approved
+  # Artifact close-gates (CI, not domain order). Grandfather: trigger_role stage_done
+  # before artifact_gates.effective_at is skipped. Waiver: events.log
+  # `artifact_gate_waived | <id> | reason=…`
+  - artifact: visual-verdict
+    role: visual-qa-reviewer
+    path: plans/qa-planner/visual-verdict.md
+    lanes: [standard, critical]
+    unless_stage_skipped: frontend
+    when_ui: frontend_in_play
+    trigger_role: qa-auditor
+    also_trigger_role: visual-qa-reviewer
+  - artifact: screen-recipe
+    path: plans/design-generator/screen-recipe.md
+    unless_stage_skipped: design
+    trigger_role: design-auditor
+    absorb_draft: plans/frontend-designer-coder/screen-recipe.md
+
+# New recipe / V-LIVE / visual-verdict rules apply to auditor stage_done on or after this instant.
+# Greenfield kit default = epoch (rules apply from day one). For a project that adopts the kit
+# mid-flight, set this to the adoption date so historical `approved` notes are grandfathered.
+artifact_gates:
+  effective_at: "1970-01-01T00:00:00Z"
+  waiver_event: artifact_gate_waived
+
+verdicts:
+  - approved
+  - rejected
+  - blocked
+
+# Optional orchestrator roles (not domains[] — not a triad stage).
+# required_lanes: CI + orchestrator must require the role artifact on those lanes
+# (hard_gates artifact: visual-verdict). omitted required_lanes = never auto-required.
+orchestrator_optional_roles:
+  - id: skill-factory
+    when: on_demand
+    skill: skill-factory
+    notes: Never a pipeline wave. User invoke only. No src/ writes.
+  - id: frontend-designer-coder
+    after_domain: requirements
+    before_domain: design
+    when: ui_scope
+    skill: frontend-designer-entry
+    artifact: docs/epic/<epic>/plans/frontend-designer-coder/screen-recipe.md
+    notes: pipeline_entry default; draft only at this path. Canonical recipe is plans/design-generator/screen-recipe.md. on_demand after design-auditor. Does not replace design-* roles.
+  - id: visual-qa-reviewer
+    after_domain: frontend
+    before_domain: qa
+    when: ui_scope
+    skill: visual-qa-gate
+    artifact: docs/epic/<epic>/plans/qa-planner/visual-verdict.md
+    required_lanes: [standard, critical]
+    notes: Also mockup-element-sverka when plans/design-generator/mockups/ exists. Fold-similarity without per-element inventory is reject.
+  - id: security-review
+    when: on_demand
+    skill: application-security-gate
+    notes: PO invoke on auth, Filament archive/restore/wipe, uploads, IDOR. Complements architecture-auditor SEC-* and backend-auditor. Not a triad domain. Never a dispatch wave.

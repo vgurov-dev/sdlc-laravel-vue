@@ -1,0 +1,15 @@
+{
+    "_comment": "Merge these into <app_dir>/package.json. Names are what reusable-frontend-quality.yml calls by default (lint_script / build_script / test_script inputs).",
+    "scripts": {
+        "build": "vite build && vite build --ssr",
+        "dev": "vite",
+        "lint": "eslint resources/js --max-warnings=0",
+        "lint:fix": "eslint resources/js --fix"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.0.0",
+        "eslint": "^9.0.0",
+        "eslint-plugin-vue": "^10.0.0",
+        "globals": "^16.0.0"
+    }
+}

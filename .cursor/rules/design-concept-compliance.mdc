@@ -1,0 +1,28 @@
+---
+description: Design concept compliance — canon paths of the project design system (adjust paths to your repo)
+globs:
+  - src/resources/js/**
+  - src/resources/css/**
+  - app/Filament/**
+  - app/Providers/Filament/**
+---
+
+# Design concept compliance
+
+> **Kit note:** пути `docs/platform/design-system/**` и `docs/epic/shared/ux-ui/**` — каркас. Создайте их в проекте (design system / concept / recipes) или поправьте пути в правиле и skills `design-*`. Если в проекте нет Vue UI с design system — удалите правило.
+
+**Start:** `docs/platform/design-system/READ_INDEX.md`
+
+**Global visual SSOT (triad):** `docs/epic/shared/ux-ui/design-concept.md`  
+**Surface catalog:** `docs/platform/design-system/concept/design-concept.md`  
+**Recipes:** `docs/platform/design-system/recipes/`  
+**Handbook:** `docs/platform/design-system/concept/design-concept-handbook.md`  
+**Epic behavior:** `docs/epic/<epic>/plans/design-generator/design-spec-no-figma.md`  
+**Epic recipe:** `docs/epic/<epic>/plans/design-generator/screen-recipe.md`
+
+**Citation budget (new UI):** RECIPE-ID + KIT-ID + one handbook §3 concept §. Do not paste token tables.
+
+Before coding: READ_INDEX → handbook §3 one row → recipes → epic spec + screen-recipe.  
+Before PR: handbook §6 + citation budget. New controls = `Components/UI/*`.
+
+Skill: `.cursor/skills/design-concept-compliance/SKILL.md`

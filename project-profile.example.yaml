@@ -1,0 +1,65 @@
+# Instance profile of the project (process kit Layer 2).
+# TEMPLATE: copy this file to the repo root of your Laravel + Vue project and fill in the values.
+# Schema: docs/process/project-profile-schema.md; validated by scripts/ci/project-profile-lint.py.
+# Skills read compose.* / ci.* / remote.* / qa.* — no instance constants (container names, ports,
+# paths) are hardcoded in SKILL.md files.
+
+project: my-project                     # kebab-case slug of your project
+description: <one line> (Laravel + Vue/Inertia)
+
+stack:
+  backend: laravel
+  frontend: vue-inertia                 # vue-inertia | vue-spa | none
+  app_dir: src                          # directory with composer.json / package.json
+  php_version: "8.4"
+  node_version: "22"
+
+compose:
+  file: docker-compose.yml
+  overrides:                            # optional; every listed file must exist
+    test: docker-compose.test.yml
+    production: docker-compose.production.yml
+    staging: docker-compose.staging.yml
+  app_service: app
+  app_container: app
+  node_service: node
+  node_container: node
+  http_service: nginx
+  db_service: db
+  required_up:                          # must be a subset of services in compose.file
+    - app
+    - nginx
+    - db
+    - node
+  internal_only: []                     # services that never publish host ports (e.g. a search engine)
+  one_shot_ok_exited:
+    - composer
+
+remote:
+  model: none                           # none | single-ip | per-env  (none => vps-* skills are n/a)
+  # When model != none, fill in:
+  # ssh_port: 22
+  # deploy_user: deploy
+  # app_path: /home/deploy/apps/<repo>
+  # profiles: [test, staging, production]
+  # health_url:
+  #   test: "http://<ip>/up"
+  #   staging: "https://staging.example.com/up"
+  #   production: "https://example.com/up"
+
+ci:
+  workflows_dir: .github/workflows
+  primary_workflow: ci.yml
+  blocking_jobs:                        # job ids in primary_workflow
+    - actionlint
+    - php-quality
+    - frontend-quality
+    - pipeline-auditors
+    - project-profile-lint
+  advisory_jobs:
+    - pr-report-comments
+
+qa:
+  testops: none                         # none | reportportal
+  smoke_dir: tests/smoke
+  health_endpoint: /up
