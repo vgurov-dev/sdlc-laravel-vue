@@ -98,7 +98,7 @@ Guard — job stays green no-op until code exists:
 - id: detect
   run: echo "has_php=$([ -f src/composer.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 - if: steps.detect.outputs.has_php == 'true'
-  uses: shivammathur/setup-php@v2
+  uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
   # ...
 - if: steps.detect.outputs.has_php != 'true'
   run: echo "No PHP app yet — skipping (bootstrap phase)"
