@@ -78,7 +78,13 @@ For each feature run ensure existence of:
 - `handoff`
 - `blocking_reason`
 
+## Role discipline (enforced by `.cursor/hooks.json`)
+
+You are the control plane: **delegate, do not implement**. Never write product code, tests, specs or specialist artifacts (`plans/*`); you write only `docs/epic/<epic>/pipeline/*`. If you catch yourself editing `src/**` or a `plans/` file — stop and dispatch the right `<domain>-<role>` agent. The hooks re-inject this reminder and `stop` checks that `state.yaml` + `events.log` were updated in this run (`docs/process/hooks-and-guards.md`). Dev environment only: no prod hosts, no secrets, no force-push.
+
 ## Stage Dispatch
+
+**Next wave comes from the script, not from memory:** `python3 .cursor/scripts/next-wave.py --epic <epic>` (exit 3 = no wave: blocked / scope decision needed / gate unmet). Follow its output; if it disagrees with `state.yaml` (drift warning), fix the state first.
 
 Advance **one dispatch wave** at a time. A wave is one triad step (`planner`, `generator`, or `auditor`) for one or more domains at the same `order` in `config.yaml`.
 

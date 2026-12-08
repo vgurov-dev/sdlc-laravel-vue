@@ -126,6 +126,7 @@ jobs:
         run: |
           git fetch origin "${BASE_BRANCH}"
           python3 scripts/ci/validate-pipeline-auditors.py --from-diff "${BASE_REF}"
+          python3 scripts/ci/validate-audit-reports.py --from-diff "${BASE_REF}"
           python3 scripts/ci/validate-traceability.py --self-test
           python3 scripts/ci/validate-traceability.py --from-diff "${BASE_REF}"
 
@@ -146,8 +147,16 @@ jobs:
       - name: Install PyYAML
         run: pip install pyyaml
 
-      - name: Validate kit layout and run self-tests
+      - name: Validate kit layout and run self-tests (validators, hooks, next-wave)
         run: python3 scripts/ci/validate-process-kit.py --run-self-tests
+
+      - name: Third-party actions pinned to SHA
+        run: |
+          python3 scripts/ci/check-actions-pinned.py --self-test
+          python3 scripts/ci/check-actions-pinned.py
+
+      - name: Token budget (non-blocking warning)
+        run: python3 scripts/ci/token-baseline.py --check
 
   # Lints project-profile.yaml. No-op while the file does not exist
   # (the kit ships project-profile.example.yaml; copy it to project-profile.yaml and fill it in).

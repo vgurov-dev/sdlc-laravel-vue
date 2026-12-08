@@ -1,0 +1,7 @@
+{
+  "_comment": "Бюджеты для scripts/ci/token-baseline.py --check (оценка, не биллинг). Превышение даёт предупреждение в CI; --strict делает его блокирующим.",
+  "always_on_max": 7500,
+  "always_rules_max": 1500,
+  "agent_max": 2500,
+  "skill_max": 6500
+}

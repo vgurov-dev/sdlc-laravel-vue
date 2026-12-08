@@ -32,6 +32,8 @@ Delivery pipeline for `docs/epic/<epic>/`. Product architecture lives in `docs/a
 
 ## Agents
 
+Хуки, guard'ы и валидаторы, не зависящие от дисциплины агента: [`hooks-and-guards.md`](./hooks-and-guards.md). Бюджет контекста: [`token-baseline.md`](./token-baseline.md).
+
 Runtime definitions: `.cursor/agents/<domain>-<role>.md` — must match `rules.md`.
 
 On-demand (not domains): `skill-factory`, `frontend-designer-coder`, `visual-qa-reviewer` — `config.yaml` → `orchestrator_optional_roles`.

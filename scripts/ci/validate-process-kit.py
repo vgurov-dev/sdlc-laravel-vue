@@ -62,6 +62,22 @@ LAYER1_PATHS: tuple[str, ...] = (
     "scripts/ci/test_project_profile_lint.py",
     "scripts/ci/validate-process-kit.py",
     "scripts/ci/test_validate_process_kit.py",
+    "scripts/ci/validate-audit-reports.py",
+    "scripts/ci/test_validate_audit_reports.py",
+    "scripts/ci/check-actions-pinned.py",
+    "scripts/ci/token-baseline.py",
+    "scripts/ci/test_next_wave.py",
+    "scripts/ci/test_sdlc_hooks.py",
+    ".cursor/scripts/next-wave.py",
+    ".cursor/hooks.json",
+    ".cursor/hooks/sdlc_hooks.py",
+    ".cursor/hooks/config.json",
+    ".cursor/sandbox.json",
+    ".gitleaks.toml",
+    ".github/workflows/reusable-gitleaks.yml",
+    "docs/process/hooks-and-guards.md",
+    "docs/process/token-baseline.md",
+    "docs/process/token-budget.json",
     "docs/epic/README.md",
     "docs/epic/INDEX.md",
 )
@@ -69,6 +85,9 @@ LAYER1_PATHS: tuple[str, ...] = (
 SELF_TESTS: tuple[str, ...] = (
     "scripts/ci/test_validate_pipeline_auditors.py",
     "scripts/ci/test_project_profile_lint.py",
+    "scripts/ci/test_validate_audit_reports.py",
+    "scripts/ci/test_next_wave.py",
+    "scripts/ci/test_sdlc_hooks.py",
 )
 
 
