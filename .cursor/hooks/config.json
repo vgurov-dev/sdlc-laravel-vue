@@ -1,0 +1,69 @@
+{
+  "enabled": true,
+  "orchestrator": {
+    "prompt_regex": "(?i)(pipeline-orchestrator|orchestrator|оркестратор|feature pipeline|конвейер|\\bepic\\b|эпик|\\bwave\\b|волн[аыуе]\\b|stage_(enter|done)|next-wave)",
+    "direct_marker": "[sdlc:direct]",
+    "write_guard": "warn",
+    "remind_every_tool_calls": 25,
+    "allowed_write_globs": [
+      "docs/epic/*/pipeline/*",
+      "docs/epic/INDEX.md",
+      "docs/epic/README.md",
+      ".cursor/hooks/state/*"
+    ],
+    "guarded_globs": [
+      "src/*", "app/*", "resources/*", "tests/*", "database/*", "routes/*", "config/*", "public/*",
+      "docker/*", "docker-compose*.yml", "Dockerfile*", ".github/*", "scripts/*", "templates/*",
+      ".cursor/agents/*", ".cursor/skills/*", ".cursor/rules/*", ".cursor/hooks/*", ".cursor/scripts/*",
+      "docs/epic/*/plans/*", "docs/epic/*/REQUIREMENTS.md", "docs/epic/*/traceability/*",
+      "*.php", "*.vue", "*.ts", "*.js", "*.sh", "*.py"
+    ]
+  },
+  "stop": {
+    "mode": "followup",
+    "max_followups": 2
+  },
+  "subagent": {
+    "audit_check": "followup",
+    "max_followups": 2
+  },
+  "shell": {
+    "protected_branches": ["main", "master", "dev", "develop", "production", "prod", "release/*", "releases/*"],
+    "safe_rm_roots": ["/tmp", "/var/tmp"],
+    "deny_gh": ["pr merge", "repo delete", "secret set", "secret delete", "auth token", "release delete", "workflow disable"],
+    "deny_gh_api_methods": ["DELETE"],
+    "secret_globs": [
+      ".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx", "*.keystore", "*.jks",
+      "id_rsa*", "id_ed25519*", "id_ecdsa*", "id_dsa*", ".npmrc", ".pypirc", ".netrc", ".pgpass",
+      ".git-credentials", "credentials", "credentials.json", "*.secret", "*.secrets", "secrets.yml",
+      "secrets.yaml", "secrets.json", ".vault_pass*", "vault-password*", "terraform.tfstate*",
+      "*.tfvars", "kubeconfig", "auth.json", "service-account*.json", "*-credentials.json"
+    ],
+    "secret_dir_globs": [
+      "*/.ssh/*", "*/.aws/*", "*/.gnupg/*", "*/.kube/*", "*/.config/gh/*", "*/.docker/config.json",
+      "*/secrets/*", "/etc/shadow", "/etc/sudoers*", "/proc/*/environ"
+    ],
+    "secret_allow_globs": [
+      ".env.example", ".env.sample", ".env.dist", ".env.testing", ".env.*.example", ".env.*.sample",
+      "*.pub", "*.example", "*.sample", "*.tfvars.example"
+    ],
+    "prod_host_patterns": [
+      "(?i)(^|[@/._:=-])(prod|production|prd)([._:/=-]|$)"
+    ],
+    "prod_hosts": [],
+    "remote_tools": [
+      "ssh", "scp", "sftp", "rsync", "mosh", "ansible", "ansible-playbook", "kubectl", "helm",
+      "terraform", "tofu", "psql", "pg_dump", "pg_restore", "mysql", "mysqldump", "redis-cli",
+      "curl", "wget", "nc", "ncat", "telnet", "docker", "flyctl", "heroku", "aws", "gcloud", "az", "yc"
+    ],
+    "extra_deny_regex": []
+  },
+  "read": {
+    "block_secret_files": true
+  },
+  "anchors": {
+    "orchestrator": "[SDLC anchor] You are pipeline-orchestrator (control plane). You do NOT write product code, tests, specs or specialist artifacts (plans/*): delegate each wave to the planner/generator/auditor subagents. Get the next wave from `python3 .cursor/scripts/next-wave.py --epic <epic>`, not from memory. After EVERY wave: update docs/epic/<epic>/pipeline/state.yaml (current_stage, updated_at) and append events.log. Never auto-pass an auditor gate. Dev environment only.",
+    "subagent": "[SDLC anchor] You are a bounded specialist subagent, not the orchestrator: do only your role's work, never advance current_stage. Auditor: fail-closed - `approved` only with concrete evidence (file refs, commands you ran, every checklist/ID row scored); no evidence = `blocked`; never edit the audited output; report hidden problems too. Dev environment only.",
+    "violation": "[SDLC guard] You are the orchestrator and just wrote `{path}` yourself. Stop: revert it and delegate this change to the right subagent (see .cursor/agents). Orchestrator may only write docs/epic/<epic>/pipeline/*."
+  }
+}

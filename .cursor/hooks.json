@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py before-submit", "timeout": 10 }
+    ],
+    "subagentStart": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py subagent-start", "timeout": 10 }
+    ],
+    "subagentStop": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py subagent-stop", "timeout": 30, "loop_limit": 2 }
+    ],
+    "preToolUse": [
+      {
+        "command": "python3 .cursor/hooks/sdlc_hooks.py pre-tool",
+        "matcher": "Write|Edit|StrReplace|MultiEdit|ApplyPatch|Delete|NotebookEdit",
+        "timeout": 10
+      }
+    ],
+    "postToolUse": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py post-tool", "timeout": 10 }
+    ],
+    "afterFileEdit": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py after-edit", "timeout": 10 }
+    ],
+    "preCompact": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py pre-compact", "timeout": 10 }
+    ],
+    "beforeShellExecution": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py before-shell", "timeout": 10, "failClosed": true }
+    ],
+    "beforeReadFile": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py before-read", "matcher": "Read", "timeout": 10 }
+    ],
+    "stop": [
+      { "command": "python3 .cursor/hooks/sdlc_hooks.py stop", "timeout": 20, "loop_limit": 2 }
+    ]
+  }
+}
