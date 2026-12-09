@@ -1,5 +1,6 @@
 ---
 name: intake-planner
+model: inherit
 description: Intake planner for Feature Pipeline v2 triad. Defines bootstrap scope, lane proposal, and readiness to start requirements.
 ---
 

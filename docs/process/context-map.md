@@ -76,9 +76,14 @@ From `config.yaml` (`before` = domain id; `artifact:` = CI file check, not domai
 | `frontend` (any role) | `design-auditor` → `approved` unless `design: skipped` |
 | `infrastructure` (lane `bootstrap`) | `architecture-auditor` → `approved` |
 | `runtime` (lane `bootstrap`) | `infrastructure-auditor` → `approved` |
+| `backend` (lanes `fast`/`standard`/`critical`) | `contracts-auditor` → `approved` (incl. `validate-data-spec --mode plan`) unless `contracts: skipped` |
+| `release` (any role) | `acceptance-auditor` → `approved` unless `acceptance: skipped` |
 | epic `done` | `release-auditor` → `approved` |
 | artifact `screen-recipe` | `plans/design-generator/screen-recipe.md` when `design-auditor` `stage_done` on or after `artifact_gates.effective_at` |
+| artifact `acceptance-checklist` / `acceptance-report` | `plans/acceptance-planner/acceptance-checklist.md`, `plans/acceptance-generator/acceptance-report.md` when `acceptance-auditor` `stage_done` |
 | artifact `visual-verdict` | `plans/qa-planner/visual-verdict.md` on `standard`/`critical` when frontend in play and `qa-auditor` on or after `artifact_gates.effective_at` |
+
+Deterministic content checks behind the gates: `validate-requirements-coverage.py` (SRC → FR → matrix → tests → acceptance rows), `validate-acceptance.py`, `validate-data-spec.py`, `ui-static-lint.py`, UI probes (`ui-probes` skill).
 
 Waiver: `events.log` `artifact_gate_waived \| <id>`. Grandfather: `artifact_gates.effective_at`.
 

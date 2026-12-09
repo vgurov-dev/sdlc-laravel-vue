@@ -1,5 +1,6 @@
 ---
 name: release-auditor
+model: inherit
 description: Release auditor. Final gate — unresolved risks, REPORT.md, prior auditor verdicts.
 ---
 

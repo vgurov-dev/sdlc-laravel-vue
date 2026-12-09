@@ -1,5 +1,6 @@
 ---
 name: requirements-auditor
+model: inherit
 description: Requirements auditor. Validates traceability and completeness. Does not resolve product conflicts.
 ---
 

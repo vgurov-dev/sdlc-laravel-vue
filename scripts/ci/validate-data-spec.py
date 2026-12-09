@@ -28,6 +28,7 @@ Data spec эпика: docs/epic/<epic>/traceability/data-spec.yaml (шаблон
     DM1  тот же DC-ID из другого эпика с другим owner.ref — конфликт (если нет supersedes: <DC-ID>)
     DM2  один table.column — один владелец во всём словаре
     --check: не писать, exit 1 если словарь устарел
+  auto   (CI) — impl, если в events.log эпика есть stage_done backend-generator|backend-auditor, иначе plan
 
 Usage:
   python3 scripts/ci/validate-data-spec.py --epic <epic> --mode plan|impl|merge [--base origin/dev]
@@ -403,8 +404,21 @@ def epics_from_diff(base: str, root: Path) -> list[str]:
     return sorted(e for e in found if (root / "docs/epic" / e / SPEC).is_file())
 
 
+IMPL_EVENT_RE = re.compile(r"\|\s*stage_done\s*\|\s*backend-(generator|auditor)\s*\|")
+
+
+def resolve_mode(epic_dir: Path, mode: str) -> str:
+    if mode != "auto":
+        return mode
+    ev = epic_dir / "pipeline/events.log"
+    if ev.is_file() and IMPL_EVENT_RE.search(ev.read_text(encoding="utf-8")):
+        return "impl"
+    return "plan"
+
+
 def run_epic(root: Path, epic: str, args) -> int:
     epic_dir = root / "docs/epic" / epic
+    mode = resolve_mode(epic_dir, args.mode)
     try:
         spec = load_spec(epic_dir)
     except (ValueError, yaml.YAMLError) as exc:
@@ -413,9 +427,9 @@ def run_epic(root: Path, epic: str, args) -> int:
     if spec is None:
         print(f"data-spec: {epic}: нет {SPEC} — пропуск")
         return 0
-    if args.mode == "plan":
+    if mode == "plan":
         errs = validate_plan(epic_dir, spec)
-    elif args.mode == "impl":
+    elif mode == "impl":
         errs = validate_impl(epic_dir, spec, root, src=Path(args.src), base=args.base, schema_json=args.schema_json)
     else:
         errs = validate_plan(epic_dir, spec)
@@ -431,7 +445,7 @@ def run_epic(root: Path, epic: str, args) -> int:
             else:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
-    print(f"data-spec: {epic} (mode={args.mode}): {'OK' if not errs else 'FAIL'}")
+    print(f"data-spec: {epic} (mode={mode}): {'OK' if not errs else 'FAIL'}")
     for e in errs:
         print(f"  - {e}")
     return 1 if errs else 0
@@ -442,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--epic")
     g.add_argument("--from-diff", metavar="BASE")
-    ap.add_argument("--mode", choices=("plan", "impl", "merge"), default="plan")
+    ap.add_argument("--mode", choices=("plan", "impl", "merge", "auto"), default="plan")
     ap.add_argument("--base", help="impl: git base для обратной проверки новых колонок (DI4)")
     ap.add_argument("--schema-json", type=Path, help="impl: выгрузка information_schema.columns в JSON")
     ap.add_argument("--src", default="src", help="корень Laravel-приложения относительно --root (default: src)")

@@ -1,5 +1,6 @@
 ---
 name: design-planner
+model: inherit
 description: Design planner for Feature Pipeline v2 triad. Plans UI scope, Figma/no-Figma branch, and design acceptance checks.
 ---
 

@@ -1,6 +1,6 @@
 # Process configuration
 
-Delivery pipeline for `docs/epic/<epic>/`. Product architecture lives in `docs/arch/` (`ARCHITECTURE_VISION.md`, `ADR.md`).
+Delivery pipeline for `docs/epic/<epic>/`. Product architecture lives in `docs/arch/` (`ARCHITECTURE_VISION.md`, `ADR.md`, `nfr-profile.md`, `threat-boundaries.md`, `data-dictionary.yaml`; skeleton `docs/templates/arch/`).
 
 ## Files
 
@@ -25,6 +25,9 @@ Delivery pipeline for `docs/epic/<epic>/`. Product architecture lives in `docs/a
 | [`onboarding.md`](./onboarding.md) | New-project interview, platform-bootstrap checklist, kit upgrade |
 | [`epic-model.md`](./epic-model.md) | *Optional:* epic vs increment, recognition gate, charter/registry |
 | [`final-audit-and-process-feedback.md`](./final-audit-and-process-feedback.md) | *Optional:* frozen candidate, final audit, risks, process observations |
+| [`acceptance.md`](./acceptance.md) | Acceptance stage: frozen checklist from every requirement, evidence per row, fail-closed before release |
+| [`data-spec.md`](./data-spec.md) | Data spec: FR → concept → owner column → contract → copies → tests; `docs/arch/data-dictionary.yaml` |
+| [`model-routing.md`](./model-routing.md) | Model tier per role (`model-routing.yaml` → agent `model:`) |
 | [`schemas/`](./schemas/) | JSON Schemas for the optional artifacts (recognition, risk, observation, final audit, evidence manifest, process report) |
 | [`../testops/`](../testops/) | TestOps templates: strategy, merge/isolation, smoke-spec template |
 

@@ -1,5 +1,6 @@
 ---
 name: release-planner
+model: inherit
 description: Release planner for Feature Pipeline v2 triad. Plans closure criteria, risk acceptance path, and release readiness checklist.
 ---
 

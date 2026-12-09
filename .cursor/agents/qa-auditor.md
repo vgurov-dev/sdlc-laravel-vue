@@ -1,5 +1,6 @@
 ---
 name: qa-auditor
+model: inherit
 description: QA auditor. Validates automated coverage from approved traceability matrix and QA plan. Default posture is disprove, not approve.
 ---
 

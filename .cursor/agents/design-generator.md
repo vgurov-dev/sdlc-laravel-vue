@@ -1,5 +1,6 @@
 ---
 name: design-generator
+model: inherit
 description: Design generator for Feature Pipeline v2 triad. Produces design artifacts in Figma or explicit no-Figma documentation.
 ---
 

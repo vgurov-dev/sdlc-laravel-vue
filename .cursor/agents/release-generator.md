@@ -1,5 +1,6 @@
 ---
 name: release-generator
+model: composer-2.5
 description: Release generator for Feature Pipeline v2 triad. Produces final feature report and closure notes.
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: contracts-planner
+model: inherit
 description: Contracts planner for Feature Pipeline v2 triad. Plans API/DB/Inertia contract boundaries and decomposition.
 ---
 

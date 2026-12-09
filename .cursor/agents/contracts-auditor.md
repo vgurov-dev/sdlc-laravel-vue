@@ -1,5 +1,6 @@
 ---
 name: contracts-auditor
+model: inherit
 description: Contracts auditor. Validates API/DB/Inertia contracts for ambiguity and implementability.
 ---
 

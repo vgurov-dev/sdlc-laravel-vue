@@ -1,5 +1,6 @@
 ---
 name: backend-auditor
+model: inherit
 description: Backend auditor. Verifies Laravel code against contracts, migrations, and runtime test evidence.
 ---
 

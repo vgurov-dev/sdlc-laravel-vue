@@ -1,5 +1,6 @@
 ---
 name: architecture-auditor
+model: inherit
 description: Architecture auditor. Validates decision artifact, dependencies, and capacity before contracts.
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: frontend-generator
+model: composer-2.5
 description: Frontend generator for Feature Pipeline v2 triad. Implements Vue/Inertia UI according to approved design and contracts.
 ---
 

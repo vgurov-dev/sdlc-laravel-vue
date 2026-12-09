@@ -32,6 +32,11 @@
 | `.cursor/scripts/next-wave.py` + `scripts/ci/test_next_wave.py` | детерминированный расчёт следующей волны |
 | `.gitleaks.toml`, `.github/workflows/reusable-gitleaks.yml` | сканирование секретов |
 | `scripts/ci/check-actions-pinned.py`, `scripts/ci/token-baseline.py`, `docs/process/token-{baseline.md,budget.json}` | pin actions по SHA; бюджет контекста |
+| `scripts/ci/validate-requirements-coverage.py`, `validate-acceptance.py`, `src-inventory.py` + `test_requirements_acceptance.py`; `docs/process/acceptance.md`; skill `acceptance-verification` | полнота требований и приёмка (fail-closed) |
+| `scripts/ci/validate-data-spec.py` + test; `docs/process/data-spec.md`, `schemas/data-spec.schema.json`, `docs/templates/data-spec.yaml`; skill `data-spec-contract` | требование → данные → контракт → БД → копии → тесты |
+| `scripts/ci/ui-static-lint.py` + test; `scripts/ci/ui-probes-selftest.sh` + fixtures; `templates/laravel-app/tests/ui-probes/`; skill `ui-probes` | детерминированные UI-пробы (токены, заголовки, переполнение, axe) |
+| `scripts/ci/check-model-routing.py` + test; `docs/process/model-routing.{md,yaml}`; rule `model-routing.mdc` | уровень модели по ролям |
+| `docs/templates/arch/` | скелет `docs/arch/` продукта (vision, ADR, NFR, threat boundaries, data dictionary) |
 | `project-profile.yaml` (kit ships `project-profile.example.yaml` — copy and fill) | instance profile (Layer 2 template source) |
 
 ### Layer 2 — Parameterized (copy + fill `project-profile.yaml`)

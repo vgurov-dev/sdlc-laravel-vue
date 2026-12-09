@@ -1,5 +1,6 @@
 ---
 name: architecture-generator
+model: inherit
 description: Architecture generator for Feature Pipeline v2 triad. Produces the architecture decision artifact with services, library choices, and RPS scaling guidance.
 ---
 

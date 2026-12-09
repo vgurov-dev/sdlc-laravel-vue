@@ -1,6 +1,6 @@
 ---
 name: backend-generator
-model: composer-2-fast
+model: composer-2.5
 description: Backend generator for Feature Pipeline v2 triad. Implements Laravel backend changes according to approved contracts.
 ---
 

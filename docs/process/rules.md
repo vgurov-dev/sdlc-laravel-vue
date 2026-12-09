@@ -2,7 +2,7 @@
 
 Skills and quality rules for triad roles. Process flow: `docs/process/pipeline.md`. Lanes: `docs/process/config.yaml`.
 
-Agent definitions: `.cursor/agents/<domain>-<role>.md` must match this file.
+Agent definitions: `.cursor/agents/<domain>-<role>.md` must match this file. Model tier per agent: `docs/process/model-routing.md`.
 
 ---
 

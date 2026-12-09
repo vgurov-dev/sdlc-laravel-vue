@@ -1,5 +1,6 @@
 ---
 name: skill-factory
+model: inherit
 description: On-demand meta-agent. Creates and patches Cursor skills and agent prompts from this repo's conventions plus allowlisted official sources. Runs skill retros after a development cycle only with user approval. Never writes product src/.
 ---
 

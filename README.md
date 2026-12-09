@@ -10,10 +10,10 @@
 
 ```
 .cursor/
-  agents/        37 агентов: триады planner / generator / auditor по доменам + pipeline-orchestrator
+  agents/        39 агентов: триады planner / generator / auditor по доменам (вкл. acceptance) + pipeline-orchestrator
                  + on-demand (skill-factory, visual-qa-reviewer)
-  rules/         10 правил Cursor (.mdc): docker compose, deploy-local-first, shell-scripts-durable, ...
-  skills/        63 навыка (SKILL.md): Laravel/Vue delivery, QA, security, design, infra, CI
+  rules/         11 правил Cursor (.mdc): docker compose, deploy-local-first, shell-scripts-durable, ...
+  skills/        57 навыков (SKILL.md): Laravel/Vue delivery, QA, security, design/UI probes, acceptance, data spec, infra, CI
   scripts/       ensure-docker.sh, install.sh, start.sh, prepare-env.sh  (окружение Cursor / Cloud Agent)
                  next-wave.py  (детерминированный расчёт следующей волны конвейера)
   hooks.json     хуки Cursor (работают и в cloud agents): якорь роли, guard'ы, stop-check
@@ -74,8 +74,8 @@ CI проверяет то, что агенты обязаны были сдел
 | `actionlint` | синтаксис workflows | actionlint |
 | `php-quality` | Pint, PHPStan, PHPUnit, `composer audit` | `reusable-php-quality.yml` |
 | `frontend-quality` | ESLint, Vite build, тесты | `reusable-frontend-quality.yml` |
-| `pipeline-auditors` (только PR) | вердикты auditor'ов, матрицы, traceability по диффу к базовой ветке | `scripts/ci/validate-pipeline-auditors.py`, `validate-traceability.py` |
-| `process-kit` | полнота Layer 1 + self-tests валидаторов | `scripts/ci/validate-process-kit.py --run-self-tests` |
+| `pipeline-auditors` (только PR) | вердикты auditor'ов, матрицы, traceability, полнота требований, приёмка, data spec, UI-линт добавленных строк по диффу к базовой ветке | `scripts/ci/validate-pipeline-auditors.py`, `validate-traceability.py`, `validate-requirements-coverage.py`, `validate-acceptance.py`, `validate-data-spec.py`, `ui-static-lint.py` |
+| `process-kit` | полнота Layer 1 + self-tests валидаторов, `model:` агентов по `model-routing.yaml` | `scripts/ci/validate-process-kit.py --run-self-tests` |
 | `project-profile-lint` | схема `project-profile.yaml` (no-op без файла) | `scripts/ci/project-profile-lint.py` |
 | `compose-config` | `docker compose config` для `docker-compose*.yml` (no-op без файлов) | — |
 | `shell-lint` | shellcheck для `scripts/` и `.cursor/scripts/` | `scripts/ci/lint-shell-scripts.sh` |

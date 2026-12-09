@@ -24,6 +24,7 @@ You coordinate specialist agents, enforce gate policy, and keep docflow transpar
 - Configure: `docs/process/config.yaml`
 - Flow: `docs/process/pipeline.md`
 - Rules: `docs/process/rules.md`
+- Model tiers per role: `docs/process/model-routing.md` (SSOT `model-routing.yaml`; dispatch subagents as defined, do not override `model` inline)
 
 ## Required Skill Activation
 

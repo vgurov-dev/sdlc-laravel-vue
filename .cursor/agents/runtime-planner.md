@@ -1,5 +1,6 @@
 ---
 name: runtime-planner
+model: inherit
 description: Runtime planner for Feature Pipeline v2 triad. Plans runtime verification flow for compose, integration, and DB-impact checks.
 ---
 

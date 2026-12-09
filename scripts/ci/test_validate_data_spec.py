@@ -247,6 +247,12 @@ class MergeTest(Base):
         self.assertEqual(ds.main(args + ["--mode", "merge"]), 0)
         self.assertEqual(ds.main(args + ["--mode", "merge", "--check"]), 0)
 
+    def test_auto_mode(self) -> None:
+        self.assertEqual(ds.resolve_mode(self.epic, "auto"), "plan")
+        self.w("docs/epic/e1/pipeline/events.log", "2026-01-01T00:00:00Z | stage_done | backend-generator | ok\n")
+        self.assertEqual(ds.resolve_mode(self.epic, "auto"), "impl")
+        self.assertEqual(ds.resolve_mode(self.epic, "plan"), "plan")
+
     def test_cli_no_spec_skips(self) -> None:
         self.assertEqual(ds.main(["--epic", "e1", "--root", str(self.root)]), 0)
         self.assertEqual(ds.main(["--epic", "nope", "--root", str(self.root)]), 2)
