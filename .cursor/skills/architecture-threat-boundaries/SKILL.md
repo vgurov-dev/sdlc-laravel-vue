@@ -34,6 +34,7 @@ Core policy owns boundary definition, data classification, threat reasoning, and
 - Threat-class checklist with mitigations or explicit residual risk.
 - Security disqualifiers that remove options before final selection.
 - References in `docs/epic/<epic>/plans/architecture-generator/architecture.md`.
+- Product-level copy after approval: `docs/arch/threat-boundaries.md` (skeleton `docs/templates/arch/threat-boundaries.md`).
 
 ## Must
 

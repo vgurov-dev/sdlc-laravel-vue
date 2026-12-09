@@ -20,6 +20,7 @@ Follow:
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 - `.cursor/skills/implementation-contract-safety/SKILL.md`
 - `.cursor/skills/change-integration/SKILL.md`
+- `.cursor/skills/data-spec-contract/SKILL.md` — migrations create exactly the owner columns; readers listed; `--mode impl` green before handoff
 
 ## Outputs
 

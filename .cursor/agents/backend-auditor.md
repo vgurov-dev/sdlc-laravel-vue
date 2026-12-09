@@ -21,6 +21,7 @@ Follow:
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 - `.cursor/skills/implementation-contract-safety/SKILL.md`
 - `.cursor/skills/change-integration/SKILL.md`
+- `.cursor/skills/data-spec-contract/SKILL.md`
 
 ## Checks
 
@@ -29,6 +30,7 @@ Follow:
 - Migrations and contract conformance per `backend-db-safety-gate`
 - Security gate SEC-* table in audit notes (`application-security-gate`): policies, negative authz tests, `composer audit`
 - Bruno gate (`laravel-best-practices` → `rules/bruno-sync.md`): every new or changed include-list HTTP handle has a matching `.bru` **and** a README row. Named: `docs.route` = Laravel name + method + path. Unnamed (`GET /up`): token `none` + method + path. Invented paths (e.g. `POST /admin/login`) → `rejected`. Unchecked → `blocked`
+- Data spec (when `traceability/data-spec.yaml` exists): `python3 scripts/ci/validate-data-spec.py --epic <epic> --mode impl --base origin/dev` exit 0, else `rejected`
 - Unchecked tests or unpushed code → `blocked`
 
 ## Output

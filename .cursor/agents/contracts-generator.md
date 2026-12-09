@@ -10,11 +10,13 @@ Follow:
 - `docs/process/pipeline.md`
 - `docs/process/rules.md`
 - `.cursor/skills/contracts-quality-gate/SKILL.md`
+- `.cursor/skills/data-spec-contract/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 
 ## Outputs
 
 - artifacts in `plans/contracts-generator/`
+- `docs/epic/<epic>/traceability/data-spec.yaml` (template `docs/templates/data-spec.yaml`); `python3 scripts/ci/validate-data-spec.py --epic <epic> --mode plan` exit 0 before handoff
 - explicit contract evidence links
 
 ## Handoff
