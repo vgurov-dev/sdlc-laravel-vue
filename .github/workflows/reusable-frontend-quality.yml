@@ -51,6 +51,22 @@ on:
         description: Name of the npm script that runs frontend tests
         type: string
         default: test
+      run_audit:
+        description: Blocking `npm audit --audit-level=<audit_level>` (production + dev deps)
+        type: boolean
+        default: true
+      audit_level:
+        description: npm audit threshold (low|moderate|high|critical)
+        type: string
+        default: high
+      run_typecheck:
+        description: Run `npm run typecheck` (vue-tsc, templates/laravel-app/tsconfig.typecheck.json) if the script exists
+        type: boolean
+        default: true
+      run_deadcode:
+        description: Run knip (templates/laravel-app/knip.json) if knip.json exists
+        type: boolean
+        default: true
       extra_check_script:
         description: >-
           Optional project-specific check, a bash script path relative to the repo root.
@@ -94,6 +110,28 @@ jobs:
         if: steps.detect.outputs.has_app == 'true'
         working-directory: ${{ inputs.working_directory }}
         run: npm ci
+
+      - name: npm audit (blocking)
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_audit
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          AUDIT_LEVEL: ${{ inputs.audit_level }}
+        run: npm audit --audit-level="${AUDIT_LEVEL}"
+
+      - name: Typecheck (vue-tsc)
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_typecheck
+        working-directory: ${{ inputs.working_directory }}
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.typecheck ? 0 : 1)"; then
+            npm run typecheck
+          else
+            echo "::notice::no \"typecheck\" script in package.json - skipped (see templates/laravel-app/package.scripts.json)"
+          fi
+
+      - name: Dead code (knip)
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_deadcode && hashFiles(format('{0}/knip.json', inputs.working_directory)) != ''
+        working-directory: ${{ inputs.working_directory }}
+        run: npx --no-install knip --no-progress --reporter github-actions
 
       - name: ESLint
         if: steps.detect.outputs.has_app == 'true' && inputs.run_lint
