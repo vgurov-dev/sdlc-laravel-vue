@@ -2,6 +2,27 @@
 ---
 env_kind: dev                         # guard: playbooks refuse anything else
 
+# server-hardening role (playbooks/bootstrap-dev.yml, tag `hardening`; docs/infra/server-bootstrap.md)
+server_hardening_enabled: true
+deploy_user: deploy                   # SSH + Ansible user, passwordless sudo
+deploy_ssh_authorized_keys:           # public keys; required unless ~deploy/.ssh/authorized_keys already has one
+  - "ssh-ed25519 AAAA...replace-me... admin@laptop"
+deploy_ssh_keys_exclusive: false      # true: authorized_keys = exactly this list
+ssh_port: 2211                        # custom SSH port; inventory switches ansible_port to it after the first run
+ssh_allow_users: [deploy]             # AllowUsers; must contain deploy_user
+ssh_max_auth_tries: 3
+ufw_enabled: true
+ufw_allow_http: true                  # 80/tcp, 443/tcp
+ufw_allow_stand_ports: true           # stand_routing=port: stand_port_base..stand_port_base+999/tcp
+ufw_extra_rules: []                   # [{port: "8080", proto: tcp, comment: "..."}]
+fail2ban_enabled: true
+fail2ban_maxretry: 5
+fail2ban_findtime: 10m
+fail2ban_bantime: 1h
+unattended_upgrades_enabled: true     # security updates (Ubuntu 50unattended-upgrades origins)
+server_timezone: UTC
+server_swap_mb: 2048                  # 0 = no swap file
+
 # docker-compose role
 docker_users: [deploy]
 

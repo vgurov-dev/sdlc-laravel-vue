@@ -1,5 +1,7 @@
 ---
-# Prepare the DEV server: Docker + Compose. Usage: ansible-playbook playbooks/bootstrap-dev.yml
+# Prepare the DEV server: hardening (deploy user, key-only SSH on ssh_port, UFW, fail2ban, unattended-upgrades,
+# timezone, swap), then Docker + Compose. First run and port switch: docs/infra/server-bootstrap.md.
+# Usage: ansible-playbook playbooks/bootstrap-dev.yml [--tags hardening|docker]
 - name: Bootstrap dev server
   hosts: dev
   gather_facts: true
@@ -8,5 +10,10 @@
       ansible.builtin.assert:
         that: env_kind | default('') == 'dev'
         fail_msg: "Only env_kind=dev hosts are allowed (no production inventory in this repo)"
+      tags: [always]
   roles:
+    - role: server-hardening
+      tags: [hardening]
+      when: server_hardening_enabled | default(true)
     - role: docker-compose
+      tags: [docker]

@@ -1,6 +1,9 @@
 # Copy to inventory/dev.ini (gitignored). DEV / STAND hosts only — never production.
+# First run of playbooks/bootstrap-dev.yml: connect as the provider's initial user on port 22, e.g.
+#   dev-1 ansible_host=203.0.113.10 ansible_user=root ansible_port=22
+# After hardening (root login and passwords are off, sshd listens on ssh_port from group_vars/dev.yml):
 [dev]
-dev-1 ansible_host=203.0.113.10 ansible_user=deploy
+dev-1 ansible_host=203.0.113.10 ansible_user=deploy ansible_port=2211
 
 [dev:vars]
 ansible_python_interpreter=/usr/bin/python3

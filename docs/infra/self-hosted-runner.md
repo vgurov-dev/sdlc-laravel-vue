@@ -5,7 +5,7 @@
 ## Установка
 
 1. Подготовить сервер: `cp infra/ansible/inventory/dev.ini.example infra/ansible/inventory/dev.ini`, `cp infra/ansible/group_vars/dev.yml.example infra/ansible/group_vars/dev.yml`, заполнить (`env_kind: dev`, `runner_sha256` со страницы релиза actions/runner).
-2. `cd infra/ansible && ansible-playbook playbooks/bootstrap-dev.yml` — Docker + Compose plugin.
+2. `cd infra/ansible && ansible-playbook playbooks/bootstrap-dev.yml` — hardening сервера (пользователь `deploy`, SSH по ключу на `ssh_port`, UFW, fail2ban) + Docker + Compose plugin; порядок первого запуска — `docs/infra/server-bootstrap.md`.
 3. Токен регистрации (живёт 1 час): `gh api -X POST repos/vgurov-dev/sdlc-laravel-vue/actions/runners/registration-token --jq .token`.
 4. `RUNNER_REGISTRATION_TOKEN=<токен> ansible-playbook playbooks/setup-runner.yml` — пользователь `ghrunner` (в группе docker, без sudo), systemd-сервис `actions-runner`, метки `self-hosted,linux,stand`. Токен берётся из env или `vault_runner_registration_token` (ansible-vault), в git не попадает, в логах скрыт (`no_log`).
 5. Включить стенды: переменная репозитория `ENABLE_STANDS=true`.

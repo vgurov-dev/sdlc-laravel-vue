@@ -1,0 +1,28 @@
+---
+# Order matters: handlers run in the order they are defined here.
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+  become: true
+  listen: sshd config changed
+
+- name: Restart ssh socket
+  ansible.builtin.systemd:
+    name: "{{ ssh_service_name }}.socket"
+    state: restarted
+  become: true
+  when: ssh_socket_active | default(false)
+  listen: sshd config changed
+
+- name: Restart ssh service
+  ansible.builtin.systemd:
+    name: "{{ ssh_service_name }}"
+    state: restarted
+  become: true
+  listen: sshd config changed
+
+- name: Restart fail2ban
+  ansible.builtin.systemd:
+    name: fail2ban
+    state: restarted
+  become: true
