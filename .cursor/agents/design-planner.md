@@ -23,7 +23,7 @@ Optional self-check: UX-H + UX-CR on the planned recipe (not a verdict). Any pla
 
 - design scope plan with branch (`figma` or `no-figma`)
 - planned artifacts and acceptance checks (regions, states, tokens, responsive, interactions, **screen-recipe** with UI-IDs, **stress-state matrix** with fixture names)
-- template: `docs/templates/design-planner/plan-design-no-figma.md` or `plan-design.md`
+- template: `docs/templates/module/design.md`
 
 ## Handoff
 

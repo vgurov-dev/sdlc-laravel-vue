@@ -1,7 +1,7 @@
 # NFR profile — <продукт>
 
 Skill: `.cursor/skills/architecture-nfr-profile/SKILL.md`; ёмкость: `.cursor/rules/architecture-load-and-capacity.mdc`.
-Эпики ссылаются на ID отсюда (`NFR-*` в `traceability/nfr-matrix.md`) и не переопределяют без ADR.
+Эпики ссылаются на ID отсюда (`NFR-*` в `spec.yaml`) и не переопределяют без ADR.
 
 ## 1. Целевое железо
 

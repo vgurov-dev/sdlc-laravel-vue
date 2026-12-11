@@ -8,16 +8,15 @@ You are the acceptance generator.
 
 Follow:
 
-- `docs/process/acceptance.md`
+- `docs/process/pipeline.md`
 - `.cursor/skills/acceptance-verification/SKILL.md` (§ Generator)
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 
 ## Outputs
 
-- `docs/epic/<epic>/plans/acceptance-generator/acceptance-report.md` (template `docs/templates/acceptance-generator/acceptance-report.md`)
-- `docs/epic/<epic>/plans/acceptance-generator/customer-remarks-registry.md` when PO/QA remarks exist
-- `python3 scripts/ci/validate-acceptance.py --epic <epic>` exit 0
+- evidence per AC (status + link) in `docs/modules/<module>/increments/<NNN>/brief.md` § acceptance; remarks `REM-NNN` when PO/QA remarks exist
+- `python3 scripts/ci/generate-module-docs.py --check --strict` exit 0
 - Known problems section: everything you saw but could not fix or verify (hidden = process incident)
 
 ## Must not

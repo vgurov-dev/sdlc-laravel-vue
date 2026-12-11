@@ -1,6 +1,6 @@
 ---
 name: laravel-backend-delivery
-description: Deliver Laravel backend features from agreed plans only. Use when implementing or planning PHP/Laravel code for a feature, when docs/epic/<epic>/REQUIREMENTS.md and docs/epic/<epic>/plans/backend-generator/, docs/epic/<epic>/plans/contracts-generator/, and docs/epic/<epic>/plans/qa-planner/ are in place per docs/process/pipeline.md. When routes change, sync api/bruno/ (.bru + README.md).
+description: Deliver Laravel backend features from agreed plans only. Use when implementing or planning PHP/Laravel code for a feature, when docs/modules/<module>/spec.yaml and docs/modules/<module>/increments/<NNN>/brief.md, docs/modules/<module>/contracts/, and docs/modules/<module>/increments/<NNN>/brief.md are in place per docs/process/pipeline.md. When routes change, sync api/bruno/ (.bru + README.md).
 ---
 
 # Laravel Backend Delivery
@@ -13,19 +13,19 @@ description: Deliver Laravel backend features from agreed plans only. Use when i
 
 ## Mandatory source of truth
 
-- Write code **only** from **`docs/epic/<epic>/REQUIREMENTS.md`**, **`docs/epic/<epic>/plans/contracts-generator/`** (contracts and data), **`docs/epic/<epic>/plans/qa-planner/`** (approved test plan and cases), and the **agreed** **`docs/epic/<epic>/plans/backend-generator/*.md`** implementation plan.
+- Write code **only** from **`docs/modules/<module>/spec.yaml`**, **`docs/modules/<module>/contracts/`** (contracts and data), **`docs/modules/<module>/increments/<NNN>/brief.md`** (approved test plan and cases), and the **agreed** **`docs/modules/<module>/increments/<NNN>/brief.md`** implementation plan.
 - If required plan artifacts are missing or not user-approved, do not start implementation; list gaps and wait for alignment.
 
 ## Required workflow per feature
 
-1. Identify `<feature-name>` from user input and read `docs/epic/<epic>/REQUIREMENTS.md`, `docs/epic/<epic>/plans/contracts-generator/`, `docs/epic/<epic>/plans/qa-planner/`, and existing `docs/epic/<epic>/plans/backend-generator/`.
-2. Create or refine the development plan at `docs/epic/<epic>/plans/backend-generator/<feature-name>.md` (or adjacent naming agreed in the feature folder).
+1. Identify `<feature-name>` from user input and read `docs/modules/<module>/spec.yaml`, `docs/modules/<module>/contracts/`, `docs/modules/<module>/increments/<NNN>/brief.md`, and existing `docs/modules/<module>/increments/<NNN>/brief.md`.
+2. Create or refine the development plan at `docs/modules/<module>/increments/<NNN>/brief.md` (or adjacent naming agreed in the feature folder).
 3. Build the plan **with the user** before coding:
    - implementation steps;
    - files to change/create;
    - risks and assumptions;
    - test strategy;
-   - **Bruno section (always):** every plan at `docs/epic/<epic>/plans/backend-planner/` must list HTTP handles to sync in `api/bruno/` (`.bru` + README row), or an explicit `n/a — HTTP handles not in scope`. Template: `docs/templates/backend-planner/backend-plan.md`. Do not drop the section.
+   - **Bruno section (always):** every plan at `docs/modules/<module>/increments/<NNN>/brief.md` must list HTTP handles to sync in `api/bruno/` (`.bru` + README row), or an explicit `n/a — HTTP handles not in scope`. Template: `docs/templates/module/increments/001/brief.md`. Do not drop the section.
 4. If anything is unclear during planning, ask clarifying questions before coding.
 5. Only after plan alignment with user, implement backend code.
 
@@ -40,7 +40,7 @@ description: Deliver Laravel backend features from agreed plans only. Use when i
 
 ## Bruno collection sync
 
-Canonical poke collection: **`api/bruno/`** at the repository root (not `src/`, not `docs/epic/<epic>/`).
+Canonical poke collection: **`api/bruno/`** at the repository root (not `src/`, not `docs/modules/<module>/`).
 
 When backend work adds, renames, or removes an include-list HTTP handle, sync **both** in the same change.
 
@@ -68,8 +68,8 @@ Auditor: `backend-auditor` fail-closes if a new/changed include-list route has n
 
 - Unit/feature tests are required for implemented backend logic.
 - Before writing tests, review:
-  - `docs/epic/<epic>/plans/qa-planner/**`
-  - `docs/epic/<epic>/REQUIREMENTS.md` and linked files
+  - `docs/modules/<module>/increments/<NNN>/brief.md`
+  - `docs/modules/<module>/spec.yaml` and linked files
 - Keep tests traceable to requirements and existing testing conventions.
 - Prefer the smallest relevant test scope first, then expand as needed.
 
@@ -91,6 +91,6 @@ Auditor: `backend-auditor` fail-closes if a new/changed include-list route has n
 
 ## Communication style
 
-- Explain what is being done in detail in `docs/epic/<epic>/plans/backend-generator/<feature-name>.md`.
+- Explain what is being done in detail in `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Keep explanations concrete: what changed, why it is needed, expected impact.
 - If uncertain, ask questions early instead of assuming.

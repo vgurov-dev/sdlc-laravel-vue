@@ -30,7 +30,7 @@ Core policy owns target definition, assumption disclosure, operating-range seman
 
 ## Outputs
 
-- Non-functional profile in `docs/epic/<epic>/plans/architecture-generator/architecture.md`.
+- Non-functional profile in `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Product-level profile after approval: `docs/arch/nfr-profile.md` (skeleton `docs/templates/arch/nfr-profile.md`).
 - Capacity assumptions per profile-defined dimension: baseline, expected, and stress points.
 - Measurable targets or explicitly provisional targets pending owner approval.

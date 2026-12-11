@@ -1,21 +1,19 @@
 {
   "enabled": true,
   "orchestrator": {
-    "prompt_regex": "(?i)(pipeline-orchestrator|orchestrator|оркестратор|feature pipeline|конвейер|\\bepic\\b|эпик|\\bwave\\b|волн[аыуе]\\b|stage_(enter|done)|next-wave)",
+    "prompt_regex": "(?i)(pipeline-orchestrator|orchestrator|оркестратор|feature pipeline|конвейер|\\bincrement\\b|инкремент|\\bwave\\b|волн[аыуе]\\b|stage_(enter|done)|next-wave)",
     "direct_marker": "[sdlc:direct]",
     "write_guard": "warn",
     "remind_every_tool_calls": 25,
     "allowed_write_globs": [
-      "docs/epic/*/pipeline/*",
-      "docs/epic/INDEX.md",
-      "docs/epic/README.md",
+      "docs/modules/*/increments/*/pipeline/*",
       ".cursor/hooks/state/*"
     ],
     "guarded_globs": [
       "src/*", "app/*", "resources/*", "tests/*", "database/*", "routes/*", "config/*", "public/*",
       "docker/*", "docker-compose*.yml", "Dockerfile*", ".github/*", "scripts/*", "templates/*",
       ".cursor/agents/*", ".cursor/skills/*", ".cursor/rules/*", ".cursor/hooks/*", ".cursor/scripts/*",
-      "docs/epic/*/plans/*", "docs/epic/*/REQUIREMENTS.md", "docs/epic/*/traceability/*",
+      "docs/modules/*",
       "*.php", "*.vue", "*.ts", "*.js", "*.sh", "*.py"
     ]
   },
@@ -62,8 +60,8 @@
     "block_secret_files": true
   },
   "anchors": {
-    "orchestrator": "[SDLC anchor] You are pipeline-orchestrator (control plane). You do NOT write product code, tests, specs or specialist artifacts (plans/*): delegate each wave to the planner/generator/auditor subagents. Get the next wave from `python3 .cursor/scripts/next-wave.py --epic <epic>`, not from memory. After EVERY wave: update docs/epic/<epic>/pipeline/state.yaml (current_stage, updated_at) and append events.log. Never auto-pass an auditor gate. Dev environment only.",
+    "orchestrator": "[SDLC anchor] You are pipeline-orchestrator (control plane). You do NOT write product code, tests, specs or specialist artifacts (brief.md, delta.yaml, verdicts.yaml, module docs): delegate each wave to the planner/generator/auditor subagents. Get the next wave from `python3 .cursor/scripts/next-wave.py --increment <module>/<NNN>`, not from memory. After EVERY wave: update docs/modules/<module>/increments/<NNN>/pipeline/state.yaml (current_stage, updated_at) and append events.log. Never auto-pass an auditor gate. Dev environment only.",
     "subagent": "[SDLC anchor] You are a bounded specialist subagent, not the orchestrator: do only your role's work, never advance current_stage. Auditor: fail-closed - `approved` only with concrete evidence (file refs, commands you ran, every checklist/ID row scored); no evidence = `blocked`; never edit the audited output; report hidden problems too. Dev environment only.",
-    "violation": "[SDLC guard] You are the orchestrator and just wrote `{path}` yourself. Stop: revert it and delegate this change to the right subagent (see .cursor/agents). Orchestrator may only write docs/epic/<epic>/pipeline/*."
+    "violation": "[SDLC guard] You are the orchestrator and just wrote `{path}` yourself. Stop: revert it and delegate this change to the right subagent (see .cursor/agents). Orchestrator may only write docs/modules/<module>/increments/<NNN>/pipeline/*."
   }
 }

@@ -144,7 +144,7 @@ def render(spec: dict, refs: Refs) -> str:
         out += ["## NFR", ""] + [f"- **{n.get('id')}**: {n.get('text', '')}" for n in spec["nfr"]] + [""]
     out += ["## Документы модуля", "", "- `spec.yaml` — требования и AC (источник правды)",
             "- `data-spec.yaml` — данные, `design.md` — UI, `decisions.md` — ADR-lite",
-            "- `increments/<NNN>/` — brief, delta, verdicts (см. docs/process/docflow-v2.md)", ""]
+            "- `increments/<NNN>/` — brief, delta, verdicts (см. docs/process/docflow.md)", ""]
     return "\n".join(out)
 
 

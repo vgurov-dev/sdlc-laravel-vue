@@ -25,9 +25,9 @@ class HookBase(unittest.TestCase):
         shutil.copy(REPO / ".cursor/hooks/config.json", self.root / ".cursor/hooks/")
         (self.root / "scripts/ci").mkdir(parents=True)
         (self.root / "docs/process").mkdir(parents=True)
-        for f in ("validate-pipeline-auditors.py", "validate-audit-reports.py"):
-            shutil.copy(REPO / "scripts/ci" / f, self.root / "scripts/ci/")
-        shutil.copy(REPO / "docs/process/config.yaml", self.root / "docs/process/")
+        shutil.copy(REPO / "scripts/ci/validate-verdicts.py", self.root / "scripts/ci/")
+        for f in ("config.yaml", "model-routing.yaml"):
+            shutil.copy(REPO / "docs/process" / f, self.root / "docs/process/")
         subprocess.run(["git", "init", "-q", "-b", "feat/x"], cwd=self.root, check=True)
 
     def tearDown(self) -> None:
@@ -192,7 +192,7 @@ class OrchestratorFlowTest(HookBase):
     def test_subagent_context_gets_subagent_anchor(self) -> None:
         self.submit("run the pipeline-orchestrator")
         self.run_hook("subagent-start", {"conversation_id": "sub-1", "parent_conversation_id": "c1", "subagent_id": "a1",
-                                         "subagent_type": "generalPurpose", "task": "backend-auditor for epic billing"})
+                                         "subagent_type": "generalPurpose", "task": "backend-auditor for increment billing/001-x"})
         ctx = self.post("sub-1")["additional_context"]
         self.assertIn("bounded specialist subagent", ctx)
 
@@ -202,7 +202,7 @@ class OrchestratorFlowTest(HookBase):
         out, _ = self.run_hook("pre-tool", {"conversation_id": "c1", "tool_name": "Write", "tool_input": {"path": "src/app/Foo.php"}})
         self.assertEqual(out, {"permission": "allow"})
         self.assertIn("src/app/Foo.php", self.post()["additional_context"])
-        out, _ = self.run_hook("pre-tool", {"conversation_id": "c1", "tool_name": "Write", "tool_input": {"path": "docs/epic/x/pipeline/state.yaml"}})
+        out, _ = self.run_hook("pre-tool", {"conversation_id": "c1", "tool_name": "Write", "tool_input": {"path": "docs/modules/x/increments/001-a/pipeline/state.yaml"}})
         self.assertEqual(out, {"permission": "allow"})
         self.assertEqual(self.post(), {})
         self.set_config(orchestrator={"write_guard": "deny"})
@@ -221,8 +221,8 @@ class OrchestratorFlowTest(HookBase):
         self.assertEqual(out["permission"], "deny")
 
     # ---- stop -----------------------------------------------------------------
-    def epic_files(self, touch_state: bool, touch_events: bool) -> None:
-        d = self.root / "docs/epic/billing/pipeline"
+    def inc_files(self, touch_state: bool, touch_events: bool) -> None:
+        d = self.root / "docs/modules/billing/increments/001-x/pipeline"
         d.mkdir(parents=True, exist_ok=True)
         old = time.time() - 3600
         for n in ("state.yaml", "events.log"):
@@ -235,37 +235,37 @@ class OrchestratorFlowTest(HookBase):
             (d / "events.log").write_text("y\n")
 
     def dispatch(self) -> None:
-        self.submit("run the pipeline-orchestrator for epic billing")
+        self.submit("run the pipeline-orchestrator for increment billing/001-x")
         self.run_hook("subagent-start", {"parent_conversation_id": "c1", "subagent_id": "a1", "subagent_type": "generalPurpose",
-                                         "task": "backend-planner for docs/epic/billing"})
+                                         "task": "backend-planner for docs/modules/billing/increments/001-x/brief.md"})
         self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "task": "backend-planner"})
 
     def test_stop_followup_when_state_not_updated(self) -> None:
-        self.epic_files(False, False)
+        self.inc_files(False, False)
         self.dispatch()
         out, _ = self.run_hook("stop", {"conversation_id": "c1", "status": "completed", "loop_count": 0})
         self.assertIn("state.yaml, events.log", out["followup_message"])
         self.assertIn("billing", out["followup_message"])
 
     def test_stop_reports_only_missing_file(self) -> None:
-        self.epic_files(False, False)
+        self.inc_files(False, False)
         self.dispatch()
-        d = self.root / "docs/epic/billing/pipeline"
+        d = self.root / "docs/modules/billing/increments/001-x/pipeline"
         (d / "state.yaml").write_text("updated\n")
         out, _ = self.run_hook("stop", {"conversation_id": "c1", "status": "completed", "loop_count": 0})
         self.assertIn("не обновлено events.log", out["followup_message"])
 
     def test_stop_ok_when_both_updated(self) -> None:
-        self.epic_files(False, False)
+        self.inc_files(False, False)
         self.dispatch()
-        d = self.root / "docs/epic/billing/pipeline"
+        d = self.root / "docs/modules/billing/increments/001-x/pipeline"
         (d / "state.yaml").write_text("u\n")
         (d / "events.log").write_text("u\n")
         out, _ = self.run_hook("stop", {"conversation_id": "c1", "status": "completed", "loop_count": 0})
         self.assertEqual(out, {})
 
     def test_stop_loop_cap_warn_mode_and_non_pipeline(self) -> None:
-        self.epic_files(False, False)
+        self.inc_files(False, False)
         self.dispatch()
         out, _ = self.run_hook("stop", {"conversation_id": "c1", "status": "completed", "loop_count": 2})
         self.assertEqual(out, {})
@@ -281,23 +281,23 @@ class OrchestratorFlowTest(HookBase):
         self.assertEqual(out, {})
 
     # ---- subagentStop audit check -------------------------------------------------
-    def test_auditor_without_notes_gets_followup(self) -> None:
+    def test_auditor_without_verdicts_gets_followup(self) -> None:
         self.submit("run the pipeline-orchestrator")
         out, _ = self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "loop_count": 0,
-                                                 "task": "Run backend-auditor for epic billing", "modified_files": []})
-        self.assertIn("audit-notes.md не записан", out["followup_message"])
+                                                 "task": "Run backend-auditor for increment billing/001-x", "modified_files": []})
+        self.assertIn("verdicts.yaml не записан", out["followup_message"])
         out, _ = self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "loop_count": 2,
                                                  "task": "Run backend-auditor", "modified_files": []})
         self.assertEqual(out, {})
 
-    def test_auditor_hollow_notes_followup_and_non_auditor_ignored(self) -> None:
+    def test_auditor_hollow_verdicts_followup_and_non_auditor_ignored(self) -> None:
         self.submit("run the pipeline-orchestrator")
-        notes = self.root / "docs/epic/billing/plans/backend-auditor/audit-notes.md"
-        notes.parent.mkdir(parents=True)
-        notes.write_text("# x\n\n**Verdict:** `approved`\n", encoding="utf-8")
+        verdicts = self.root / "docs/modules/billing/increments/001-x/verdicts.yaml"
+        verdicts.parent.mkdir(parents=True)
+        verdicts.write_text("version: 1\nentries:\n  - gate: code\n    verdict: approved\n", encoding="utf-8")
         out, _ = self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "loop_count": 0,
-                                                 "task": "backend-auditor", "modified_files": [str(notes)]})
-        self.assertIn("отчёт `backend-auditor` не принят", out["followup_message"])
+                                                 "task": "backend-auditor", "modified_files": [str(verdicts)]})
+        self.assertIn("вердикт `backend-auditor` не принят", out["followup_message"])
         out, _ = self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "loop_count": 0,
                                                  "task": "backend-generator", "modified_files": []})
         self.assertEqual(out, {})

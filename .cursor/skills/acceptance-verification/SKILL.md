@@ -1,46 +1,47 @@
 ---
 name: acceptance-verification
-description: Acceptance stage triad — freeze an acceptance checklist from every requirement ID (incl. micro-requirements) right after requirements-auditor, collect evidence per row after runtime, and approve only when no P0 row is not_verified/not_implemented. Deterministic checks — validate-requirements-coverage.py, validate-acceptance.py. Acceptance never edits code.
+description: Acceptance triad in docflow v2 — freeze acceptance criteria (spec.yaml AC) for every requirement right after the requirements check, verify each AC on the dev stand after runtime, and record the Acceptance gate in verdicts.yaml; approve only when no must-AC is unverified. Deterministic checks — generate-module-docs.py --strict, validate-verdicts.py. Acceptance never edits code.
 ---
 
-# Acceptance Verification
+# Acceptance Verification (docflow v2)
 
-Process doc: `docs/process/acceptance.md`. Templates: `docs/templates/acceptance-planner/acceptance-checklist.md`, `docs/templates/acceptance-generator/acceptance-report.md`, `docs/templates/acceptance-generator/customer-remarks-registry.md`.
+Process: `docs/process/pipeline.md`, `docs/process/audit-gates.md`. Templates: `docs/templates/module/spec.yaml` (AC), `docs/templates/module/increments/001/verdicts.yaml`.
 
 ## Timeline
 
 | When | Role | Output |
 | --- | --- | --- |
-| right after `requirements-auditor` approved (early planner) | `acceptance-planner` | `plans/acceptance-planner/acceptance-checklist.md` — frozen scope contract |
-| after runtime, before release | `acceptance-generator` | `plans/acceptance-generator/acceptance-report.md` (+ remarks registry) |
-| same wave | `acceptance-auditor` | `plans/acceptance-auditor/audit-notes.md` (ACA-01…05) |
-| after fixes | same triad | reverify wave over gap rows only |
+| right after `requirements-auditor` approved (early planner) | `acceptance-planner` | AC in `docs/modules/<module>/spec.yaml` (via `delta.yaml`) — frozen scope contract |
+| after runtime, before release | `acceptance-generator` | evidence per AC; `docs/modules/<module>/increments/<NNN>/brief.md` § acceptance (remarks `REM-NNN`) |
+| same wave | `acceptance-auditor` | Acceptance gate entry in `docs/modules/<module>/increments/<NNN>/verdicts.yaml` (ACA-01…05) |
+| after fixes | same triad | reverify wave over gap ACs only |
 
-## Planner — freeze the checklist
+## Planner — freeze the AC
 
-1. Source = `REQUIREMENTS.md` + `traceability/*` + `traceability/source-inventory.md` (SRC-IDs from `scripts/ci/src-inventory.py`).
-2. One `ACC-NNN` row per verifiable statement; **copy the requirement text verbatim** (no paraphrase — paraphrase is where micro-requirements disappear).
-3. Micro-requirement sweep: texts/labels, column order, formats (date, money, phone), defaults, sort orders, empty-state copy, limits, validation messages. Each gets its own row.
-4. Every FR/NFR ID appears in at least one row; P0 for anything the PO named; `How verified` names the layer (PHPUnit, Playwright, stand check with screenshot, data-spec parity test).
-5. Gate: `python3 scripts/ci/validate-requirements-coverage.py --epic <epic> --stage acceptance-plan` exit 0.
+1. Source = `brief.md` + `delta.yaml` + current `spec.yaml`.
+2. One AC per verifiable statement (Given / When / Then); copy the requirement wording verbatim — paraphrase is where micro-requirements disappear.
+3. Micro-requirement sweep: texts/labels, column order, formats (date, money, phone), defaults, sort orders, empty-state copy, limits, validation messages.
+4. Every `must` requirement has ≥1 AC; each AC names how it is verified (PHPUnit `#[Covers]`, Playwright `SM-*`, stand check with screenshot, data-spec parity test).
+5. Gate: `delta.yaml` AC IDs are unique and prefixed; no requirement without AC.
 
-After freeze, rows change only via the checklist change log with a PO ref (`Q-NNN`).
+After freeze, AC change only through a new `delta.yaml` entry with a PO reference (`Q-NNN`).
 
-## Generator — evidence per row (never edits code)
+## Generator — evidence per AC (never edits code)
 
-- Status: `implemented` | `partial` | `not_implemented` | `not_verified` | `disputed`. Result / Gap / Evidence columns are separate.
-- Evidence is machine-resolvable: test ID present in the traceability matrix, repo path (log, screenshot, report), commit SHA, or URL. "Checked on stand" without a path is not evidence.
-- Run on the compose stand (same SHA as QA). Record the SHA in the report header.
-- Customer remarks (`REM-NNN`) from PO/QA feedback go to the registry with owner + status.
-- Gate: `python3 scripts/ci/validate-acceptance.py --epic <epic>` exit 0.
+- Status per AC: `implemented` | `partial` | `not_implemented` | `not_verified` | `disputed`.
+- Evidence is machine-resolvable: `#[Covers('<AC-ID>')]` test (see module README matrix), CI artifact link, commit SHA or URL. «Checked on stand» without a link is not evidence.
+- Run on the dev stand at the same SHA as QA; record the SHA.
+- Customer remarks (`REM-NNN`) → `brief.md` § acceptance with owner + status.
+- Gate: `python3 scripts/ci/generate-module-docs.py --check --strict` exit 0.
 
 ## Auditor — fail closed
 
-- ACA-01 coverage validator green · ACA-02 acceptance validator green · ACA-03 re-run ≥ 3 P0 rows yourself (all if fewer), list commands · ACA-04 zero P0 `not_verified`/`not_implemented`; `partial`/`disputed` only with PO decision ref · ACA-05 remarks closed or carried with owner.
-- Fill «Not checked / Unknowns» honestly; a P0 there forbids `approved` (CI A10).
-- `rejected` → gap rows routed to the owning domain (backend/frontend/qa) as a reverify wave via the orchestrator.
+- ACA-01 `generate-module-docs.py --check --strict` green · ACA-02 `validate-verdicts.py --file docs/modules/<module>/increments/<NNN>/verdicts.yaml` green · ACA-03 re-run ≥ 3 must-AC yourself (all if fewer), list commands in `inputs` · ACA-04 zero must-AC `not_verified`/`not_implemented`; `partial`/`disputed` only with a PO decision ref · ACA-05 remarks closed or carried with owner.
+- Fill `not_checked[]` honestly; a must-AC there forbids `approved`.
+- UI increment (`ui: true`): `visual: {verdict: approved, artifact: …}` from `visual-qa-reviewer` is required (V8).
+- `rejected` → gap ACs routed to the owning domain as a reverify wave via the orchestrator.
 
 ## Must not
 
 - Edit `src/`, tests or other domains' artifacts; open implementation waves without PO.
-- Merge rows to make the table shorter; mark a row `implemented` from a test name alone without its result.
+- Merge ACs to shorten the list; mark an AC `implemented` from a test name alone without its result.

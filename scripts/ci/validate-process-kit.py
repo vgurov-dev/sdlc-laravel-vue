@@ -28,18 +28,9 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/process/pipeline.md",
     "docs/process/rules.md",
     "docs/process/glossary.md",
-    "docs/process/context-map.md",
-    "docs/process/process-reusability.md",
     "docs/process/process-kit-manifest.md",
     "docs/process/project-profile-schema.md",
-    "docs/process/infrastructure-triad.md",
-    "docs/process/templates/audit-notes.md",
-    "docs/process/templates/handoff.md",
-    "docs/process/templates/report.md",
-    "docs/process/principles.md",
     "docs/process/docflow.md",
-    "docs/process/handoff-checklist.md",
-    "docs/process/onboarding.md",
     "docs/testops/TESTING_STRATEGY.md",
     "docs/testops/MERGE_AND_ISOLATION.md",
     ".cursor/skills/auditor-fail-closed/SKILL.md",
@@ -56,50 +47,42 @@ LAYER1_PATHS: tuple[str, ...] = (
     ".cursor/skills/implementation-contract-safety/SKILL.md",
     ".cursor/skills/change-integration/SKILL.md",
     ".cursor/skills/platform-security-baseline/SKILL.md",
-    "scripts/ci/validate-pipeline-auditors.py",
-    "scripts/ci/test_validate_pipeline_auditors.py",
     "scripts/ci/project-profile-lint.py",
     "scripts/ci/test_project_profile_lint.py",
     "scripts/ci/validate-process-kit.py",
     "scripts/ci/test_validate_process_kit.py",
-    "scripts/ci/validate-audit-reports.py",
-    "scripts/ci/test_validate_audit_reports.py",
     "scripts/ci/check-actions-pinned.py",
     "scripts/ci/token-baseline.py",
     "scripts/ci/test_next_wave.py",
     "scripts/ci/test_sdlc_hooks.py",
     ".cursor/scripts/next-wave.py",
+    ".cursor/scripts/pipeline_state.py",
+    "scripts/ci/parse-gate-verdicts.py",
+    "scripts/ci/pr-report-comment-bodies.sh",
     ".cursor/hooks.json",
     ".cursor/hooks/sdlc_hooks.py",
     ".cursor/hooks/config.json",
     ".cursor/sandbox.json",
     ".gitleaks.toml",
     ".github/workflows/reusable-gitleaks.yml",
-    "docs/process/hooks-and-guards.md",
-    "docs/process/token-baseline.md",
+    "docs/kit/hooks-and-guards.md",
+    "docs/kit/token-baseline.md",
     "docs/process/token-budget.json",
-    "docs/epic/README.md",
-    "docs/epic/INDEX.md",
     # Stage 1 — UI probes, acceptance, requirements coverage, data spec, model routing
     "scripts/ci/ui-static-lint.py",
     "scripts/ci/test_ui_static_lint.py",
     "scripts/ci/ui-probes-selftest.sh",
     "templates/laravel-app/tests/ui-probes/probes.ts",
     "templates/laravel-app/tests/ui-probes/ui-probes.spec.ts",
-    "scripts/ci/validate-requirements-coverage.py",
-    "scripts/ci/validate-acceptance.py",
-    "scripts/ci/src-inventory.py",
-    "scripts/ci/test_requirements_acceptance.py",
     "scripts/ci/validate-data-spec.py",
     "scripts/ci/test_validate_data_spec.py",
     "scripts/ci/check-model-routing.py",
     "scripts/ci/test_check_model_routing.py",
-    "docs/process/acceptance.md",
     "docs/process/data-spec.md",
     "docs/process/schemas/data-spec.schema.json",
     "docs/process/model-routing.md",
     "docs/process/model-routing.yaml",
-    "docs/templates/data-spec.yaml",
+    "docs/templates/module/data-spec.yaml",
     "docs/templates/arch/README.md",
     ".cursor/skills/acceptance-verification/SKILL.md",
     ".cursor/skills/data-spec-contract/SKILL.md",
@@ -108,7 +91,7 @@ LAYER1_PATHS: tuple[str, ...] = (
     "scripts/ci/check-visual-baselines-present.sh",
     "scripts/ci/ui-probes-selftest.sh",
     "scripts/dev/playwright-mcp.sh",
-    "docs/process/roadmap.md",
+    "docs/kit/roadmap.md",
     ".github/workflows/reusable-infection.yml",
     ".github/workflows/reusable-size-limit.yml",
     ".github/workflows/reusable-phpbench.yml",
@@ -134,7 +117,9 @@ LAYER1_PATHS: tuple[str, ...] = (
     "scripts/ops/rollback-drill.sh",
     # Docflow v2 cleanup — 3 гейта, verdicts, module docs, migrations, tiered routing
     "docs/process/audit-gates.md",
-    "docs/process/docflow-v2.md",
+    "docs/process/README.md",
+    "docs/kit/quality-gates.md",
+    "docs/kit/migration-safety.md",
     "docs/process/schemas/verdicts.schema.json",
     "scripts/ci/validate-verdicts.py",
     "scripts/ci/test_validate_verdicts.py",
@@ -159,20 +144,17 @@ LAYER1_PATHS: tuple[str, ...] = (
 )
 
 SELF_TESTS: tuple[str, ...] = (
-    "scripts/ci/test_validate_pipeline_auditors.py",
     "scripts/ci/test_project_profile_lint.py",
-    "scripts/ci/test_validate_audit_reports.py",
     "scripts/ci/test_next_wave.py",
     "scripts/ci/test_sdlc_hooks.py",
     "scripts/ci/test_ui_static_lint.py",
-    "scripts/ci/test_requirements_acceptance.py",
     "scripts/ci/test_validate_data_spec.py",
     "scripts/ci/test_check_model_routing.py",
-    "scripts/ci/test_validate_traceability.py",
     "scripts/ci/test_check_coverage.py",
     "scripts/ci/test_validate_verdicts.py",
     "scripts/ci/test_generate_module_docs.py",
     "scripts/ci/test_check_migrations.py",
+    "scripts/ci/test_validate_process_kit.py",
 )
 
 
@@ -250,6 +232,43 @@ def validate_cursor_integrity(root: Path) -> list[str]:
     return errors
 
 
+# Kit-owned doc trees: every `docs/<tree>/...` reference in the kit must resolve.
+# Project-only trees (docs/modules, docs/arch, docs/platform) are not checked.
+_DOC_REF_RE = re.compile(r"docs/(?:process|templates|kit|testops|infra)/[A-Za-z0-9._/{},*<>$-]*")
+_MD_LINK_RE = re.compile(r"\]\((\.{1,2}/[^)#\s]+)")
+_DOC_REF_DIRS = (".cursor", ".github", "docs", "scripts", "templates", "infra")
+_DOC_REF_ROOT_FILES = ("AGENTS.example.md", "README.md", ".gitleaks.toml", "project-profile.example.yaml")
+_DOC_REF_SUFFIXES = {".md", ".mdc", ".yaml", ".yml", ".py", ".sh", ".json", ".toml"}
+_DOC_REF_SKIP = (".cursor/hooks/config.json", "scripts/ci/test_validate_process_kit.py")
+
+
+def validate_doc_refs(root: Path) -> list[str]:
+    """No kit file may point to a deleted/moved `docs/...` path (or broken relative md link in docs/)."""
+    errors: list[str] = []
+    files: list[Path] = [root / f for f in _DOC_REF_ROOT_FILES if (root / f).is_file()]
+    for d in _DOC_REF_DIRS:
+        base = root / d
+        if base.is_dir():
+            files.extend(p for p in base.rglob("*") if p.is_file() and p.suffix in _DOC_REF_SUFFIXES
+                         and "__pycache__" not in p.parts and "node_modules" not in p.parts)
+    for f in sorted(set(files)):
+        rel_f = f.relative_to(root).as_posix()
+        if rel_f in _DOC_REF_SKIP:
+            continue
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        for ref in sorted(set(_DOC_REF_RE.findall(text))):
+            ref = ref.rstrip(".,:;)`'\"/")
+            if any(ch in ref for ch in "<>*{}$") or ref.count("/") < 2:
+                continue
+            if not (root / ref).exists():
+                errors.append(f"{rel_f}: references missing `{ref}`")
+        if f.suffix == ".md" and rel_f.startswith("docs/"):
+            for link in sorted(set(_MD_LINK_RE.findall(text))):
+                if not (f.parent / link).resolve().exists():
+                    errors.append(f"{rel_f}: broken relative link `{link}`")
+    return errors
+
+
 def run_self_tests(root: Path) -> list[str]:
     errors: list[str] = []
     for script in SELF_TESTS:
@@ -279,6 +298,7 @@ def main() -> int:
 
     errors = validate_layer1(root)
     errors.extend(validate_cursor_integrity(root))
+    errors.extend(validate_doc_refs(root))
     if args.run_self_tests:
         errors.extend(run_self_tests(root))
 

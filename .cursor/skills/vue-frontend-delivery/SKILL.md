@@ -1,6 +1,6 @@
 ---
 name: vue-frontend-delivery
-description: Deliver Vue/Inertia frontend from agreed plans only. Mirror laravel-backend-delivery — inputs = REQUIREMENTS, design-spec, contracts, qa-plan, approved frontend-plan.
+description: Deliver Vue/Inertia frontend from agreed plans only. Mirror laravel-backend-delivery — inputs = spec.yaml, design-spec, contracts, qa-plan, approved frontend-plan.
 ---
 
 # Vue Frontend Delivery
@@ -15,20 +15,20 @@ description: Deliver Vue/Inertia frontend from agreed plans only. Mirror laravel
 
 Implement **only** from:
 
-- `docs/epic/<epic>/REQUIREMENTS.md`
+- `docs/modules/<module>/spec.yaml`
 - Epic `design-spec-no-figma.md` (or approved Figma plan + spec)
-- Epic `plans/design-generator/screen-recipe.md` (UI stop if missing)
-- `docs/epic/<epic>/plans/contracts-generator/` (Inertia props, `uiState`, validation)
-- `docs/epic/<epic>/plans/qa-planner/` (approved test plan when exists)
-- **Agreed** `docs/epic/<epic>/plans/frontend-planner/*.md` or `frontend-generator/*.md` plan
+- Epic `docs/modules/<module>/design.md` (UI stop if missing)
+- `docs/modules/<module>/contracts/` (Inertia props, `uiState`, validation)
+- `docs/modules/<module>/increments/<NNN>/brief.md` (approved test plan when exists)
+- **Agreed** `docs/modules/<module>/increments/<NNN>/brief.md` or `frontend-generator/*.md` plan
 - Visual: `docs/platform/design-system/READ_INDEX.md` then handbook §3 + recipes + `Ui*`
 
-If design-spec, **canonical** `plans/design-generator/screen-recipe.md`, or contracts are missing for UI epic, **stop** and list gaps. Coder draft is not a substitute.
+If design-spec, **canonical** `docs/modules/<module>/design.md`, or contracts are missing for UI epic, **stop** and list gaps. Coder draft is not a substitute.
 
 ## Required workflow per feature
 
 1. Read inputs above; open handbook §3 for route → concept § map.
-2. Create or refine plan at `docs/epic/<epic>/plans/frontend-planner/frontend-plan.md` (template: `docs/templates/frontend-planner/frontend-plan.md`).
+2. Create or refine plan at `docs/modules/<module>/increments/<NNN>/brief.md` (template: `docs/templates/module/increments/001/brief.md`).
 3. Align plan with user/PO before coding (status block in plan).
 4. Implement using:
    - `vue-component-architecture` — boundaries, props/emits
@@ -69,7 +69,7 @@ Do not mark done with host-only `npm` while `node` is down.
 ## UI kit enforcement (frontend-auditor)
 
 - **New** form fields/buttons in PR diff → must import from `@/Components/UI/*`.
-- Duplicated `const inputClass =` in new files → `rejected` (extend `UiInput` or waiver in audit-notes).
+- Duplicated `const inputClass =` in new files → `rejected` (extend `UiInput` or waiver in verdicts.yaml findings).
 - Legacy files touched only for bugfix → `minor_drift` + migration note OK.
 
 - Ship without design-spec alignment when design stage was in scope.
@@ -78,5 +78,5 @@ Do not mark done with host-only `npm` while `node` is down.
 ## References
 
 - `.cursor/skills/laravel-backend-delivery/SKILL.md` (parity reference)
-- `docs/templates/frontend-planner/frontend-plan.md`
-- `docs/templates/frontend-generator/vue-frontend.md`
+- `docs/templates/module/increments/001/brief.md`
+- `docs/templates/module/design.md`

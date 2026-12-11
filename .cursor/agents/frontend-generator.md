@@ -11,7 +11,7 @@ Follow:
 - `docs/process/pipeline.md`
 - `docs/process/rules.md`
 - `.cursor/skills/vue-frontend-delivery/SKILL.md`
-- `.cursor/skills/design-spec/SKILL.md` — implement **from** `plans/design-generator/screen-recipe.md`; do not guess `Ui*`; render UI-IDs as `data-ui`
+- `.cursor/skills/design-spec/SKILL.md` — implement **from** `docs/modules/<module>/design.md`; do not guess `Ui*`; render UI-IDs as `data-ui`
 - `.cursor/skills/ui-probes/SKILL.md` — run static lint + live probes before handoff; attach `ui-probes-report.json`
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md` — at **session start**, verify Compose (`app` + `nginx` for served pages), **`node` Up** (`docker compose ps`, then `docker compose exec node node -v`). If **`node`** is missing or Exited, **stop** and **diagnose**: `docker compose up -d node`, `docker compose logs node`, port `VITE_PORT`, volume `./src`; do not hand off to `frontend-auditor` as complete until **`node` is Up** and `exec node` works (unless explicit waiver in `events.log`). Frontend delivery is **not done** with only host-side `npm` or ad-hoc `run --rm` while the stack node is down.
 - `.cursor/skills/vue-inertia-contract-safety/SKILL.md`

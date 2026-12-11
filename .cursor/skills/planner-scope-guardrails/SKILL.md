@@ -22,7 +22,7 @@ Activate in every `*-planner` stage.
 
 ## Output contract
 
-- Plan artifact in `docs/epic/<epic>/plans/<domain>-planner/`.
+- Plan artifact in `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Handoff packet to `<domain>-generator`.
 
 ## Must
@@ -81,8 +81,8 @@ Activate in every `*-planner` stage.
 ## Prerequisites (обязательные входы)
 | Артефакт | Где лежит | Статус |
 | --- | --- | --- |
-| REQUIREMENTS.md | docs/epic/.../ | approved |
-| architecture.md | …/plans/architecture-generator/ | N/A на этом этапе |
+| spec.yaml | docs/modules/.../ | approved |
+| architecture.md | …/docs/modules/<module>/increments/<NNN>/brief.md | N/A на этом этапе |
 
 ## Expected generator outputs
 - Файл A: назначение

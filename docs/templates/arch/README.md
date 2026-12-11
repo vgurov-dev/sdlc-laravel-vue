@@ -16,4 +16,4 @@ cp docs/templates/arch/adr/ADR-0000-template.md docs/arch/adr/
 | `threat-boundaries.md` | границы доверия, классификация данных, классы угроз | architecture-generator | `architecture-threat-boundaries`, `application-security-gate` |
 | `data-dictionary.yaml` | словарь концептов данных | **только** `validate-data-spec.py --mode merge` (release) | `data-spec-contract` |
 
-Эпический `plans/architecture-generator/architecture.md` — рабочий документ эпика; в `docs/arch/` переносится только принятое (ссылкой на эпик и ADR).
+Эпический `docs/modules/<module>/increments/<NNN>/brief.md` — рабочий документ эпика; в `docs/arch/` переносится только принятое (ссылкой на эпик и ADR).

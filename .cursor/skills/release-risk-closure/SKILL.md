@@ -25,8 +25,8 @@ Activate when release domain starts and before any final `done` pipeline closure
 
 ## Output contract
 
-- `docs/epic/<epic>/plans/release-*/...`
-- `docs/epic/<epic>/REPORT.md`
+- `docs/modules/<module>/increments/<NNN>/verdicts.yaml` (release check), `docs/modules/<module>/increments/<NNN>/brief.md` § release
+- `docs/modules/<module>/increments/<NNN>/verdicts.yaml`
 - final handoff to `pipeline-orchestrator`.
 
 ## Must
@@ -59,10 +59,9 @@ Activate when release domain starts and before any final `done` pipeline closure
 
 ## Immutable risks and separate dispositions (from the upstream framework D-21/D-22)
 
-- The auditor-authored risk record is never rewritten. Acceptance / rejection / deferral by an authorized owner is a **separate append-only record** (`docs/process/templates/risk-disposition.yaml`) referencing the risk id; the risk itself follows `docs/process/templates/risk.yaml`.
+- The auditor-authored risk record is never rewritten. Acceptance / rejection / deferral by an authorized owner is a **separate append-only record** (finding id in `verdicts.yaml` + owner, decision, date) referencing the risk id.
 - "Mitigated" needs verified evidence — a future action is not a mitigation; business acceptance is not technical mitigation; never accept risk on behalf of an unauthorized party.
 - Generated/execution evidence never becomes the release decision itself. Never default to release.
-- For `critical` epics consider the optional frozen-candidate / final-audit flow: `docs/process/final-audit-and-process-feedback.md`.
 
 ## References
 

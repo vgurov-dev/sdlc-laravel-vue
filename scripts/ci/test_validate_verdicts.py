@@ -87,7 +87,7 @@ class ValidateVerdictsTest(unittest.TestCase):
         self.assertRule(doc(entry("code", not_checked=["P0: авторизация не проверена"])), "V6 approved при P0")
 
     def test_inputs_no_prose(self) -> None:
-        self.assertRule(doc(entry("code", inputs=["git_diff", "audit-notes.md"])), "V7")
+        self.assertRule(doc(entry("code", inputs=["git_diff", "backend-report.md"])), "V7")
         self.assertEqual(self.errs(doc(entry("code", inputs=["git_diff", "t0_outputs"]))), [])
 
     def test_visual_required_on_ui(self) -> None:

@@ -21,15 +21,15 @@ ds = importlib.util.module_from_spec(_spec)
 sys.modules["vds_test"] = ds
 _spec.loader.exec_module(ds)
 
-REQ = "- FR-1.2 Сумма заказа.\n- FR-1.3 Статус заказа.\n- FR-1.4 Сортировка на клиенте.\n"
-MATRIX = {
-    "version": 1, "epic": "e1",
-    "entries": [
-        {"fr": "FR-1.2", "tier": "P0", "tests": [{"id": "IT-ORD-01"}, {"id": "IT-ORD-02"}]},
-        {"fr": "FR-1.3", "tier": "P1", "tests": [{"id": "UT-ORD-03"}, {"id": "IT-ORD-04"}]},
-        {"fr": "FR-1.4", "tier": "P2", "tests": [{"id": "E2E-ORD-05"}]},
+MODULE_SPEC = {
+    "version": 1, "module": "orders", "id_prefix": "ORD",
+    "requirements": [
+        {"id": "ORD-REQ-001", "title": "Сумма заказа", "priority": "must"},
+        {"id": "ORD-REQ-002", "title": "Статус заказа", "priority": "must"},
+        {"id": "ORD-REQ-003", "title": "Сортировка на клиенте", "priority": "could"},
     ],
 }
+CODE_TESTS = "<?php /** IT-ORD-01 IT-ORD-02 UT-ORD-03 IT-ORD-04 */ class OrdersTest {}\n"
 CONTRACT = "# API orders\n\n| Поле | Тип |\n| --- | --- |\n| `total_amount` | decimal |\n| `status_label` | string |\n"
 MIGRATION = """<?php
 return new class extends Migration {
@@ -49,8 +49,8 @@ ENUM = "<?php\nenum OrderStatus: string { case Cancelled = 'cancelled'; public f
 
 
 def template_spec() -> dict:
-    data = yaml.safe_load((REPO / "docs/templates/data-spec.yaml").read_text(encoding="utf-8"))
-    data["epic"] = "e1"
+    data = yaml.safe_load((REPO / "docs/templates/module/data-spec.yaml").read_text(encoding="utf-8"))
+    data["non_data_fr"] = {"ORD-REQ-003": "сортировка на клиенте, данные не меняются"}
     return data
 
 
@@ -58,10 +58,9 @@ class Base(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
-        self.epic = self.root / "docs/epic/e1"
-        self.w("docs/epic/e1/REQUIREMENTS.md", REQ)
-        self.w("docs/epic/e1/traceability/traceability-matrix.yaml", yaml.safe_dump(MATRIX))
-        self.w("docs/epic/e1/plans/contracts-generator/api-orders.md", CONTRACT)
+        self.mod = self.root / "docs/modules/orders"
+        self.w("docs/modules/orders/spec.yaml", yaml.safe_dump(MODULE_SPEC, allow_unicode=True))
+        self.w("docs/modules/orders/contracts/orders.openapi.yaml", CONTRACT)
         self.spec = template_spec()
         del self.spec["non_data_columns"]
 
@@ -77,7 +76,7 @@ class Base(unittest.TestCase):
         return next(c for c in self.spec["concepts"] if c["id"] == cid)
 
     def plan(self) -> list[str]:
-        return ds.validate_plan(self.epic, self.spec)
+        return ds.validate_plan(self.mod, self.spec)
 
     def has(self, errs: list[str], code: str, needle: str = "") -> bool:
         return any(e.startswith(code) and needle in e for e in errs)
@@ -87,6 +86,12 @@ class PlanTest(Base):
     def test_template_is_valid(self) -> None:
         self.assertEqual(self.plan(), [])
 
+    def test_module_key_required(self) -> None:
+        self.spec.pop("module")
+        self.assertTrue(self.has(self.plan(), "DS1", "нет module"))
+        self.spec["epic"] = "e1"
+        self.assertTrue(self.has(self.plan(), "DS1", "неизвестный ключ epic"))
+
     def test_template_keys_match_schema(self) -> None:
         schema = json.loads((REPO / "docs/process/schemas/data-spec.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(set(schema["properties"]), ds.TOP_KEYS)
@@ -95,13 +100,15 @@ class PlanTest(Base):
         self.assertEqual(set(schema["$defs"]["copy"]["properties"]), ds.COPY_KEYS)
         self.assertEqual(tuple(schema["$defs"]["copy"]["properties"]["sync"]["enum"]), ds.SYNCS)
 
-    def test_uncovered_fr(self) -> None:
+    def test_uncovered_requirement(self) -> None:
         self.spec["non_data_fr"] = {}
-        self.assertTrue(self.has(self.plan(), "DS2", "FR-1.4"))
+        self.assertTrue(self.has(self.plan(), "DS2", "ORD-REQ-003"))
 
-    def test_phantom_fr(self) -> None:
-        self.concept("DC-ORDER-TOTAL")["fr"] = ["FR-1.2", "FR-8.8"]
-        self.assertTrue(self.has(self.plan(), "DS2", "FR-8.8"))
+    def test_phantom_requirement(self) -> None:
+        self.concept("DC-ORDER-TOTAL")["fr"] = ["ORD-REQ-001", "ORD-REQ-088"]
+        self.assertTrue(self.has(self.plan(), "DS2", "ORD-REQ-088"))
+        self.spec["non_data_fr"]["ORD-REQ-099"] = "x"
+        self.assertTrue(self.has(self.plan(), "DS2", "ORD-REQ-099"))
 
     def test_two_owners_for_one_column(self) -> None:
         dup = copy.deepcopy(self.concept("DC-ORDER-TOTAL"))
@@ -128,14 +135,14 @@ class PlanTest(Base):
         self.assertTrue(self.has(errs, "DS4", "refresh_required"))
         self.assertTrue(self.has(errs, "DS4", "sync"))
 
-    def test_unknown_test_id(self) -> None:
-        self.concept("DC-ORDER-STATUS")["tests"] = ["IT-GHOST-99"]
-        self.assertTrue(self.has(self.plan(), "DS5", "IT-GHOST-99"))
+    def test_concept_without_tests(self) -> None:
+        self.concept("DC-ORDER-STATUS")["tests"] = []
+        self.assertTrue(self.has(self.plan(), "DS5", "без tests"))
 
     def test_contract_field_missing(self) -> None:
         self.concept("DC-ORDER-TOTAL")["contract"][0]["field"] = "grand_total"
         self.assertTrue(self.has(self.plan(), "DS6", "grand_total"))
-        self.concept("DC-ORDER-TOTAL")["contract"][0]["file"] = "plans/contracts-generator/nope.md"
+        self.concept("DC-ORDER-TOTAL")["contract"][0]["file"] = "contracts/nope.md"
         self.assertTrue(self.has(self.plan(), "DS6", "nope.md"))
 
     def test_shape_errors(self) -> None:
@@ -155,9 +162,10 @@ class ImplTest(Base):
         self.w("src/app/Http/Resources/OrderResource.php", RESOURCE)
         self.w("src/app/Enums/OrderStatus.php", ENUM)
         self.w("src/lang/ru/orders.php", "<?php return ['cancelled' => 'Отменён'];\n")
+        self.w("src/tests/Feature/OrdersTest.php", CODE_TESTS)
 
     def impl(self, **kw) -> list[str]:
-        return ds.validate_impl(self.epic, self.spec, self.root, src=Path("src"), base=kw.get("base"),
+        return ds.validate_impl(self.mod, self.spec, self.root, src=Path("src"), base=kw.get("base"),
                                 schema_json=kw.get("schema_json"))
 
     def test_impl_ok(self) -> None:
@@ -219,15 +227,15 @@ class MergeTest(Base):
         (self.root / "docs/arch").mkdir(parents=True)
         (self.root / ds.DICTIONARY).write_text(ds.dump_dictionary(data), encoding="utf-8")
         other = copy.deepcopy(self.spec)
-        other["epic"] = "e2"
+        other["module"] = "billing"
         next(c for c in other["concepts"] if c["id"] == "DC-ORDER-TOTAL")["owner"]["ref"] = "orders.sum"
         _, errs = ds.merge(self.root, other)
         self.assertTrue(self.has(errs, "DM1", "DC-ORDER-TOTAL"))
         same = copy.deepcopy(self.spec)
-        same["epic"] = "e2"
+        same["module"] = "billing"
         data2, errs = ds.merge(self.root, same)
         self.assertEqual(errs, [])
-        self.assertEqual(next(c for c in data2["concepts"] if c["id"] == "DC-ORDER-TOTAL")["epics"], ["e1", "e2"])
+        self.assertEqual(next(c for c in data2["concepts"] if c["id"] == "DC-ORDER-TOTAL")["modules"], ["billing", "orders"])
 
     def test_dictionary_single_owner(self) -> None:
         clash = copy.deepcopy(self.concept("DC-ORDER-STATUS"))
@@ -240,22 +248,23 @@ class MergeTest(Base):
         self.assertTrue(self.has(errs, "DM2", "orders.status"))
 
     def test_cli_merge_check(self) -> None:
-        self.w("docs/epic/e1/traceability/data-spec.yaml", yaml.safe_dump(self.spec, allow_unicode=True))
-        args = ["--epic", "e1", "--root", str(self.root)]
+        self.w("docs/modules/orders/data-spec.yaml", yaml.safe_dump(self.spec, allow_unicode=True))
+        args = ["--module", "orders", "--root", str(self.root)]
         self.assertEqual(ds.main(args + ["--mode", "plan"]), 0)
         self.assertEqual(ds.main(args + ["--mode", "merge", "--check"]), 1)
         self.assertEqual(ds.main(args + ["--mode", "merge"]), 0)
         self.assertEqual(ds.main(args + ["--mode", "merge", "--check"]), 0)
 
     def test_auto_mode(self) -> None:
-        self.assertEqual(ds.resolve_mode(self.epic, "auto"), "plan")
-        self.w("docs/epic/e1/pipeline/events.log", "2026-01-01T00:00:00Z | stage_done | backend-generator | ok\n")
-        self.assertEqual(ds.resolve_mode(self.epic, "auto"), "impl")
-        self.assertEqual(ds.resolve_mode(self.epic, "plan"), "plan")
+        self.assertEqual(ds.resolve_mode(self.mod, "auto"), "plan")
+        self.w("docs/modules/orders/increments/001-a/pipeline/events.log",
+               "2026-01-01T00:00:00Z | stage_done | backend-generator | ok\n")
+        self.assertEqual(ds.resolve_mode(self.mod, "auto"), "impl")
+        self.assertEqual(ds.resolve_mode(self.mod, "plan"), "plan")
 
     def test_cli_no_spec_skips(self) -> None:
-        self.assertEqual(ds.main(["--epic", "e1", "--root", str(self.root)]), 0)
-        self.assertEqual(ds.main(["--epic", "nope", "--root", str(self.root)]), 2)
+        self.assertEqual(ds.main(["--module", "orders", "--root", str(self.root)]), 0)
+        self.assertEqual(ds.main(["--module", "nope", "--root", str(self.root)]), 2)
 
 
 if __name__ == "__main__":

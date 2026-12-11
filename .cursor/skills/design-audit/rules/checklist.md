@@ -1,6 +1,6 @@
 # Design consistency checklist (design-auditor)
 
-Use with `.cursor/skills/design-audit/SKILL.md`. Compare against **screen-recipe rows** + `docs/platform/design-system/`, not only REQUIREMENTS prose.
+Use with `.cursor/skills/design-audit/SKILL.md`. Compare against **screen-recipe rows** + `docs/platform/design-system/`, not only spec.yaml prose.
 
 **Do not collapse** scores (`V-01…V-10 pass` is a fail of this checklist — score each ID). Live UI is **not** this list: deterministic checks run in `ui-probes`, vision comparison in `visual-qa-gate`.
 
@@ -84,4 +84,4 @@ Use with `.cursor/skills/design-audit/SKILL.md`. Compare against **screen-recipe
 | `minor_drift` | ≤3 NB items, no P0 fail; migration note |
 | `reject` | Any P0 fail or >3 unresolved NB without waiver |
 
-Record in `audit-notes.md` **Design consistency** section with frame/screenshot links.
+Record in `verdicts.yaml` **Design consistency** section with frame/screenshot links.

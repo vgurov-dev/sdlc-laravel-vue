@@ -25,7 +25,7 @@ Activate for runtime domain execution and whenever compose/runtime integration r
 
 ## Output contract
 
-- `docs/epic/<epic>/plans/runtime-*/...`
+- `docs/modules/<module>/increments/<NNN>/brief.md` § runtime; evidence logs = CI artifacts
 - Evidence links in handoff packet.
 
 ## Must
@@ -63,7 +63,7 @@ Activate for runtime domain execution and whenever compose/runtime integration r
 
 ---
 
-## Примеры evidence (что писать в `plans/runtime-*`)
+## Примеры evidence (что писать в `brief.md` § runtime / CI artifacts)
 
 ### Пример: блок «команды и результат»
 

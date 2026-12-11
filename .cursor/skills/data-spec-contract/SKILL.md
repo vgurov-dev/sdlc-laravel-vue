@@ -5,8 +5,8 @@ description: Data spec per epic — map every FR to a data concept with exactly 
 
 # Data Spec Contract
 
-Process doc: `docs/process/data-spec.md`. Template: `docs/templates/data-spec.yaml`. Schema: `docs/process/schemas/data-spec.schema.json`.
-Output: `docs/epic/<epic>/traceability/data-spec.yaml`. Dictionary: `docs/arch/data-dictionary.yaml` (merge only, never hand-edit).
+Process doc: `docs/process/data-spec.md`. Template: `docs/templates/module/data-spec.yaml`. Schema: `docs/process/schemas/data-spec.schema.json`.
+Output: `docs/modules/<module>/data-spec.yaml`. Dictionary: `docs/arch/data-dictionary.yaml` (merge only, never hand-edit).
 
 ## Why
 
@@ -23,14 +23,14 @@ The same value ends up in a column, an API field, a search index and a Vue label
    - `generated: true` when a job/trigger writes it.
 4. `contract[]` — contract file (relative to epic) + field name exactly as in the contract table.
 5. `copies[]` — every denormalized copy (search index, cache, read table): `store`, `ref`, `sync` (event/job/trigger/on_read), `parity_test`; `refresh_required: true` for derived/generated owners.
-6. `tests[]` — IDs from `traceability-matrix.yaml`. Add matrix rows first.
+6. `tests[]` — IDs from `module README.md (generate-module-docs.py)`. Add matrix rows first.
 7. `forbid_literals` + `allow_in` for magic strings (status labels, formulas) that must live in one place.
-8. Gate: `python3 scripts/ci/validate-data-spec.py --epic <epic> --mode plan` exit 0.
+8. Gate: `python3 scripts/ci/validate-data-spec.py --module <module> --mode plan` exit 0.
 
 ## Contracts auditor
 
-- Run the plan gate yourself; any error → `rejected`. Paste the command and exit code into audit notes.
-- Read the concepts against REQUIREMENTS: meaning matches the FR text, units/currency/timezone stated, nullability matches the contract.
+- Run the plan gate yourself; any error → `rejected`. Paste the command and exit code into verdicts.yaml findings.
+- Read the concepts against spec.yaml: meaning matches the FR text, units/currency/timezone stated, nullability matches the contract.
 - Copies without a believable sync path (who refreshes the index after an import?) → `rejected` even if the validator is green.
 
 ## Backend generator / auditor, QA (`--mode impl`)
@@ -38,12 +38,12 @@ The same value ends up in a column, an API field, a search index and a Vue label
 - Migrations create exactly the owner columns; extra columns go to `non_data_columns` with a reason.
 - Readers (Resource, DTO, Filament column, Vue page) are listed and actually read the field.
 - Parity tests exist for every copy (template for PG ↔ search index: `docs/process/data-spec.md` §6).
-- Gate: `python3 scripts/ci/validate-data-spec.py --epic <epic> --mode impl --base origin/dev`
+- Gate: `python3 scripts/ci/validate-data-spec.py --module <module> --mode impl --base origin/dev`
   (optional `--schema-json` from `information_schema.columns` on the stand for exact column checks).
 
 ## Release (`--mode merge`)
 
-`python3 scripts/ci/validate-data-spec.py --epic <epic> --mode merge` writes `docs/arch/data-dictionary.yaml`; commit it with the release. CI runs `--mode merge --check`.
+`python3 scripts/ci/validate-data-spec.py --module <module> --mode merge` writes `docs/arch/data-dictionary.yaml`; commit it with the release. CI runs `--mode merge --check`.
 
 ## Errors cheat sheet
 

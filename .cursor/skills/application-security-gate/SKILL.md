@@ -76,7 +76,7 @@ Use this table in implementation, QA plans, and auditor notes. Every **mutating*
 | Authenticated, authorized | 2xx + correct side effects |
 | Invalid / malicious input | 422, no DB corruption |
 
-3. **Authz matrix** in `docs/epic/<epic>/plans/qa-planner/` must be copied into test class docblocks or trace table.
+3. **Authz matrix** in `docs/modules/<module>/increments/<NNN>/brief.md` must be copied into test class docblocks or trace table.
 4. Include at least one **injection-style** negative for text inputs (search, CSV field, feed param) when applicable.
 5. Run targeted PHPUnit before handoff; list command + result in evidence.
 
@@ -109,7 +109,7 @@ Fail closed (`auditor-fail-closed`). Verdict `blocked` when:
 - Reject (`rejected`) if authz matrix rows lack corresponding automated tests.
 - `blocked` if only happy-path tests exist for mutating APIs.
 - Verify injection/abuse cases from QA plan were executed or explicitly waived in `events.log`.
-- Cross-check `application-security-gate` SEC-* rows in `audit-notes.md`.
+- Cross-check `application-security-gate` SEC-* rows in `verdicts.yaml`.
 
 ---
 
@@ -134,7 +134,7 @@ Local (Docker): `docker compose exec <compose.app_service> composer audit`, `doc
 - Authz test class paths
 - `composer audit` outcome (if deps changed)
 
-**Auditor** `audit-notes.md` must include SEC-* table and OWASP rows with `pass` / `fail` / `n/a`.
+**Auditor** `verdicts.yaml` must include SEC-* table and OWASP rows with `pass` / `fail` / `n/a`.
 
 ---
 
@@ -159,5 +159,5 @@ Common PHP/Filament admin mistakes to hunt (read-only): mass-assignment on staff
 
 - [OWASP Top 10:2025](https://owasp.org/Top10/2025/)
 - `docs/process/rules.md` — skill wiring
-- `docs/templates/qa-planner/plan-qa-testing.md` — authz matrix section
+- `docs/templates/module/increments/001/brief.md` — authz matrix section
 - Laravel: [Authorization](https://laravel.com/docs/authorization), [Validation](https://laravel.com/docs/validation), [Fortify](https://laravel.com/docs/fortify)

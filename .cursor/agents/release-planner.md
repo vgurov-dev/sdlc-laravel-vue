@@ -14,7 +14,7 @@ Follow:
 ## Outputs
 
 - release closure checklist and readiness criteria
-- PR-to-`dev` closure template: `docs/templates/release-planner/plan-pr-dev-closure.md` (auditor matrix, tested code, security focus on changed files, regression components, test churn)
+- PR-to-`dev` closure template: `docs/process/pipeline.md` (auditor matrix, tested code, security focus on changed files, regression components, test churn)
 
 ## Handoff
 

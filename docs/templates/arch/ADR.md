@@ -5,4 +5,4 @@
 
 | ADR | Решение | Статус | Дата | Эпик |
 | --- | --- | --- | --- | --- |
-| ADR-0001 (`adr/ADR-0001-<slug>.md`) | <краткое решение> | proposed | <YYYY-MM-DD> | `<epic>` |
+| ADR-0001 (`adr/ADR-0001-<slug>.md`) | <краткое решение> | proposed | <YYYY-MM-DD> | `<module>/<NNN>` |

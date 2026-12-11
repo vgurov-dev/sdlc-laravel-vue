@@ -11,7 +11,7 @@ Follow:
 - `docs/process/pipeline.md`
 - `docs/process/rules.md`
 - `.cursor/skills/auditor-fail-closed/SKILL.md`
-- `.cursor/skills/docker-compose-runtime-preflight/SKILL.md` — all default-profile services Up (`docker compose ps -a` with timestamp in audit notes)
+- `.cursor/skills/docker-compose-runtime-preflight/SKILL.md` — all default-profile services Up (`docker compose ps -a` with timestamp in verdicts.yaml findings)
 - `.cursor/skills/runtime-evidence-pack/SKILL.md`
 - `.cursor/skills/backend-db-safety-gate/SKILL.md` when migrations or indexes changed
 - `.cursor/skills/triad-agent-governance/SKILL.md`
@@ -20,11 +20,11 @@ Follow:
 
 - Every non-exempt service running — `app` only is `blocked`
 - `node` Up when frontend assets in scope
-- Reproducible command output in audit notes
+- Reproducible command output in verdicts.yaml findings
 
 ## Output
 
-`docs/epic/<epic>/plans/runtime-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/modules/<module>/increments/<NNN>/verdicts.yaml` per `docs/process/audit-gates.md`
 
 ## Handoff
 

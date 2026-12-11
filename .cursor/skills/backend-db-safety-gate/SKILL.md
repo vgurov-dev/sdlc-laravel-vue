@@ -25,7 +25,7 @@ Activate when backend changes involve migrations, indexes, query shape, or DB co
 
 ## Output contract
 
-- DB-impact notes in domain artifacts under `docs/epic/<epic>/plans/...`.
+- DB-impact notes in domain artifacts in `docs/modules/<module>/increments/<NNN>/brief.md` § backend and `docs/modules/<module>/data-spec.yaml`.
 - Evidence links for migration/index verification.
 
 ## Must

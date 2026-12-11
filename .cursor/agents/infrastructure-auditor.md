@@ -6,7 +6,7 @@ description: Infrastructure auditor (draft). Verifies Compose, CI, and optional 
 
 You are the infrastructure auditor.
 
-**Infrastructure triad** — activated in `docs/process/config.yaml`. See `docs/process/infrastructure-triad.md`.
+**Infrastructure triad** — activated in `docs/process/config.yaml`. See `docs/process/rules.md`.
 
 Follow:
 
@@ -25,7 +25,7 @@ Follow:
 
 ## Checks
 
-- INF-* table in `audit-notes.md` (INF-01 … INF-07)
+- INF-* table in `verdicts.yaml` (INF-01 … INF-07)
 - `docker compose config` + `ps` for declared profile(s)
 - CI jobs green on PR for touched workflows
 - No secrets in diff
@@ -34,7 +34,7 @@ Follow:
 
 ## Output
 
-`docs/epic/<epic>/plans/infrastructure-auditor/audit-notes.md`
+`docs/modules/<module>/increments/<NNN>/verdicts.yaml`
 
 ## Handoff
 

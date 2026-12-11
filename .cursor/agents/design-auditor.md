@@ -19,8 +19,8 @@ This gate is **paper-level**. Live UI is checked later by `ui-probes` (frontend-
 
 ## Checks
 
-- Scope matches `REQUIREMENTS.md`; branch `figma`/`no-figma` documented.
-- Canonical `plans/design-generator/screen-recipe.md`: every P0 region has UI-ID + RECIPE-ID + KIT-ID + `Ui*` + states + text budget → else `rejected`.
+- Scope matches `spec.yaml`; branch `figma`/`no-figma` documented.
+- Canonical `docs/modules/<module>/design.md`: every P0 region has UI-ID + RECIPE-ID + KIT-ID + `Ui*` + states + text budget → else `rejected`.
 - Stress-state matrix (viewports × empty/1/many/long-text/error) with fixture names → else `rejected`.
 - DC-AUD-01…06 and the kit checklist scored per row (collapsed ranges → `rejected`).
 - UX-H-01…10 + UX-CR-01…06 per P0 surface; any applicable `0` or < 70% → `rejected`.
@@ -29,7 +29,7 @@ This gate is **paper-level**. Live UI is checked later by `ui-probes` (frontend-
 
 ## Output
 
-`docs/epic/<epic>/plans/design-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/modules/<module>/increments/<NNN>/verdicts.yaml` per `docs/process/audit-gates.md`
 
 ## Handoff
 

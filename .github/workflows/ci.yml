@@ -122,7 +122,7 @@ jobs:
   #     build_script: build
   # -------------------------------------------------------------------------------------------------
 
-  # Blocking on PR: epic auditor verdicts + traceability from the diff against the base branch.
+  # Blocking on PR: docflow v2 — gate verdicts (verdicts.yaml), module traceability, data spec.
   pipeline-auditors:
     name: Pipeline auditors
     runs-on: ubuntu-latest
@@ -142,31 +142,20 @@ jobs:
       - name: Install PyYAML
         run: pip install pyyaml
 
-      - name: Self-test pipeline auditor validator
-        run: python3 scripts/ci/test_validate_pipeline_auditors.py
-
-      - name: Self-test traceability, coverage, acceptance and data-spec validators
+      - name: Self-test verdicts, module docs and data-spec validators
         run: |
-          python3 scripts/ci/test_validate_traceability.py
-          python3 scripts/ci/test_requirements_acceptance.py
-          python3 scripts/ci/test_validate_data_spec.py
           python3 scripts/ci/test_validate_verdicts.py
           python3 scripts/ci/test_generate_module_docs.py
+          python3 scripts/ci/test_validate_data_spec.py
 
-      - name: Validate epic auditor verdicts and traceability
+      - name: Validate gate verdicts, module traceability and data spec
         env:
           BASE_REF: origin/${{ github.base_ref }}
           BASE_BRANCH: ${{ github.base_ref }}
         run: |
           git fetch origin "${BASE_BRANCH}"
-          python3 scripts/ci/validate-pipeline-auditors.py --from-diff "${BASE_REF}"
-          python3 scripts/ci/validate-audit-reports.py --from-diff "${BASE_REF}"
           python3 scripts/ci/validate-verdicts.py --from-diff "${BASE_REF}"
           python3 scripts/ci/generate-module-docs.py --check
-          python3 scripts/ci/validate-traceability.py --self-test
-          python3 scripts/ci/validate-traceability.py --from-diff "${BASE_REF}"
-          python3 scripts/ci/validate-requirements-coverage.py --from-diff "${BASE_REF}"
-          python3 scripts/ci/validate-acceptance.py --from-diff "${BASE_REF}"
           python3 scripts/ci/validate-data-spec.py --from-diff "${BASE_REF}" --mode auto --base "${BASE_REF}"
 
       # Deterministic UI lint on added lines only (tokens, heading hierarchy). No-op without UI sources.
@@ -175,7 +164,7 @@ jobs:
           BASE_REF: origin/${{ github.base_ref }}
         run: python3 scripts/ci/ui-static-lint.py --changed "${BASE_REF}"
 
-  # Zero-token migration safety gate (docs/process/migration-safety.md). Needs full history for <base>...HEAD.
+  # Zero-token migration safety gate (docs/kit/migration-safety.md). Needs full history for <base>...HEAD.
   migration-safety:
     name: Migration safety
     runs-on: ubuntu-latest

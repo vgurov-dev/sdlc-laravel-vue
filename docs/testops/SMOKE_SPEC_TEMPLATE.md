@@ -20,4 +20,4 @@
 ## Evidence
 
 - Auto: test run output linked from QA generator notes.
-- Manual: checklist with date + actor in `plans/qa-generator/`.
+- Manual: checklist with date + actor in `docs/modules/<module>/increments/<NNN>/brief.md`.

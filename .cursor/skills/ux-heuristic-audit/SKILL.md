@@ -46,7 +46,7 @@ Former UX-CR-07 (header∥cell, chewed tables) and UX-CR-08 (icon+label CTA on o
 - Any applicable `0` → `rejected`.
 - UX-H or UX-CR sum < 70% of `2 × applicable count` → `rejected`.
 - Every `1` → NB line with the fix (raise to 2).
-- Missing tables on new runs (on/after `artifact_gates.effective_at`) → `rejected`; historical notes are grandfathered.
+- Missing tables on new runs → `rejected`.
 
 ## Must not
 

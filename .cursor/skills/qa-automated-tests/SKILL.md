@@ -16,19 +16,19 @@ Consolidated skill (docflow v2 token hygiene). Sections below were separate skil
 Use when the user asks to:
 - generate automated PHP tests from approved QA plans
 - implement PHPUnit `integration` (`src/tests/Feature/`) / `unit` tests for an already implemented feature
-- turn `docs/epic/<epic>/plans/qa-planner/` into executable tests
+- turn `docs/modules/<module>/increments/<NNN>/brief.md` into executable tests
 
 ### Inputs (source of truth)
 
-- `docs/epic/<epic>/plans/qa-planner/<feature>.md`
-- `docs/epic/<epic>/plans/qa-planner/detailed-cases.md` (if exists)
-- `docs/epic/<epic>/plans/contracts-generator/` (contracts)
-- `docs/epic/<epic>/REQUIREMENTS.md` (AC and clarifications)
+- `docs/modules/<module>/increments/<NNN>/brief.md`
+- `docs/modules/<module>/increments/<NNN>/brief.md` (if exists)
+- `docs/modules/<module>/contracts/` (contracts)
+- `docs/modules/<module>/spec.yaml` (AC and clarifications)
 - Code in `src/` (for routes/controllers/models that already exist)
 
 ### Output
 
-- Add/modify PHPUnit tests under `src/tests/Feature/` (process layer **`integration`**) and `src/tests/Unit/`. Prefer `integration` for HTTP/Inertia/API. `feature` is a deprecated alias of `integration` — do not treat it as a second layer.
+- Add/modify PHPUnit tests under `src/tests/Feature/` (process layer **`integration`**) and `src/tests/Unit/`. Prefer `integration` for HTTP/Inertia/API.
 - Run the minimal relevant tests and report results.
 
 ### Full Compose stack (mandatory before generate/run)
@@ -124,7 +124,7 @@ Assert the **UC screen** from requirements (e.g. a Clear action on the row actio
 - **Must:** map `case -> test`, use existing routes/contracts only, assert behavior and invariants, run minimal relevant tests **in the Cursor environment**, record **QA run evidence**.
 - **Must not:** invent endpoint names, assert unstable full payloads when key-field checks are enough, silently ignore contract mismatches, skip the Cursor-env run because compose is already up on a shared stand, treat GitHub Actions as the Playwright/E2E gate.
 - **Done when:** generated/updated tests pass targeted Cursor-env run, traceability is explicit, unresolved gaps are listed, **QA run evidence** is recorded for the auditor and the PR.
-- **If conflict:** `REQUIREMENTS.md` + approved QA plan + approved spec contracts override assumptions.
+- **If conflict:** `spec.yaml` + approved QA plan + approved spec contracts override assumptions.
 
 ### Docker Compose commands (mandatory in this repo)
 
@@ -172,15 +172,15 @@ Assert the **UC screen** from requirements (e.g. a Clear action on the row actio
 
 Use when the task requires integrated verification of Laravel feature behavior (not only isolated units), especially for HTTP flows and side effects.
 
-Process layer name: **`integration`** (`@layer:integration`). On-disk path: `src/tests/Feature/`. `feature` is a **deprecated alias**, not a second layer.
+Process layer name: **`integration`** (`@layer:integration`). On-disk path: `src/tests/Feature/`.
 
 **Always pair with** `.cursor/skills/application-security-gate/SKILL.md` for mutating routes — authz negative tests are mandatory, not optional integration extras.
 
 ### Inputs (source of truth)
 
-- `docs/epic/<epic>/REQUIREMENTS.md`
-- `docs/epic/<epic>/plans/contracts-generator/`
-- `docs/epic/<epic>/plans/qa-planner/` — including **authz matrix**
+- `docs/modules/<module>/spec.yaml`
+- `docs/modules/<module>/contracts/`
+- `docs/modules/<module>/increments/<NNN>/brief.md` — including **authz matrix**
 - Existing implementation in `src/`
 
 ### Applicability formula
@@ -243,10 +243,10 @@ Use when requirements/spec contracts exist and tests must prove implementation c
 
 ### Inputs (source of truth)
 
-- `docs/epic/<epic>/traceability/*` — UC, BR, `traceability-matrix.yaml` (oracles)
-- `docs/epic/<epic>/REQUIREMENTS.md` — frame, open questions
-- `docs/epic/<epic>/plans/contracts-generator/` — API/DB/Inertia published language
-- `docs/epic/<epic>/plans/qa-planner/`
+- `docs/modules/<module>/spec.yaml` — UC, BR, `module README.md (generate-module-docs.py)` (oracles)
+- `docs/modules/<module>/spec.yaml` — frame, open questions
+- `docs/modules/<module>/contracts/` — API/DB/Inertia published language
+- `docs/modules/<module>/increments/<NNN>/brief.md`
 - Current code and tests in `src/`
 
 ### Applicability formula
@@ -255,7 +255,7 @@ Use when requirements/spec contracts exist and tests must prove implementation c
 - **Must:** assert required fields, types, invariants from **BR** and contracts; UC flows from matrix P0.
 - **Must not:** assert unstable incidental details not required by BR/contract.
 - **Done when:** critical matrix P0 rows have deterministic assertions; mismatches documented as `GAP-*`.
-- **If conflict:** approved `traceability/` + contracts; code is wrong unless `Q-*`/`delta:scope` open.
+- **If conflict:** approved `spec.yaml` + contracts; code is wrong unless `Q-*`/`delta:scope` open.
 
 ### Contract verification checklist
 

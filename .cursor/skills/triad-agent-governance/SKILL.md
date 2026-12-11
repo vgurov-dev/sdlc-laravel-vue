@@ -37,7 +37,7 @@ handoff:
   input_complete: true
   output_complete: true
   evidence_links:
-    - "docs/epic/<epic>/..."
+    - "docs/modules/<module>/..."
   checked_by: "<agent-name>"
   checked_at: "<ISO-8601>"
   notes: ""
@@ -102,7 +102,7 @@ When **`docs/`** changes are **agreed** with the user (content, artifact version
 
 ### Пример: валидный handoff после генератора
 
-Ситуация: `requirements-generator` закончил черновик `REQUIREMENTS.md`.
+Ситуация: `requirements-generator` закончил черновик `spec.yaml`.
 
 ```yaml
 handoff:
@@ -111,8 +111,8 @@ handoff:
   input_complete: true
   output_complete: true
   evidence_links:
-    - "docs/epic/payment-export/REQUIREMENTS.md"
-    - "docs/epic/payment-export/plans/requirements-planner/sa-payment-export.md"
+    - "docs/modules/payment-export/spec.yaml"
+    - "docs/modules/payment-export/increments/001-export/brief.md"
   checked_by: "requirements-generator"
   checked_at: "2026-04-14T12:00:00Z"
   notes: "UC-001..004 заполнены; Q-003 открыт — не блокирует аудит шаблона."
@@ -132,7 +132,7 @@ handoff:
   checked_by: "pipeline-orchestrator"
   checked_at: "2026-04-14T12:05:00Z"
   notes: ""
-blocking_reason: "Отсутствует evidence_links на REQUIREMENTS.md после requirements-auditor; state.approvals.requirements != approved."
+blocking_reason: "Отсутствует evidence_links на spec.yaml после requirements-auditor; state.approvals.requirements != approved."
 ```
 
 Ожидаемое действие: `status: blocked` в `state.yaml`, событие в `events.log`:
@@ -145,7 +145,7 @@ blocking_reason: "Отсутствует evidence_links на REQUIREMENTS.md п�
 
 ```text
 2026-04-14T10:00:00Z | stage_enter | requirements-planner | lane=standard
-2026-04-14T10:15:00Z | stage_done | requirements-generator | artifact=REQUIREMENTS.md
+2026-04-14T10:15:00Z | stage_done | requirements-generator | artifact=spec.yaml
 2026-04-14T10:20:00Z | handoff_validated | requirements-generator->requirements-auditor | input_complete=true output_complete=true
 2026-04-14T10:35:00Z | stage_done | requirements-auditor | verdict=rejected
 2026-04-14T10:36:00Z | handoff_rejected | requirements-auditor->requirements-generator | reason=inbox_contradiction_FR-007
@@ -155,8 +155,8 @@ blocking_reason: "Отсутствует evidence_links на REQUIREMENTS.md п�
 
 | Хорошо (ссылка на файл + что проверено) | Плохо |
 | --- | --- |
-| `docs/epic/<epic>/REQUIREMENTS.md` — проверена трассировка UC→FR | «Требования согласованы» без пути |
-| `plans/architecture-generator/architecture.md` — раздел Library decision table | «Архитектура ок» |
+| `docs/modules/<module>/spec.yaml` — проверена трассировка UC→FR | «Требования согласованы» без пути |
+| `docs/modules/<module>/increments/<NNN>/brief.md` — раздел Library decision table | «Архитектура ок» |
 
 ### Пример: различие lane
 

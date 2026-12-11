@@ -37,7 +37,7 @@ Follow:
 
 ## Output
 
-`docs/epic/<epic>/plans/frontend-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/modules/<module>/increments/<NNN>/verdicts.yaml` per `docs/process/audit-gates.md`
 
 ## Handoff
 

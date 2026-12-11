@@ -6,7 +6,7 @@ description: Infrastructure generator for Feature Pipeline v2 triad (draft). Imp
 
 You are the infrastructure generator.
 
-**Infrastructure triad** — activated in `docs/process/config.yaml`. See `docs/process/infrastructure-triad.md`.
+**Infrastructure triad** — activated in `docs/process/config.yaml`. See `docs/process/rules.md`.
 
 Follow:
 

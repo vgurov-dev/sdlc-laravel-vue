@@ -9,16 +9,16 @@ globs:
 
 # Design concept compliance
 
-> Kit note: `docs/platform/design-system/**` and `docs/epic/shared/ux-ui/**` are a skeleton — create them or adjust paths. No Vue design system in the project → delete this rule.
+> Kit note: `docs/platform/design-system/**` and `docs/modules/shared/ux-ui/**` are a skeleton — create them or adjust paths. No Vue design system in the project → delete this rule.
 
 **Start:** `docs/platform/design-system/READ_INDEX.md` (do not open every SSOT file).
 
 | Wins on | Source |
 | --- | --- |
-| data shape / props | `plans/contracts-generator/` |
-| tokens, tone, P0 visuals | `docs/epic/shared/ux-ui/design-concept.md` |
-| which `Ui*` to mount | `docs/platform/design-system/recipes/` + epic `plans/design-generator/screen-recipe.md` |
-| regions / behavior | epic `plans/design-generator/design-spec-no-figma.md` |
+| data shape / props | `docs/modules/<module>/contracts/` |
+| tokens, tone, P0 visuals | `docs/modules/shared/ux-ui/design-concept.md` |
+| which `Ui*` to mount | `docs/platform/design-system/recipes/` + epic `docs/modules/<module>/design.md` |
+| regions / behavior | epic `docs/modules/<module>/increments/<NNN>/brief.md` |
 
 Conflict → PO. Do not cite concept copies inside epic folders.
 

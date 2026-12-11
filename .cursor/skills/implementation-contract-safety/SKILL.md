@@ -29,7 +29,7 @@ Core policy owns semantic fidelity, nullability discipline, authorization alignm
 
 ## Outputs
 
-- Implementation artifacts under `docs/epic/<epic>/plans/<domain>-generator/`.
+- Implementation artifacts under `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Contract trace references in code change evidence.
 - Explicit gap list when approved contracts are insufficient.
 - Auditor verdict and handoff with drift findings when applicable.

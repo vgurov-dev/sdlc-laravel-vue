@@ -12,7 +12,7 @@ description: >-
 
 - **Exploratory** verification when automation is insufficient to reproduce a bug.
 - **`qa-planner` / `qa-generator` / `qa-auditor`** triage — **not** a substitute for matrix rows.
-- Routes and AC from **`docs/epic/<epic>/`** only — do not invent URLs.
+- Routes and AC from **`docs/modules/<module>/`** only — do not invent URLs.
 
 ## What this skill is **not**
 
@@ -23,7 +23,7 @@ description: >-
 ## Prerequisites
 
 1. **`.cursor/skills/docker-compose-runtime-preflight/SKILL.md`** — stack up.
-2. **`docs/testops/PLAYWRIGHT_MCP.md` §2** self-check on **your** machine before claiming browser coverage.
+2. **`scripts/dev/playwright-mcp.sh`** self-check on **your** machine before claiming browser coverage.
 
 ## Workflow
 
@@ -33,7 +33,7 @@ description: >-
 
 ## Evidence
 
-- Short log in PR comment or `audit-notes.md` (date, URL, outcome).
+- Short log in PR comment or `verdicts.yaml` (date, URL, outcome).
 - Exploratory PASS does **not** satisfy P0 matrix or TestOps sign-off.
 
 ## QA auditor

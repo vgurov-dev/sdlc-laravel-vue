@@ -16,7 +16,7 @@ Follow:
 
 ## Outputs
 
-- `docs/epic/<epic>/REPORT.md`
+- `docs/modules/<module>/increments/<NNN>/verdicts.yaml`
 - release readiness summary and known risks
 
 ## Handoff

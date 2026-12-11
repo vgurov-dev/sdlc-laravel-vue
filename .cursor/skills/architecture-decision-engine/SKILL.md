@@ -25,7 +25,7 @@ Activate when architecture domain starts or when service boundaries/dependency c
 
 ## Output contract
 
-- `docs/epic/<epic>/plans/architecture-generator/architecture.md`
+- `docs/modules/<module>/increments/<NNN>/brief.md`
 - Accepted decisions → `docs/arch/ADR.md` index + `docs/arch/adr/ADR-NNNN-*.md`; overview → `docs/arch/ARCHITECTURE_VISION.md` (skeletons in `docs/templates/arch/`).
 - Handoff packet to `contracts-planner` (or `pipeline-orchestrator` on reject path).
 
@@ -71,7 +71,7 @@ Activate when architecture domain starts or when service boundaries/dependency c
 
 ### Пример: что считать критичным нарушением (блок до исправления требований/дизайна)
 
-- Хранение персональных данных в открытом виде там, где в `REQUIREMENTS.md` задано шифрование at-rest.
+- Хранение персональных данных в открытом виде там, где в `spec.yaml` задано шифрование at-rest.
 - Выбор клиентской библиотеки с известными критическими CVE без плана изоляции/обновления и без согласования с аудитором.
 - Предложение «отправлять секреты API в браузерное localStorage» при NFR «секреты только на сервере».
 
@@ -160,5 +160,5 @@ Activate when architecture domain starts or when service boundaries/dependency c
 
 ## Пример: fail / blocked для orchestrator
 
-- **blocked:** «В REQUIREMENTS.md нет NFR по хранению экспорта; нельзя выбрать S3 vs local disk.»
+- **blocked:** «В spec.yaml нет NFR по хранению экспорта; нельзя выбрать S3 vs local disk.»
 - **failed:** «Два FR требуют взаимоисключающее поведение при одном API; нужно решение продукта.»

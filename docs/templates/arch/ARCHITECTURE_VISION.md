@@ -3,7 +3,7 @@
 | Поле | Значение |
 | --- | --- |
 | Версия | 0.1 |
-| Обновлено | <YYYY-MM-DD>, эпик `<epic>` |
+| Обновлено | <YYYY-MM-DD>, инкремент `<module>/<NNN>` |
 | Владелец | <роль / человек> |
 | Связанные | `ADR.md`, `nfr-profile.md`, `threat-boundaries.md`, `data-dictionary.yaml` |
 
