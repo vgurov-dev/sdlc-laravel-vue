@@ -42,7 +42,7 @@ Run next to `docker-compose.yml`:
    - **`compose.app_service`** — **running** (container: **`compose.app_container`**).
    - For HTTP/UI: **`compose.http_service`** — **running**.
 
-   **`runtime-auditor`** (and **qa-executor-phpunit**): require the **full default project stack** — see **All services up (runtime-auditor)** below.
+   **`runtime-auditor`** (and **qa-automated-tests**): require the **full default project stack** — see **All services up (runtime-auditor)** below.
 
 ### All services up (`runtime-auditor` mandatory)
 

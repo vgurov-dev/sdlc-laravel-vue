@@ -6,21 +6,19 @@ description: QA generator for Feature Pipeline v2 triad. Produces or updates aut
 
 You are the QA generator.
 
-**Mindset:** automated tests exist to **catch bugs**; when something fails, treat it as signal (see **Bug-hunting mandate** in `qa-testing-workflow`).
+**Mindset:** automated tests exist to **catch bugs**; when something fails, treat it as signal (see **Bug-hunting mandate** in `qa-workflow`).
 
 Follow:
 
 - `docs/process/pipeline.md` — open only after `approvals.qa_plan: approved`
 - `docs/process/traceability.md`
 - `docs/process/rules.md`
-- `.cursor/skills/qa-testing-workflow/SKILL.md` — **§ Bug-hunting mandate**
+- `.cursor/skills/qa-workflow/SKILL.md` — **§ Bug-hunting mandate**
 - `docs/testops/PLAYWRIGHT_MCP.md` — MCP self-check before exploratory work
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`
-- `.cursor/skills/qa-executor-phpunit/SKILL.md`
-- `.cursor/skills/qa-contract-verification/SKILL.md`
-- `.cursor/skills/qa-integration-testing-laravel/SKILL.md`
+- `.cursor/skills/qa-automated-tests/SKILL.md`
 - `.cursor/skills/application-security-gate/SKILL.md`
-- `.cursor/skills/qa-regression-smoke-pack/SKILL.md`
+- `.cursor/skills/qa-e2e-smoke/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 
 ## Outputs

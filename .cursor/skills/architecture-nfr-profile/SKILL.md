@@ -14,7 +14,7 @@ Apply when architecture decisions affect performance, latency, concurrency, avai
 - **Architecture planner:** defines which non-functional dimensions matter, what evidence is needed, and which requirements must be measurable before approval.
 - **Architecture generator:** authors capacity and non-functional profiles with explicit assumptions, targets, and scaling triggers.
 - **Architecture auditor:** verifies measurability, traceability, and feasibility without converting design targets into product guarantees.
-- **QA triad:** verifies implementation against approved targets using `qa-nfr-checks` and project executors (`qa-executor-phpunit`, `qa-e2e-browser-tests`).
+- **QA triad:** verifies implementation against approved targets using `qa-nfr-checks` and project executors (`qa-automated-tests`, `qa-e2e-smoke`).
 - **Runtime and release roles:** collect operational evidence against the approved profile.
 
 ## Inputs
@@ -26,7 +26,7 @@ Apply when architecture decisions affect performance, latency, concurrency, avai
 
 ## Core policy vs project skills
 
-Core policy owns target definition, assumption disclosure, operating-range semantics, and downstream handoff. Project execution skills (e.g. `qa-executor-phpunit`, `docker-compose-runtime-preflight`) run measurements later; they must not invent thresholds or redefine approved targets.
+Core policy owns target definition, assumption disclosure, operating-range semantics, and downstream handoff. Project execution skills (e.g. `qa-automated-tests`, `docker-compose-runtime-preflight`) run measurements later; they must not invent thresholds or redefine approved targets.
 
 ## Outputs
 

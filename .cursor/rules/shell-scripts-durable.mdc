@@ -1,8 +1,7 @@
 ---
 description: Durable shell scripts — no one-shot VPS hotfixes; one-command operator path
-globs:
-  - scripts/**/*.sh
-alwaysApply: true
+globs: ["**/*.sh", "scripts/**"]
+alwaysApply: false
 ---
 
 # Shell scripts: durable, idempotent, one command on VPS

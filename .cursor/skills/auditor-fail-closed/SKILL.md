@@ -44,7 +44,7 @@ Use only these three values in audit notes and `events.log` (`verdict=…`).
 
 - Approve on confidence, intent, or «will run tests later».
 - For **qa-auditor:** approve on informal «прогнали на стенде» or “compose is already up on the VPS” without **QA run evidence** from the **Cursor environment** (`pipeline.md` § QA execution).
-- For **qa-auditor** / **backend-auditor:** approve SearchClient / engine ORDER BY / admin-search-service deltas when Admin search evidence is Fake-only or missing while public search is green — **reject** (paired surfaces; see `qa-regression-smoke-pack`).
+- For **qa-auditor** / **backend-auditor:** approve SearchClient / engine ORDER BY / admin-search-service deltas when Admin search evidence is Fake-only or missing while public search is green — **reject** (paired surfaces; see `qa-e2e-smoke`).
 - Skip a mandatory domain auditor for the active lane.
 - Resolve product conflicts or edit generator-owned artifacts — return `blocked` with the conflict ID.
 - Skip a mandatory check because another check passed.

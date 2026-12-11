@@ -101,7 +101,7 @@ Skills additionally validate semantics for their zone (lazy, fail-closed).
 | `vps-deploy-integration-gate` | `remote.*`, `compose.*`, `qa.health_endpoint` | **done** |
 | `application-security-gate` | `ci.blocking_jobs`, `stack.*` | **done** |
 | `ci-workflow-delivery` | `ci.*` | **done** |
-| `qa-testing-workflow`, `qa-executor-phpunit`, `frontend-docker-integration-gate`, `manual-e2e-stack-tester` | `compose.*`, `qa.*` | **done** |
+| `qa-workflow`, `qa-automated-tests`, `frontend-docker-integration-gate`, `manual-e2e-stack-tester` | `compose.*`, `qa.*` | **done** |
 | `infrastructure-compose-delivery` | `compose.*` | partial (network name) |
 
 Behavior unchanged until each skill is migrated — profile holds current values as-is.

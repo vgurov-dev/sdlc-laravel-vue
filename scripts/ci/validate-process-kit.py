@@ -46,7 +46,7 @@ LAYER1_PATHS: tuple[str, ...] = (
     ".cursor/skills/triad-agent-governance/SKILL.md",
     ".cursor/skills/planner-scope-guardrails/SKILL.md",
     ".cursor/skills/git-branch-handoff-preflight/SKILL.md",
-    ".cursor/skills/qa-bootstrap-gate/SKILL.md",
+    ".cursor/skills/qa-workflow/SKILL.md",
     ".cursor/skills/skill-factory/SKILL.md",
     ".cursor/skills/epic-recognition/SKILL.md",
     ".cursor/skills/intake-bootstrap/SKILL.md",

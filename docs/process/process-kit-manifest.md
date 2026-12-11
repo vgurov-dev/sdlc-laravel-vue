@@ -23,7 +23,7 @@
 | `.cursor/skills/auditor-fail-closed/`, `triad-agent-governance/`, `planner-scope-guardrails/`, `git-branch-handoff-preflight/` | core skills |
 | `.cursor/skills/{epic-recognition,intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from AIDevWorkflow) |
 | `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
-| `.cursor/skills/qa-bootstrap-gate/` | bootstrap QA (BQA-*) |
+| `.cursor/skills/qa-workflow/` | bootstrap QA (BQA-*) |
 | `scripts/ci/validate-pipeline-auditors.py` + test | process CI gate |
 | `scripts/ci/project-profile-lint.py` + test | profile schema gate |
 | `scripts/ci/validate-process-kit.py` + test | Layer 1 completeness |
@@ -98,7 +98,7 @@
 
 ### PR-5 — QA + runtime + release
 
-- [ ] `qa-bootstrap-gate` BQA-01…06
+- [ ] `qa-workflow` BQA-01…06
 - [ ] All `ci.blocking_jobs` in profile green (incl. audit/phpstan when enabled)
 - [ ] `runtime-auditor` after `infrastructure-auditor` (hard_gate)
 - [ ] `platform-bootstrap` → `done`

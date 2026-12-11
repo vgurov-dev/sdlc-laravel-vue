@@ -231,7 +231,7 @@ jobs:
           python3 scripts/ci/check-actions-pinned.py
 
       - name: Token budget (non-blocking warning)
-        run: python3 scripts/ci/token-baseline.py --check
+        run: python3 scripts/ci/token-baseline.py --check --strict
 
   # Lints project-profile.yaml. No-op while the file does not exist
   # (the kit ships project-profile.example.yaml; copy it to project-profile.yaml and fill it in).

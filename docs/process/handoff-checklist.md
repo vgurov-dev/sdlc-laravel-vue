@@ -19,7 +19,7 @@ Packet: `docs/epic/<epic>/plans/<domain>-planner/handoff.md`.
 
 - Read the epic `pipeline/state.yaml` and upstream verdicts in `events.log`.
 - Read `project-profile.yaml` for commands (`compose.*`, `ci.blocking_jobs`, `qa.*`).
-- On `lane: bootstrap` QA: activate `qa-bootstrap-gate`, not the full QA executor.
+- On `lane: bootstrap` QA: activate `qa-workflow`, not the full QA executor.
 
 ## Auditor preflight
 

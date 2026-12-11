@@ -246,7 +246,7 @@ Without this pack, `qa-auditor` → **`blocked`** (or `rejected` if a run existe
 
 **DoD (going forward):** Playwright / TestOps `SM-*` — including **Filament admin** — is part of QA preparation and increment DoD when **any** user-visible UI (Filament **or** Vue) is in the wave on `standard`/`critical`. Scope key: `browser_smoke` (default **required**). `frontend: skipped` ≠ SM off-ramp. GAP-UI screenshot evidence does **not** replace approved Playwright for Filament/admin P0. Specs = docs-only PR (above); generator waits on `qa_plan`. GitHub Actions still does **not** run Playwright E2E.
 
-Lane **`bootstrap`:** BQA-* still runs in the Cursor environment; PHPUnit/Playwright remain N/A until the application exists (`qa-bootstrap-gate`).
+Lane **`bootstrap`:** BQA-* still runs in the Cursor environment; PHPUnit/Playwright remain N/A until the application exists (`qa-workflow`).
 
 ---
 
@@ -388,7 +388,7 @@ Default: orchestrator drives all stages **and** the GitHub `orchestrator` queue 
 - `fast` — small, low-risk; `design` and `runtime` **optional** in matrix — but **UI epics must run design** (orchestrator sets `scope_overrides.design: required` when `src/resources/js/**` or P0 UI FR rows); `hard_gates` unchanged
 - `standard` — default (`config.yaml`)
 - `critical` — auth, security, payments, core infra (same required stages as `standard`; stricter human review expected)
-- `bootstrap` — greenfield platform bootstrap (compose, CI, deploy skeleton); slug prefix `platform-bootstrap` or `lane_escalated` in `events.log`; `design` skipped; `infrastructure` required; qa via `qa-bootstrap-gate` skill (BQA-*), not full TestOps/PHPUnit stack
+- `bootstrap` — greenfield platform bootstrap (compose, CI, deploy skeleton); slug prefix `platform-bootstrap` or `lane_escalated` in `events.log`; `design` skipped; `infrastructure` required; qa via `qa-workflow` skill (BQA-*), not full TestOps/PHPUnit stack
 
 ### Control commands
 

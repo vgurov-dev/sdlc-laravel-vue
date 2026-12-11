@@ -82,7 +82,7 @@ All: `triad-agent-governance`.
 | `infrastructure-generator` | `infrastructure-compose-delivery`, `ci-workflow-delivery`, `docker-compose-runtime-preflight`, `application-security-gate`, `vps-ci-cd-delivery` when remote, `vps-deploy-integration-gate` after deploy, `observability-platform-gate` when Loki/Grafana scope, `git-branch-handoff-preflight`, `platform-security-baseline` |
 | `backend-generator` | `laravel-best-practices`, `laravel-backend-delivery`, `backend-db-safety-gate`, `application-security-gate`, `implementation-contract-safety`, `change-integration` |
 | `frontend-generator` | `vue-frontend-delivery`, `design-spec` (consume recipe, render `data-ui`), `ui-probes` (static lint + live probes before handoff), `ui-states`, `vue-inertia-contract-safety`, `vue-component-architecture`, `tailwindcss-development`, `vue-performance-and-reactivity`, `vue-a11y-patterns`, `frontend-docker-integration-gate`, `vue-testing-and-smoke-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
-| `qa-generator` | `qa-executor-phpunit`, `qa-contract-verification`, `qa-integration-testing-laravel`, `application-security-gate`; when `lane: bootstrap` → `qa-bootstrap-gate` instead of phpunit/testing-workflow |
+| `qa-generator` | `qa-automated-tests`, `application-security-gate`; when `lane: bootstrap` → `qa-workflow` instead of phpunit/testing-workflow |
 | `runtime-generator` | `runtime-evidence-pack`, `backend-db-safety-gate` if DB impact |
 | `acceptance-generator` | `acceptance-verification` (evidence per checklist row; never edits code) |
 | `release-generator` | `release-risk-closure` |
@@ -114,9 +114,9 @@ All: `auditor-fail-closed`, `triad-agent-governance`.
 | `design-auditor` | `design-audit` (DC-AUD + kit checklist), `design-spec`, `ux-heuristic-audit` (UX-H + UX-CR-01…06) |
 | `contracts-auditor` | `contracts-quality-gate`, `data-spec-contract` (`validate-data-spec --mode=plan` green, else no `approved`) |
 | `infrastructure-auditor` | `infrastructure-compose-delivery`, `ci-workflow-delivery`, `docker-compose-runtime-preflight`, `application-security-gate`, `vps-deploy-integration-gate` when remote, `observability-platform-gate` when observability scope, `git-branch-handoff-preflight`, `platform-security-baseline` |
-| `backend-auditor` | `laravel-best-practices`, `qa-contract-verification`, `backend-db-safety-gate`, rule `design-concept-compliance.mdc` (Filament UI scope), `application-security-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration`, `data-spec-contract` (`validate-data-spec --mode=impl`) |
-| `frontend-auditor` | `vue-frontend-delivery`, `ui-probes` (UIP-01…04, blocking), `ui-states`, `vue-inertia-contract-safety`, `vue-component-architecture`, `vue-a11y-patterns`, `vue-testing-and-smoke-gate`, `frontend-docker-integration-gate`, `qa-contract-verification`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
-| `qa-auditor` | `qa-testing-workflow`, `qa-e2e-browser-tests`, `visual-qa-gate` (required on `standard`/`critical` UI; `fast` = screenshot evidence OK), `qa-contract-verification`, `qa-regression-smoke-pack`, `qa-nfr-checks`, `qa-integration-testing-laravel`, `application-security-gate`, `docker-compose-runtime-preflight`; read `docs/testops/PLAYWRIGHT_MCP.md` for MCP self-check (exploratory only); when `lane: bootstrap` → `qa-bootstrap-gate` (BQA-*) instead of full QA stack; **`validate-traceability.py`** + **`validate-requirements-coverage.py`** on impl PRs (`traceability.md`) |
+| `backend-auditor` | `laravel-best-practices`, `qa-automated-tests`, `backend-db-safety-gate`, rule `design-concept-compliance.mdc` (Filament UI scope), `application-security-gate`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration`, `data-spec-contract` (`validate-data-spec --mode=impl`) |
+| `frontend-auditor` | `vue-frontend-delivery`, `ui-probes` (UIP-01…04, blocking), `ui-states`, `vue-inertia-contract-safety`, `vue-component-architecture`, `vue-a11y-patterns`, `vue-testing-and-smoke-gate`, `frontend-docker-integration-gate`, `qa-automated-tests`, `docker-compose-runtime-preflight`, `git-branch-handoff-preflight`, `implementation-contract-safety`, `change-integration` |
+| `qa-auditor` | `qa-workflow`, `qa-e2e-smoke`, `visual-qa-gate` (required on `standard`/`critical` UI; `fast` = screenshot evidence OK), `qa-automated-tests`, `qa-nfr-checks`, `application-security-gate`, `docker-compose-runtime-preflight`; read `docs/testops/PLAYWRIGHT_MCP.md` for MCP self-check (exploratory only); when `lane: bootstrap` → `qa-workflow` (BQA-*) instead of full QA stack; **`validate-traceability.py`** + **`validate-requirements-coverage.py`** on impl PRs (`traceability.md`) |
 | `runtime-auditor` | `runtime-evidence-pack`, `backend-db-safety-gate`, `docker-compose-runtime-preflight` |
 | `acceptance-auditor` | `acceptance-verification` (ACA-01…05; approves only with zero P0 rows `not_verified` / `not_implemented`; `validate-acceptance.py` + `validate-requirements-coverage.py` green) |
 | `release-auditor` | `release-risk-closure` |
@@ -145,8 +145,8 @@ Optional (not domains): `skill-factory` (`skill-factory` — do not treat as tri
 | `infrastructure-compose-delivery` | infrastructure generator/auditor |
 | `ci-workflow-delivery` | infrastructure generator/auditor |
 | `observability-platform-gate` | infrastructure generator/auditor (when scope) |
-| `qa-integration-testing-laravel` | qa generator/auditor (not bootstrap lane) |
-| `qa-bootstrap-gate` | qa planner/generator/auditor when `lane: bootstrap` |
+| `qa-automated-tests` | qa generator/auditor (not bootstrap lane) |
+| `qa-workflow` | qa planner/generator/auditor (workflow, test plan, TestOps); § BQA-* when `lane: bootstrap` |
 | `ui-states` | frontend planner/generator/auditor, qa-generator (state matrix + contract regression) |
 | `design-spec` | design planner/generator (writes), design-auditor, frontend planner/generator, visual-qa-reviewer (read); SSOT `docs/platform/design-system/` |
 | `design-audit` | design-auditor (verdict), design planner/generator (self-check) |
@@ -163,7 +163,7 @@ Optional (not domains): `skill-factory` (`skill-factory` — do not treat as tri
 | `frontend-docker-integration-gate` | frontend generator/auditor |
 | `tailwindcss-development` | frontend generator |
 | rule `design-concept-compliance.mdc` | glob on `src/resources/**`, `app/Filament/**` — loaded automatically for any UI edit |
-| `qa-e2e-browser-tests` | qa-planner, qa-generator, qa-auditor (browser/smoke scope) |
+| `qa-e2e-smoke` | qa-planner, qa-generator, qa-auditor (browser/smoke scope) |
 | `docs/testops/PLAYWRIGHT_MCP.md` | qa-planner, qa-generator, qa-auditor — mandatory MCP self-check before browser/TestOps sign-off |
 | `runtime-evidence-pack` | runtime planner/generator/auditor |
 | `release-risk-closure` | release planner/generator/auditor |
@@ -172,7 +172,7 @@ Optional (not domains): `skill-factory` (`skill-factory` — do not treat as tri
 
 ## Integration gate
 
-`qa-auditor` → `blocked` if P0 matrix rows lack automated tests (per layer) or waiver, or if authz matrix rows lack PHPUnit coverage, **or** if the **Cursor-environment primary run** is missing **QA run evidence** (environment name, git SHA, commands, pass/fail counts or log excerpt in the epic QA report **and** a PR comment or PR body section). Informal «прогнали на стенде» / “compose is already up on the stand” is **not** evidence. Shared VPS / staging compose does not substitute. Do **not** require Playwright E2E in GitHub Actions. **That CI rule does not skip Playwright from increment DoD** once `qa_plan` includes `SM-*` rows (including Filament admin). GAP-UI screenshots do not replace that Playwright. **Exception:** lane `bootstrap` — apply `qa-bootstrap-gate` (BQA-* in the Cursor environment) instead; PHPUnit/TestOps/MCP not required until application exists.
+`qa-auditor` → `blocked` if P0 matrix rows lack automated tests (per layer) or waiver, or if authz matrix rows lack PHPUnit coverage, **or** if the **Cursor-environment primary run** is missing **QA run evidence** (environment name, git SHA, commands, pass/fail counts or log excerpt in the epic QA report **and** a PR comment or PR body section). Informal «прогнали на стенде» / “compose is already up on the stand” is **not** evidence. Shared VPS / staging compose does not substitute. Do **not** require Playwright E2E in GitHub Actions. **That CI rule does not skip Playwright from increment DoD** once `qa_plan` includes `SM-*` rows (including Filament admin). GAP-UI screenshots do not replace that Playwright. **Exception:** lane `bootstrap` — apply `qa-workflow` (BQA-* in the Cursor environment) instead; PHPUnit/TestOps/MCP not required until application exists.
 
 The QA triad **reports to the orchestrator**. Frontend skip / Filament skip / historical «SM not blocking» waivers are **not** a DoD off-ramp without **explicit PO ok**. PO-found defects → QA triad first, then Dev; they are **bugs**, not waivers.
 

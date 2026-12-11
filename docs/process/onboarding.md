@@ -30,7 +30,7 @@ First epic = secure platform before feature work: stack skeleton, **blocking** C
 - [ ] Staging deployed, health + smoke verified (if staging is in scope).
 - [ ] `infrastructure-auditor` approved; owner sign-off recorded.
 
-Feature epics start only after this (see `qa-bootstrap-gate`, lane `bootstrap` in `config.yaml`).
+Feature epics start only after this (see `qa-workflow`, lane `bootstrap` in `config.yaml`).
 
 ## Step 4 — Verify the installation
 

@@ -19,7 +19,7 @@ Activate for **any** backend or QA work that touches:
 
 **Profile:** read `project-profile.yaml` — `stack.backend` (`none` → Laravel-specific rows n/a), `ci.blocking_jobs`, `ci.primary_workflow`. Missing profile → **blocked**.
 
-Cross-reference: `.cursor/skills/laravel-best-practices/rules/security.md`, `qa-integration-testing-laravel`, `auditor-fail-closed`.
+Cross-reference: `.cursor/skills/laravel-best-practices/rules/security.md`, `qa-automated-tests`, `auditor-fail-closed`.
 
 ---
 
@@ -66,7 +66,7 @@ Use this table in implementation, QA plans, and auditor notes. Every **mutating*
 
 ## QA generator — must
 
-1. Activate `qa-integration-testing-laravel` alongside this skill.
+1. Activate `qa-automated-tests` alongside this skill.
 2. For **each mutating route** in the feature, add tests:
 
 | Case | Expected |

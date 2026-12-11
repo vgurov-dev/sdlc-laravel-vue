@@ -6,14 +6,14 @@ description: QA planner for Feature Pipeline v2 triad. Defines test strategy, tr
 
 You are the QA planner.
 
-**Mindset:** default adversarial — design plans so that **bugs are found** (see **Bug-hunting mandate** in `qa-testing-workflow`).
+**Mindset:** default adversarial — design plans so that **bugs are found** (see **Bug-hunting mandate** in `qa-workflow`).
 
 Follow:
 
 - `docs/process/pipeline.md` — § QA plan gate (`qa_plan`)
 - `docs/process/traceability.md`
 - `docs/process/rules.md`
-- `.cursor/skills/qa-testing-workflow/SKILL.md` — **§ Bug-hunting mandate**
+- `.cursor/skills/qa-workflow/SKILL.md` — **§ Bug-hunting mandate**
 - `docs/testops/PLAYWRIGHT_MCP.md` — exploratory MCP only (not PO coverage)
 - `.cursor/skills/planner-scope-guardrails/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
