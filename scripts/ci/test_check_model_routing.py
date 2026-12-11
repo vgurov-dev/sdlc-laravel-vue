@@ -16,9 +16,15 @@ cmr = importlib.util.module_from_spec(_spec)
 sys.modules["cmr_test"] = cmr
 _spec.loader.exec_module(cmr)
 
-CFG = """version: 1
-tiers: {strong: inherit, cheap: "composer-2.5[fast=false]"}
-roles: {a-auditor: strong, a-generator: cheap}
+CFG = """version: 2
+tiers: {reasoning: inherit, coding: "composer-2.5[fast=false]", fast: composer-2.5, local: deepseek-local}
+default_tier: coding
+lanes: {full: {gates: [spec, code, acceptance]}, fast: {merge_planner_generator: true, gates: [code]}}
+gates:
+  spec: {tier: reasoning, checklists: [a]}
+  code: {tier: reasoning, checklists: [b]}
+  acceptance: {tier: reasoning, checklists: [c]}
+roles: {a-auditor: reasoning, a-generator: coding, b-auditor: reasoning, c-auditor: reasoning}
 """
 
 
@@ -31,6 +37,8 @@ class ModelRoutingTest(unittest.TestCase):
         (self.root / "docs/process/model-routing.yaml").write_text(CFG, encoding="utf-8")
         self.agent("a-auditor", "model: inherit\n")
         self.agent("a-generator", "")
+        self.agent("b-auditor", "model: inherit\n")
+        self.agent("c-auditor", "model: inherit\n")
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -59,10 +67,22 @@ class ModelRoutingTest(unittest.TestCase):
 
     def test_bad_tier_values(self) -> None:
         (self.root / "docs/process/model-routing.yaml").write_text(
-            "tiers: {strong: 'gpt 5'}\nroles: {a-auditor: strong, a-generator: turbo}\n", encoding="utf-8")
+            "version: 2\ntiers: {reasoning: 'gpt 5', coding: x, fast: x, local: x}\ndefault_tier: coding\n"
+            "roles: {a-auditor: reasoning, a-generator: turbo}\n", encoding="utf-8")
         errs = cmr.check(self.root)
         self.assertTrue(any("недопустимое" in e for e in errs))
         self.assertTrue(any("turbo" in e for e in errs))
+        self.assertTrue(any("gates" in e for e in errs))
+
+    def test_schema_rules(self) -> None:
+        cfg = (self.root / "docs/process/model-routing.yaml").read_text(encoding="utf-8")
+        cfg = cfg.replace("checklists: [b]", "checklists: [zzz, a]").replace("fast: {merge_planner_generator: true, gates: [code]}", "fast: {gates: [spec]}")
+        (self.root / "docs/process/model-routing.yaml").write_text(cfg.replace("version: 2", "version: 1"), encoding="utf-8")
+        errs = cmr.check(self.root)
+        self.assertTrue(any("version" in e for e in errs))
+        self.assertTrue(any("zzz" in e for e in errs))
+        self.assertTrue(any("нескольких гейтах" in e for e in errs))
+        self.assertTrue(any("lane fast" in e and "code" in e for e in errs))
 
     def test_repo_is_consistent(self) -> None:
         self.assertEqual(cmr.check(REPO), [])

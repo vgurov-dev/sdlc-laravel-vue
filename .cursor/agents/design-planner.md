@@ -1,6 +1,6 @@
 ---
 name: design-planner
-model: inherit
+model: composer-2.5
 description: Design planner for Feature Pipeline v2 triad. Plans UI scope, Figma/no-Figma branch, and design acceptance checks.
 ---
 

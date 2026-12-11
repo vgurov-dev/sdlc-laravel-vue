@@ -204,6 +204,26 @@ artifact_gates:
   effective_at: "1970-01-01T00:00:00Z"
   waiver_event: artifact_gate_waived
 
+# Lane modes (docflow v2). merge_planner_generator: planner+generator одного домена — ОДИН проход
+# (tier coding, секция brief.md 20–30 строк + сразу артефакт/код); next-wave.py помечает шаг
+# mode=planner+generator и предлагает stage_enter для обеих ролей. Auditor/LLM-гейт остаётся
+# отдельным независимым запуском. Гейты аудита и тиры моделей: docs/process/model-routing.yaml.
+lane_modes:
+  fast:
+    merge_planner_generator: true
+  standard:
+    merge_planner_generator: false
+  critical:
+    merge_planner_generator: false
+
+# LLM-гейты аудита v2 (docs/process/audit-gates.md). Вход гейта = git diff + вывод T0-скриптов
+# (validators, PHPStan, coverage, check-migrations, ui-static-lint), НЕ полные прозаические отчёты.
+# Вердикт — docs/modules/<module>/increments/<NNN>/verdicts.yaml (scripts/ci/validate-verdicts.py).
+audit_gates:
+  inputs: [git_diff, t0_outputs, brief, delta]
+  verdict_file: verdicts.yaml
+  release: deterministic        # scripts/ci/validate-verdicts.py --release-ready
+
 verdicts:
   - approved
   - rejected

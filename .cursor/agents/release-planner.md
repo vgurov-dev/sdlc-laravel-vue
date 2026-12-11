@@ -1,6 +1,6 @@
 ---
 name: release-planner
-model: inherit
+model: composer-2.5
 description: Release planner for Feature Pipeline v2 triad. Plans closure criteria, risk acceptance path, and release readiness checklist.
 ---
 

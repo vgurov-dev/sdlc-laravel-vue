@@ -1,6 +1,6 @@
 ---
 name: design-generator
-model: inherit
+model: composer-2.5
 description: Design generator for Feature Pipeline v2 triad. Produces design artifacts in Figma or explicit no-Figma documentation.
 ---
 

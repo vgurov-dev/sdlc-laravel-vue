@@ -166,6 +166,26 @@ class NextWaveTest(unittest.TestCase):
         self.epic(self._through("intake", "requirements", "architecture"), lane="fast", scope="\n  design: skipped")
         self.assertEqual(self.roles(self.plan()), ["contracts-planner"])
 
+    def test_fast_lane_merges_planner_and_generator(self) -> None:
+        self.epic(self._through("intake", "requirements", "architecture"), lane="fast", scope="\n  design: skipped")
+        p = self.plan()
+        s = p.steps[0]
+        self.assertEqual((s["role"], s.get("merged_with"), s.get("mode")), ("contracts-planner", "contracts-generator", "planner+generator"))
+        self.assertTrue(any("contracts-generator" in e and "mode=planner+generator" in e for e in p.suggested_events))
+        self.assertIn("contracts-planner + contracts-generator", nw.render(p))
+
+    def test_fast_lane_auditor_stays_separate(self) -> None:
+        evs = self._through("intake", "requirements", "architecture") + [
+            ev("stage_done", "contracts-planner"), ev("stage_done", "contracts-generator", "artifact=a")]
+        self.epic(evs, lane="fast", scope="\n  design: skipped")
+        p = self.plan()
+        self.assertEqual(self.roles(p), ["contracts-auditor"])
+        self.assertNotIn("merged_with", p.steps[0])
+
+    def test_standard_lane_does_not_merge(self) -> None:
+        self.epic([])
+        self.assertNotIn("merged_with", self.plan().steps[0])
+
     def test_no_gate_violation_in_normal_flow(self) -> None:
         # порядок stage'ей уже гарантирует hard_gates: после architecture-auditor approved идёт design, гейтов нет
         ev_log = self._through("intake", "requirements")
