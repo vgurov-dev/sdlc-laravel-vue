@@ -34,11 +34,12 @@ If design-spec, **canonical** `plans/design-generator/screen-recipe.md`, or cont
    - `vue-component-architecture` — boundaries, props/emits
    - `tailwindcss-development` — layout and tokens
    - `vue-inertia-contract-safety` — data shape
-   - `design-concept-compliance` — visual/states (citation budget)
-   - `design-live-consistency` — V-LIVE self-check before auditor
+   - `design-spec` — recipe rows, UI-IDs (`data-ui`), citation budget
+   - `ui-states` — state matrix incl. long-text
 5. Before auditor handoff:
    - `docker compose` preflight + `node` Up
    - `frontend-docker-integration-gate` + `vue-testing-and-smoke-gate`
+   - `ui-probes` — `ui-static-lint.py --changed` + live probes green
    - `git-branch-handoff-preflight` — commit + push
 6. PR description: citation budget (RECIPE-ID + KIT-ID + one handbook §3 §) + DC-* (handbook §6).
 
@@ -55,7 +56,7 @@ Do not mark done with host-only `npm` while `node` is down.
 ## Testing policy
 
 - Follow `qa-planner` rows for frontend/smoke layers when present.
-- `frontend-contract-regression`: happy, empty, partial, error per contract.
+- `ui-states`: happy, empty, partial, error, long-text per contract.
 - Visual: spot-check in browser; record routes tested in handoff evidence.
 
 ## Must

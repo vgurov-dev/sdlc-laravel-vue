@@ -116,8 +116,11 @@ jobs:
       - name: Self-test pipeline auditor validator
         run: python3 scripts/ci/test_validate_pipeline_auditors.py
 
-      - name: Self-test traceability validator
-        run: python3 scripts/ci/test_validate_traceability.py
+      - name: Self-test traceability, coverage, acceptance and data-spec validators
+        run: |
+          python3 scripts/ci/test_validate_traceability.py
+          python3 scripts/ci/test_requirements_acceptance.py
+          python3 scripts/ci/test_validate_data_spec.py
 
       - name: Validate epic auditor verdicts and traceability
         env:
@@ -129,6 +132,15 @@ jobs:
           python3 scripts/ci/validate-audit-reports.py --from-diff "${BASE_REF}"
           python3 scripts/ci/validate-traceability.py --self-test
           python3 scripts/ci/validate-traceability.py --from-diff "${BASE_REF}"
+          python3 scripts/ci/validate-requirements-coverage.py --from-diff "${BASE_REF}"
+          python3 scripts/ci/validate-acceptance.py --from-diff "${BASE_REF}"
+          python3 scripts/ci/validate-data-spec.py --from-diff "${BASE_REF}" --mode auto --base "${BASE_REF}"
+
+      # Deterministic UI lint on added lines only (tokens, heading hierarchy). No-op without UI sources.
+      - name: UI static lint (changed lines)
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: python3 scripts/ci/ui-static-lint.py --changed "${BASE_REF}"
 
   # Process kit completeness (Layer 1 paths from docs/process/process-kit-manifest.md) + validator self-tests.
   process-kit:
@@ -149,6 +161,9 @@ jobs:
 
       - name: Validate kit layout and run self-tests (validators, hooks, next-wave)
         run: python3 scripts/ci/validate-process-kit.py --run-self-tests
+
+      - name: Model routing matches agent frontmatter
+        run: python3 scripts/ci/check-model-routing.py
 
       - name: Third-party actions pinned to SHA
         run: |

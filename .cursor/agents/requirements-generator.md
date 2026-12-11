@@ -1,5 +1,6 @@
 ---
 name: requirements-generator
+model: inherit
 description: Requirements generator for Feature Pipeline v2 triad. Produces REQUIREMENTS artifacts and requirement handoff payload.
 ---
 

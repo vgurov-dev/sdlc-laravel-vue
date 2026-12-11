@@ -63,32 +63,26 @@ This project has domain-specific skills available. You MUST activate the relevan
 - `application-security-gate` — ACTIVATE for backend/QA work on routes, auth, policies, uploads, dependencies; also for infrastructure CI scope (SEC-02, SEC-05).
 - `requirements-architecture-management` — ACTIVATE for SA work: inbox → `docs/epic/<epic>/traceability/` (UC, BR, matrix). See `docs/process/traceability.md`.
 - `qa-testing-workflow` — ACTIVATE for QA planning and TestOps; docs-first before impl PRs.
-- `design-system-delivery` — ACTIVATE for design-planner/generator: regions, states, tokens, responsive, interactions in no-figma or Figma specs.
-- `design-screen-recipe` — ACTIVATE when planning or implementing UI composition; P0 regions need RECIPE-ID + KIT-ID + `Ui*` (not concept § citation alone).
-- `frontend-designer-entry` — ACTIVATE for on-demand «нужен экран»: produce a screen-recipe and hand off to design-planner (default) or frontend-generator after design-auditor.
-- `design-live-consistency` — ACTIVATE for frontend-auditor (and generator self-check) V-LIVE vs recipe/kit.
+- `design-spec` — ACTIVATE for design-planner/generator: spec (regions, states, responsive, interactions) + canonical screen recipe (UI-ID → `data-ui`, RECIPE-ID, KIT-ID, `Ui*`, text budget) + stress-state matrix.
+- `design-audit` — ACTIVATE for design-auditor (and design self-check): DC-AUD + per-row kit checklist; paper only.
+- `ux-heuristic-audit` — ACTIVATE for design-auditor / design-generator self-score: UX-H-01…10 + UX-CR-01…06 on the recipe. Any applicable `0` → reject.
+- `ui-probes` — ACTIVATE for frontend-generator/auditor and visual-qa-reviewer: `scripts/ci/ui-static-lint.py` (tokens, headings) + Playwright DOM probes + axe. Red probe = reject, no judgment override.
+- `ui-states` — ACTIVATE for frontend planner/generator/auditor and qa-generator: state matrix (initial/loading/empty/error/partial/long-text) bound to approved props.
+- `visual-qa-gate` — ACTIVATE for visual-qa-reviewer after frontend-auditor; **required** on `standard`/`critical` UI: probes → screenshot baseline → vision per UI-ID (mock-pack element inventory).
+- `vue-a11y-patterns` — ACTIVATE for modals, polling status, form a11y; axe runs inside `ui-probes`.
+- `acceptance-verification` — ACTIVATE for acceptance planner/generator/auditor: checklist frozen from every requirement ID, evidence per row, fail-closed on P0 `not_verified`.
+- `data-spec-contract` — ACTIVATE for contracts (plan) and backend/qa (impl): `traceability/data-spec.yaml` + `scripts/ci/validate-data-spec.py`.
 - `epic-recognition`, `intake-bootstrap` — ACTIVATE for intake: decide existing/new epic against `docs/epic/INDEX.md`, validate the profile, pick the lane.
 - `requirements-discovery-pack` — ACTIVATE for requirements before architecture: write `docs/epic/<epic>/CONTEXT.md` (sources, integrations, constraints, assumptions).
 - `architecture-threat-boundaries`, `architecture-nfr-profile` — ACTIVATE for architecture: trust zones/data classification and measurable NFR targets before options are chosen.
 - `implementation-contract-safety`, `change-integration` — ACTIVATE for backend/frontend work: implement only approved contracts; isolated, published change line before auditor handoff.
 - `platform-security-baseline` — ACTIVATE for infrastructure/CI/staging: secrets, environment isolation, reproducible provisioning.
 - `skill-factory` — ACTIVATE when creating/patching Cursor skills or agents, or running a post-cycle skill retro. Search allowlisted sources **only when adopting an external** skill (record URL+license). Never writes `src/`.
-- `design-spec-quality-gate` — ACTIVATE for design-auditor and design planning; spec-level DC-AUD before contracts/frontend.
 - `vue-frontend-delivery` — ACTIVATE for frontend-planner/generator/auditor; mirror backend delivery from design-spec + contracts + approved frontend-plan.
 - `vue-component-architecture` — ACTIVATE when creating or refactoring Vue pages, components, composables.
 - `vue-testing-and-smoke-gate` — ACTIVATE before finalizing frontend tasks; route smoke + state verification. If the project has admin-managed public copy (CMS/settings): filled admin fields must paint on the public page (parity test + smoke); Inertia props alone do not count.
 - `frontend-docker-integration-gate` — ACTIVATE as mandatory final gate for Vue/Inertia changes in Docker Compose.
 - `vue-inertia-contract-safety` — ACTIVATE when frontend consumes Inertia props, routes, or API shapes.
-- `frontend-contract-regression` — ACTIVATE when frontend touches props/contracts/state handling.
-- `design-concept-compliance` — ACTIVATE for any UI in `src/resources/js/**`, Filament, or design spec work. Start at `docs/platform/design-system/READ_INDEX.md`. Citation budget: recipe + kit + one §.
-- `design-consistency-audit` — ACTIVATE for design-auditor; 35-point checklist vs recipe rows (not collapsed V-01…V-10). Pair with `ux-heuristic-audit` (kit match ≠ task UX).
-- `ux-heuristic-audit` — ACTIVATE for design-auditor, visual-qa-reviewer, and frontend-designer-coder self-score. UX-H (Nielsen) + UX-CR (crooked chrome: two primaries, mixed button heights, same look ≠ same behavior). Any applicable `0` or missing tables on new UI runs → reject. Not a CI gate. Skip Filament unless PO asks.
-- `visual-qa-gate` — ACTIVATE after frontend-auditor for screenshot verdicts; **required** on `standard`/`critical` UI before qa-auditor. Fill UX-H + UX-CR on `visual-verdict.md`.
-- `mockup-element-sverka` — ACTIVATE for visual-qa-reviewer (and frontend-auditor self-check) when the increment has `mockups/<version>` (or later). Inventory every labeled mock element vs live; fold-similarity is a reject. Icons, download filenames, thead type, extra live headings. **Generation match:** live icon/illustration version = mock pack version; leftover previous generation = miss; chrome fix toward the mock.
-- `vue-ui-decomposition` — ACTIVATE when refactoring monolithic Vue pages (large profile/settings pages, etc.).
-- `vue-ux-states-checklist` — ACTIVATE in frontend-planner; mandatory states per screen.
-- `vue-a11y-patterns` — ACTIVATE for modals, polling status, form a11y.
-- `vue-list-performance` — ACTIVATE for long search/import lists.
 
 ## Conventions
 
@@ -103,7 +97,7 @@ Start: `docs/platform/design-system/READ_INDEX.md`
 Visual/UX SSOT: `docs/epic/shared/ux-ui/design-concept.md` (triad). Surface catalog: `docs/platform/design-system/concept/design-concept.md`  
 Recipes: `docs/platform/design-system/recipes/`. Handbook: `docs/platform/design-system/concept/design-concept-handbook.md`
 
-Applies to **Vue/Inertia** (`src/resources/js/**`) and **Filament admin** (`app/Filament/**`, `AdminPanelProvider`). Before UI PRs: citation budget (RECIPE-ID + KIT-ID + one §); auditors use handbook §7 (DC-AUD-*) and V-LIVE. Skill: `.cursor/skills/design-concept-compliance/SKILL.md`.
+Applies to **Vue/Inertia** (`src/resources/js/**`) and **Filament admin** (`app/Filament/**`, `AdminPanelProvider`). Before UI PRs: citation budget (RECIPE-ID + KIT-ID + one §); auditors use handbook §7 (DC-AUD-*) and `ui-probes`. Rule: `.cursor/rules/design-concept-compliance.mdc`.
 
 - Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
 
@@ -128,7 +122,8 @@ Applies to **Vue/Inertia** (`src/resources/js/**`) and **Filament admin** (`app/
 - **Epic artifacts** under `docs/epic/<epic>/` only
 - **Work-plan templates:** `docs/templates/<domain>-<role>/`
 - **Triad agents:** `.cursor/agents/<domain>-<role>.md`
-- **On-demand:** `.cursor/agents/skill-factory.md`, `frontend-designer-coder.md`, `visual-qa-reviewer.md`
+- **On-demand:** `.cursor/agents/skill-factory.md`, `visual-qa-reviewer.md`
+- **Model tiers per role:** `docs/process/model-routing.md`
 
 ## Replies
 

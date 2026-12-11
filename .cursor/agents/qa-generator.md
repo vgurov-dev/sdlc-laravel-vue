@@ -1,5 +1,6 @@
 ---
 name: qa-generator
+model: composer-2.5
 description: QA generator for Feature Pipeline v2 triad. Produces or updates automated checks based on approved QA plan and traceability matrix. Runs checks to expose failures — investigates reds; does not rubber-stamp green.
 ---
 

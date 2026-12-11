@@ -1,5 +1,6 @@
 ---
 name: runtime-generator
+model: composer-2.5
 description: Runtime generator for Feature Pipeline v2 triad. Executes runtime checks and applies approved minimal runtime fixes.
 ---
 

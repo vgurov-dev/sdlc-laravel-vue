@@ -5,7 +5,7 @@ Template: `docs/templates/design-generator/figma-kit-map.md`
 **Required** when design branch is `figma`. **n/a** on `no-figma` unless a frame already exists.
 
 Platform index: `docs/platform/design-system/figma-kit-map.md`  
-Skill: `.cursor/skills/design-screen-recipe/SKILL.md`
+Skill: `.cursor/skills/design-spec/SKILL.md`
 
 | Field | Value |
 | --- | --- |

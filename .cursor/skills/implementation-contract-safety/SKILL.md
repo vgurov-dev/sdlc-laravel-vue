@@ -20,7 +20,7 @@ Apply during backend and frontend implementation, review, refactor, or integrati
 
 - Approved contracts and architecture decisions.
 - Approved requirements and acceptance criteria for the in-scope change.
-- Project delivery, security, and contract-regression skills (`laravel-backend-delivery`, `application-security-gate`, `frontend-contract-regression`).
+- Project delivery, security, and contract-regression skills (`laravel-backend-delivery`, `application-security-gate`, `ui-states`).
 - Current implementation inventory and compatibility commitments.
 
 ## Core policy vs project skills
@@ -65,5 +65,5 @@ Use `blocked` when contracts are missing, contradictory, or not approved for the
 ## Laravel + Vue mapping
 
 - Contract surfaces: routes + FormRequest rules, API Resources / DTOs, Inertia page props (`HandleInertiaRequests` shared props too), policy/gate abilities, validation error shapes, queue/event payloads.
-- Backend: `laravel-backend-delivery`, `laravel-best-practices`, `backend-db-safety-gate`. Frontend: `vue-inertia-contract-safety`, `frontend-contract-regression`.
+- Backend: `laravel-backend-delivery`, `laravel-best-practices`, `backend-db-safety-gate`. Frontend: `vue-inertia-contract-safety`, `ui-states`.
 - Contract gaps go to `contracts-planner`/`requirements-planner`; never patch the contract inside the implementation PR.

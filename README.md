@@ -10,10 +10,10 @@
 
 ```
 .cursor/
-  agents/        37 агентов: триады planner / generator / auditor по доменам + pipeline-orchestrator
-                 + on-demand (skill-factory, frontend-designer-coder, visual-qa-reviewer)
-  rules/         10 правил Cursor (.mdc): docker compose, deploy-local-first, shell-scripts-durable, ...
-  skills/        63 навыка (SKILL.md): Laravel/Vue delivery, QA, security, design, infra, CI
+  agents/        39 агентов: триады planner / generator / auditor по доменам (вкл. acceptance) + pipeline-orchestrator
+                 + on-demand (skill-factory, visual-qa-reviewer)
+  rules/         11 правил Cursor (.mdc): docker compose, deploy-local-first, shell-scripts-durable, ...
+  skills/        57 навыков (SKILL.md): Laravel/Vue delivery, QA, security, design/UI probes, acceptance, data spec, infra, CI
   scripts/       ensure-docker.sh, install.sh, start.sh, prepare-env.sh  (окружение Cursor / Cloud Agent)
                  next-wave.py  (детерминированный расчёт следующей волны конвейера)
   hooks.json     хуки Cursor (работают и в cloud agents): якорь роли, guard'ы, stop-check
@@ -56,7 +56,7 @@ AGENTS.example.md              шаблон AGENTS.md (Laravel Boost + Skills Ac
 
 Каждая фича — **эпик** `docs/epic/<epic>/`. Стадии (домены) задаются в `docs/process/config.yaml`:
 
-`intake → requirements → architecture → design → contracts → backend / frontend → qa → runtime → release`, плюс `infrastructure` (порядок 6).
+`intake → requirements → architecture → design → contracts → backend / frontend → qa → runtime → acceptance → release`, плюс `infrastructure` (порядок 6). `acceptance-planner` стартует рано — сразу после одобрения requirements.
 
 - На каждую стадию — **триада** агентов `.cursor/agents/<domain>-<role>.md`:
   **planner** (план в `plans/<domain>-planner/`) → **generator** (реализация/артефакты) → **auditor** (вердикт `approved | blocked | …` + матрица проверок).
@@ -74,8 +74,8 @@ CI проверяет то, что агенты обязаны были сдел
 | `actionlint` | синтаксис workflows | actionlint |
 | `php-quality` | Pint, PHPStan, PHPUnit, `composer audit` | `reusable-php-quality.yml` |
 | `frontend-quality` | ESLint, Vite build, тесты | `reusable-frontend-quality.yml` |
-| `pipeline-auditors` (только PR) | вердикты auditor'ов, матрицы, traceability по диффу к базовой ветке | `scripts/ci/validate-pipeline-auditors.py`, `validate-traceability.py` |
-| `process-kit` | полнота Layer 1 + self-tests валидаторов | `scripts/ci/validate-process-kit.py --run-self-tests` |
+| `pipeline-auditors` (только PR) | вердикты auditor'ов, матрицы, traceability, полнота требований, приёмка, data spec, UI-линт добавленных строк по диффу к базовой ветке | `scripts/ci/validate-pipeline-auditors.py`, `validate-traceability.py`, `validate-requirements-coverage.py`, `validate-acceptance.py`, `validate-data-spec.py`, `ui-static-lint.py` |
+| `process-kit` | полнота Layer 1 + self-tests валидаторов, `model:` агентов по `model-routing.yaml` | `scripts/ci/validate-process-kit.py --run-self-tests` |
 | `project-profile-lint` | схема `project-profile.yaml` (no-op без файла) | `scripts/ci/project-profile-lint.py` |
 | `compose-config` | `docker compose config` для `docker-compose*.yml` (no-op без файлов) | — |
 | `shell-lint` | shellcheck для `scripts/` и `.cursor/scripts/` | `scripts/ci/lint-shell-scripts.sh` |
@@ -196,7 +196,7 @@ Filament-админка (`docs/process/admin-panel-screens.md`, правила A
 | Шаблон `CONTEXT.md` (discovery pack) | `docs/templates/requirements-planner/context.md` |
 | Проверка целостности `.cursor`: имена/описания skills и agents, все ссылки `.cursor/skills/<x>` существуют | `scripts/ci/validate-process-kit.py` (job `process-kit`) |
 
-**Слито в существующие скиллы:** `auditor-fail-closed` (acceptance + failure protocol), `qa-contract-verification`, `qa-nfr-checks`, `qa-regression-smoke-pack`, `qa-testing-workflow` (production-parity: БД как в проде, `uiState=error`, QA run evidence), `release-risk-closure` (immutable risk + отдельный disposition), `triad-agent-governance` (приоритет core-политики над проектными скиллами). У AIDevWorkflow более абстрактные версии `contracts-quality-gate`, `planner-scope-guardrails`, `runtime-evidence-pack`, `ux-heuristic-audit`, `visual-qa-gate`, `mockup-element-sverka`, `requirements-management`, `pipeline-architecture-governance`, `architecture-decision-engine`, `qa-bootstrap-gate`, `pre-commit-quality-gates`, `ui-*` — в ките оставлены более подробные Laravel/Vue-версии (по размеру и содержанию они богаче; новых политик в абстрактных версиях не найдено сверх уже слитого).
+**Слито в существующие скиллы:** `auditor-fail-closed` (acceptance + failure protocol), `qa-contract-verification`, `qa-nfr-checks`, `qa-regression-smoke-pack`, `qa-testing-workflow` (production-parity: БД как в проде, `uiState=error`, QA run evidence), `release-risk-closure` (immutable risk + отдельный disposition), `triad-agent-governance` (приоритет core-политики над проектными скиллами). У AIDevWorkflow более абстрактные версии `contracts-quality-gate`, `planner-scope-guardrails`, `runtime-evidence-pack`, `ux-heuristic-audit`, `visual-qa-gate`, `mockup-element-sverka` (в Stage 1 слит в `design-audit`), `requirements-management`, `pipeline-architecture-governance`, `architecture-decision-engine`, `qa-bootstrap-gate`, `pre-commit-quality-gates`, `ui-*` — в ките оставлены более подробные Laravel/Vue-версии (по размеру и содержанию они богаче; новых политик в абстрактных версиях не найдено сверх уже слитого).
 
 **Намеренно не перенесено:** `automation/aidewf.py` (CLI на 2500 строк: init/generate/sync/check) и `skillfactory/` — это инструментарий другой архитектуры (вендоринг + генерация скиллов + adapters), дублирует валидаторы кита; `adapters/` (Claude/Opencode); `schemas/` `state/event/manifest/lock/installation-state/project-profile` (привязаны к CLI и модели client/deployment-инстансов); `modules/traceability` (упрощённая матрица — в ките более полная реализация `traceability.md` + `validate-traceability.py`); `onboarding/MIGRATION_FROM_RIVPROJECT.md`, `UPGRADE.md`, `adapters/reference/riv` (специфика миграции). Доменная модель AIDevWorkflow (`client`/`deployment`/`workflow`/`final_audit` как волны и instance-state) в `config.yaml` кита **не** вносилась — это потребовало бы переписать валидаторы; идеи доступны как опциональные модули.
 

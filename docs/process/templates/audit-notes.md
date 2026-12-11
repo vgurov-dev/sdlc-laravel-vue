@@ -51,7 +51,6 @@ Citation budget (new UI):
 - Recipes: `docs/platform/design-system/recipes/`
 - Epic spec: `docs/epic/<epic>/plans/design-generator/design-spec-no-figma.md`
 - Epic recipe (canonical): `docs/epic/<epic>/plans/design-generator/screen-recipe.md`
-- Coder draft (not canonical): `docs/epic/<epic>/plans/frontend-designer-coder/screen-recipe.md`
 
 Do **not** reference concept copies inside epic folders (`docs/epic/<epic>/plans/design-generator/design-concept*` — archived stubs).
  (frontend-auditor / backend-auditor when Filament UI)
@@ -67,26 +66,24 @@ Per `docs/platform/design-system/concept/design-concept-handbook.md` §7.
 | DC-AUD-05 | Admin-panel surfaces match the concept's admin section (nav, badges, placeholder) | pass / fail / n/a |
 | DC-AUD-06 | No UI regions outside contract + concept + recipe | pass / fail / n/a |
 
-## V-LIVE (frontend-auditor)
+## UI probes (frontend-auditor)
 
-Per `.cursor/skills/design-live-consistency/SKILL.md`. Score **each** ID. Collapsed `V-LIVE-01…05 pass` → fail this section.
+Per `.cursor/skills/ui-probes/SKILL.md`. Deterministic: paste the exit code and the report path, not an opinion. Red probe → `rejected`.
 
 | ID | Check | Result |
 | --- | --- | --- |
-| V-LIVE-01 | New CTA = `UiButton` / `KIT-BTN-*` | pass / fail / n/a |
-| V-LIVE-02 | New fields = `UiInput`/`UiSelect`/`UiLabel` (no new `inputClass`) | pass / fail / n/a |
-| V-LIVE-03 | empty/loading/error = kit primitives | pass / fail / n/a |
-| V-LIVE-04 | New classes brand/slate; no violet-as-brand / zinc on new surfaces | pass / fail / n/a |
-| V-LIVE-05 | New regions map to recipe KIT-ID | pass / fail / n/a |
-| L-LIVE-01 | Layout matches recipe (max-width, aside) | pass / fail / n/a |
+| UIP-01 | `python3 scripts/ci/ui-static-lint.py --changed <base>` — TOK-01…05 (tokens) | pass / fail / n/a |
+| UIP-02 | Same run — HDG-01/02 (one h1 per page, no skipped levels) | pass / fail / n/a |
+| UIP-03 | Live `ui-probes` (headings, overflow, page-scroll, overlap, links, focus, row-heights, cta-line, tables, axe): `ui-probes-report.json` empty for every P0 route × state × viewport | pass / fail / n/a |
+| UIP-04 | State matrix (`ui-states`: initial/loading/empty/error/partial/long-text) implemented and probed | pass / fail / n/a |
 
-## Design consistency (design-auditor, 35-pt)
+## Design consistency (design-auditor, kit checklist)
 
-Per-row scores vs **recipe** (not a single “V-01…V-10 pass” line). See `.cursor/skills/design-consistency-audit/rules/checklist.md`.
+Per-row scores vs **recipe** (not a single “V-01…V-10 pass” line). See `.cursor/skills/design-audit/rules/checklist.md`.
 
 ## UX-H + UX-CR (design-auditor, P0 UI)
 
-Per `.cursor/skills/ux-heuristic-audit/SKILL.md`. Repeat both tables **per P0 surface**. Collapsed `UX-H-01…10 pass` / `UX-CR-01…07 pass` → fail this section. Historical `approved` notes without these tables stay valid; **new** design-auditor UI runs on or after `artifact_gates.effective_at`: missing table, any applicable `0`, or sum below 70% of `2 × applicable count` → `rejected`.
+Per `.cursor/skills/ux-heuristic-audit/SKILL.md`. Repeat both tables **per P0 surface**. Collapsed `UX-H-01…10 pass` / `UX-CR-01…06 pass` → fail this section. Historical `approved` notes without these tables stay valid; **new** design-auditor UI runs on or after `artifact_gates.effective_at`: missing table, any applicable `0`, or sum below 70% of `2 × applicable count` → `rejected`.
 
 **Surface:** `<route + state>`
 
@@ -111,7 +108,7 @@ Per `.cursor/skills/ux-heuristic-audit/SKILL.md`. Repeat both tables **per P0 su
 
 ### UX-CR (crooked chrome)
 
-Hunt: two brand-fill primaries, mixed action-row heights, same chrome ≠ same outcome, sibling filters that apply differently, staggered alignment, CTA slot jump vs sibling screen, stacked table header lines not parallel with cell lines.
+Hunt on the recipe: two brand-fill primaries, mixed action-row heights, same chrome ≠ same outcome, sibling filters that apply differently, staggered alignment, CTA slot jump vs sibling screen. (Header∥cell and icon+label CTA are measured by `ui-probes`.)
 
 | ID | Score `0` \| `1` \| `2` \| `n/a` | Evidence |
 | --- | --- | --- |
@@ -121,7 +118,6 @@ Hunt: two brand-fill primaries, mixed action-row heights, same chrome ≠ same o
 | UX-CR-04 | | |
 | UX-CR-05 | | |
 | UX-CR-06 | | |
-| UX-CR-07 | | |
 
 | Applicable count | Sum | Threshold (70% of `2 × count`) | Result |
 | --- | --- | --- | --- |
@@ -158,6 +154,26 @@ NB (`1` scores — one-line fix each):
 | INF-05 | `docs/platform/specs/` sync if behavior changed | pass / fail / n/a |
 | INF-06 | `vps-deploy-integration-gate` (if remote scope) | pass / fail / n/a |
 | INF-07 | Observability stack (if Loki/Grafana scope) | pass / fail / n/a |
+
+## Acceptance audit (`acceptance-auditor`)
+
+Per `.cursor/skills/acceptance-verification/SKILL.md`.
+
+| ID | Check | Result |
+| --- | --- | --- |
+| ACA-01 | `validate-requirements-coverage.py --epic <epic> --stage acceptance` exit 0 (every requirement ID → acceptance row → test) | pass / fail / n/a |
+| ACA-02 | `validate-acceptance.py --epic <epic>` exit 0 (every checklist row has status + resolvable evidence) | pass / fail / n/a |
+| ACA-03 | Auditor re-ran ≥ 3 P0 rows (or all if fewer) itself; commands + results listed under «Checked» | pass / fail / n/a |
+| ACA-04 | Zero P0 rows `not_verified` / `not_implemented`; `partial` / `disputed` only with PO decision ref | pass / fail / n/a |
+| ACA-05 | Customer remarks registry: every remark closed or carried with owner + ref | pass / fail / n/a |
+
+## Not checked / Unknowns
+
+Mandatory for every verdict. List what you did **not** verify and why (no access, no fixture, out of time). Write `none — every checklist item above was executed` only if true. An `approved` note with a P0 item here is invalid (CI rule A10).
+
+| Item | Why not checked | Risk |
+| --- | --- | --- |
+| — | — | — |
 
 ## Findings
 

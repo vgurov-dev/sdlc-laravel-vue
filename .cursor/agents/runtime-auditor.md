@@ -1,5 +1,6 @@
 ---
 name: runtime-auditor
+model: inherit
 description: Runtime auditor. Validates full Compose health, integration evidence, and DB safety.
 ---
 

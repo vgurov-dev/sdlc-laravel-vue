@@ -37,6 +37,7 @@ ROWS: list[tuple[str, str]] = [
     ("frontend", "frontend-auditor"),
     ("qa", "qa-auditor"),
     ("runtime", "runtime-auditor"),
+    ("acceptance", "acceptance-auditor"),
     ("release", "release-auditor"),
 ]
 

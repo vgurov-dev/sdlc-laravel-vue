@@ -801,5 +801,54 @@ verdicts:
         self.assertEqual(vpa.normalize_status("ready_po_eye"), "awaiting_approval")
 
 
+class RealConfigGatesTest(unittest.TestCase):
+    """Hard gates of the shipped docs/process/config.yaml (acceptance before release, lane-scoped gates)."""
+
+    def setUp(self) -> None:
+        self.config = vpa.load_config(Path(__file__).resolve().parents[2])
+
+    def gate_errors(self, lane: str, lines: list[str], lane_map: dict | None = None) -> list[str]:
+        errors: list[str] = []
+        lm = dict((self.config.get("lanes") or {})[lane])
+        lm.update(lane_map or {})
+        text = "\n".join(f"2026-01-01T00:00:0{i}Z | {ln}" for i, ln in enumerate(lines)) + "\n"
+        vpa.validate_hard_gates("e1", lane, text, self.config, "executing", lm, errors)
+        return errors
+
+    def test_release_before_acceptance_is_violation(self) -> None:
+        errs = self.gate_errors("standard", ["stage_enter | release-planner | lane=standard"])
+        self.assertTrue(any("acceptance-auditor" in e for e in errs), errs)
+
+    def test_release_after_acceptance_ok(self) -> None:
+        errs = self.gate_errors("standard", [
+            "stage_done | acceptance-auditor | verdict=approved",
+            "stage_enter | release-planner | lane=standard",
+        ])
+        self.assertFalse(any("acceptance-auditor" in e for e in errs), errs)
+
+    def test_acceptance_skipped_lifts_release_gate(self) -> None:
+        errs = self.gate_errors("fast", ["stage_enter | release-planner | lane=fast"], {"acceptance": "skipped"})
+        self.assertFalse(any("acceptance-auditor" in e for e in errs), errs)
+
+    def test_early_acceptance_planner_has_no_gate(self) -> None:
+        errs = self.gate_errors("standard", [
+            "stage_done | requirements-auditor | verdict=approved",
+            "stage_enter | acceptance-planner | lane=standard",
+        ])
+        self.assertEqual(errs, [])
+
+    def test_backend_requires_contracts_on_standard(self) -> None:
+        errs = self.gate_errors("standard", ["stage_enter | backend-planner | lane=standard"])
+        self.assertTrue(any("contracts-auditor" in e for e in errs), errs)
+
+    def test_lane_list_gate_not_applied_to_bootstrap(self) -> None:
+        errs = self.gate_errors("bootstrap", [
+            "stage_done | infrastructure-auditor | verdict=approved",
+            "stage_done | architecture-auditor | verdict=approved",
+            "stage_enter | backend-planner | lane=bootstrap",
+        ])
+        self.assertFalse(any("contracts-auditor" in e for e in errs), errs)
+
+
 if __name__ == "__main__":
     unittest.main()

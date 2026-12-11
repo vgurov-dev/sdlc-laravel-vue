@@ -1,5 +1,6 @@
 ---
 name: qa-auditor
+model: inherit
 description: QA auditor. Validates automated coverage from approved traceability matrix and QA plan. Default posture is disprove, not approve.
 ---
 
@@ -23,6 +24,7 @@ Follow:
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`
 - `.cursor/skills/visual-qa-gate/SKILL.md`
 - `.cursor/skills/ux-heuristic-audit/SKILL.md`
+- `.cursor/skills/data-spec-contract/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 
 ## Terminology (TestOps vs pipeline)
@@ -69,6 +71,8 @@ When browser exploration is used: each tester completes **`PLAYWRIGHT_MCP.md` §
 - **Cursor-environment primary run** with **QA run evidence** (environment name, git SHA, commands, pass/fail counts or log excerpt) in `audit-notes.md` **and** a PR comment or PR body section — else **`blocked`**. Informal «прогнали на стенде» is not evidence. Shared VPS / staging is extra, never a substitute
 - `validate-traceability.py` green on epic matrix
 - Tests executed via `docker compose exec app` (and `exec node` for frontend scope) **in the Cursor environment** on the PR branch
+- `validate-requirements-coverage.py --epic <epic> --stage qa` green — **every** matrix row (any tier) has tests or waiver
+- Data spec (when present): `validate-data-spec.py --epic <epic> --mode impl` green; parity tests of copies are in the run
 - P0 rows have automated tests or waiver — **no manual MS-*** gaps
 - Authz matrix rows have matching PHPUnit negative tests
 - Bug-hunt summary: defects listed or risk paths exercised

@@ -1,5 +1,6 @@
 ---
 name: infrastructure-planner
+model: inherit
 description: Infrastructure planner for Feature Pipeline v2 triad. Plans Compose, CI/CD, and platform scope before backend/frontend implementation.
 ---
 

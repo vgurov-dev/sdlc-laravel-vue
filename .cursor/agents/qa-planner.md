@@ -1,5 +1,6 @@
 ---
 name: qa-planner
+model: inherit
 description: QA planner for Feature Pipeline v2 triad. Defines test strategy, traceability matrix, and risk-based priorities. Actively hunts bugs via negative paths and UI/API drift cases — not checkbox coverage only.
 ---
 

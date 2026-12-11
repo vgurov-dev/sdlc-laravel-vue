@@ -1,88 +1,62 @@
 # Visual verdict — `<epic>`
 
-Template: `docs/templates/qa-planner/visual-verdict.md`
+Template: `docs/templates/qa-planner/visual-verdict.md` · Skill: `.cursor/skills/visual-qa-gate/SKILL.md`
 
-Write the live file to `docs/epic/<epic>/plans/qa-planner/visual-verdict.md` only. **Do not** put it under `docs/feature/<name>/`.
-
-**Primary capture:** Cursor environment on the PR branch. Shared VPS screenshots are extra, not a substitute for missing Cursor-env evidence when the visual pack is required.
+Live file: `docs/epic/<epic>/plans/qa-planner/visual-verdict.md` only. Order is fixed: **probes → baseline → vision**. A red probe forces `reject`; vision cannot overrule it.
 
 | Field | Value |
 |-------|-------|
 | Epic | |
-| Reviewer | visual QA / agent |
+| Reviewer | visual-qa-reviewer |
 | Date | |
-| Playwright approval | `docs/platform/plans/qa-planner/playwright-visual-gate-approval.md` |
+| Git SHA | |
 | frontend-auditor | approved (date) |
 
-## Environment
+## Step 1 — probes (blocking)
 
-| Check | Result |
-|-------|--------|
-| `docker compose ps` | |
-| `npm run build` | |
-| `tests/visual` | pass/fail |
+| Check | Command | Result |
+|-------|---------|--------|
+| Static lint | `python3 scripts/ci/ui-static-lint.py --changed <base>` | exit 0 / findings |
+| Live probes | `npx playwright test` (ui-probes) → `test-results/ui-probes-report.json` | N routes × states × viewports, error findings = 0 |
 
-## Per-page scores
+| Probe | Findings | Notes |
+|-------|----------|-------|
+| headings / overflow / page-scroll / overlap | | |
+| links / focus / row-heights / cta-line / tables | | |
+| axe (serious, critical, heading-order, page-has-heading-one) | | |
 
-| Route | State | Score | Screenshot | Drift vs spec/Figma |
-|-------|-------|-------|------------|---------------------|
-| `/` | default | consistent / minor_drift / reject | | |
-| `/search` | initial | | | |
-| `/search` | results | | | |
-| `/profile` | authenticated | | | |
+## Step 2 — screenshot baseline
 
-## UX-H + UX-CR (live, per P0 page)
+| Route@state@viewport | Diff | Intended? (reason) |
+|----------------------|------|--------------------|
+| | | |
 
-Per `.cursor/skills/ux-heuristic-audit/SKILL.md`. Repeat both tables per route+state above. Collapsed `UX-H-01…10 pass` → fail. Any applicable `0` → overall **`reject` even if pixels match the spec**. Missing tables on **new** visual-qa runs on or after `artifact_gates.effective_at` → `reject`. Not a CI `hard_gates` artifact (prompt / test rollout).
+## Step 3 — vision (second opinion, per UI-ID)
 
-**Page:** `<route + state>` · screenshot: `<path>`
+| UI-ID | Mock / recipe ref | Stand screenshot | Score `match\|drift\|miss\|extra\|n/a-logic-fr\|n/a-data` | Evidence (measure / click) |
+|-------|-------------------|------------------|------------------|-----------------------------|
+| | | | | |
 
-### UX-H
+Mock pack present → the element inventory (E-HEAD, E-THEAD, E-ICON, E-FILE, E-META, E-CTA, E-FOCUS, E-MOTION, E-ALT, E-EXTRA) is written **before** opening live; every labeled element has a row. `n/a-data` names the fixture tried.
 
-| ID | Score `0` \| `1` \| `2` \| `n/a` | Evidence (screenshot crop / what you clicked) |
-| --- | --- | --- |
-| UX-H-01 | | |
-| UX-H-02 | | |
-| UX-H-03 | | |
-| UX-H-04 | | |
-| UX-H-05 | | |
-| UX-H-06 | | |
-| UX-H-07 | | |
-| UX-H-08 | | |
-| UX-H-09 | | |
-| UX-H-10 | | |
+### Live judgment rows
 
-| Applicable count | Sum | Threshold (70% of `2 × count`) | Result |
-| --- | --- | --- | --- |
-| | | | pass / fail |
-
-### UX-CR (crooked chrome hunt)
-
-Screenshot the action row **and** one sibling screen. Count primary fills; compare heights; click two controls that look the same. For admin lists, count stacked header lines vs cell lines (UX-CR-07) **and** first-glyph `glyphDx` vs the etalon list (pass ≤ 2px; the cell box-left is not enough). Confirm tables are **not chewed** (full width or `overflow-x`; 1 word / 1 header line, max 3 levels). The project's admin glyph/chew smoke row must be green before PO eye.
-
-| ID | Score `0` \| `1` \| `2` \| `n/a` | Evidence |
-| --- | --- | --- |
-| UX-CR-01 | | |
-| UX-CR-02 | | |
-| UX-CR-03 | | |
-| UX-CR-04 | | |
-| UX-CR-05 | | |
-| UX-CR-06 | | |
-| UX-CR-07 | | |
-
-| Applicable count | Sum | Threshold (70% of `2 × count`) | Result |
-| --- | --- | --- | --- |
-| | | | pass / fail |
+| ID | Score `0\|1\|2\|n/a` | Evidence |
+|----|-------|----------|
+| UX-CR-01 one primary per region | | |
+| UX-CR-03 same look ≠ same behavior | | |
+| UX-CR-04 sibling pattern | | |
+| UX-CR-06 CTA slot | | |
+| Destructive dialogs opened / empty submit stays | | |
 
 ## Overall
 
 | Verdict | consistent / minor_drift / reject |
+|---------|-----------------------------------|
 | NB items | |
 | Waivers | |
 
-Any applicable UX-H/CR `0`, or either pack below 70%, forces overall `reject`.
-
 ## Handoff
 
-- `minor_drift` with NB → qa-auditor may waive visual P0 with matrix note
+- `consistent` / `minor_drift` → qa-auditor
 - `reject` → frontend-generator or design triad

@@ -1,6 +1,6 @@
 ---
 name: tailwindcss-development
-description: "Always invoke when the user's message includes 'tailwind' in any form. Also invoke for: building responsive grid layouts (multi-column card grids, product grids), flex/grid page structures (dashboards with sidebars, fixed topbars, mobile-toggle navs), styling UI components (cards, tables, navbars, pricing sections, forms, inputs, badges), adding dark mode variants, fixing spacing or typography, and Tailwind v3/v4 work. The core use case: writing or fixing Tailwind utility classes in HTML templates (Blade, JSX, Vue). Skip for backend PHP logic, database queries, API routes, JavaScript with no HTML/CSS component, CSS file audits, build tool configuration, and vanilla CSS."
+description: Tailwind v3/v4 utility classes in Vue/Blade/JSX templates — layouts, components, responsive, dark mode, spacing/typography fixes. Skip for backend PHP, build config and vanilla CSS audits.
 license: MIT
 metadata:
   author: laravel

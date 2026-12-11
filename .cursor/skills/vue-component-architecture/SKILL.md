@@ -41,3 +41,9 @@ Use when creating or refactoring Vue pages/components/composables in this reposi
 - Intentional temporary duplication to ship urgent fix: allowed only with explicit follow-up note.
 - Legacy component too risky to split fully: clean touched section and document remaining debt.
 - Refactor may break snapshot/visual assumptions: call out risk and validation steps.
+
+## Page decomposition (merged from `vue-ui-decomposition`)
+
+- Page orchestrates; panels own one concern (e.g. `ProfileInformationPanel`, `TwoFactorPanel`); API/polling lives in composables (`useImportStatus`).
+- Mount `Components/UI/*`; no duplicated `inputClass` strings; keep recipe `data-ui` ids on panel roots.
+- Target size: page SFC < 200 lines, child < 150. Larger refactors: document the split in `plans/frontend-planner/` first.

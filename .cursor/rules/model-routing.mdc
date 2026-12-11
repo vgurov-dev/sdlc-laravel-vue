@@ -1,0 +1,10 @@
+---
+description: Subagent model tiers — edit docs/process/model-routing.yaml, not agent frontmatter
+globs:
+  - .cursor/agents/**
+alwaysApply: false
+---
+
+- `model:` in `.cursor/agents/*.md` is generated from `docs/process/model-routing.yaml` (`strong` / `standard` / `cheap`). Change the YAML, then `python3 scripts/ci/check-model-routing.py --apply`.
+- New agent → add its role to `roles` (auditors and `architecture-*` → `strong`; template code/report generators → `cheap`).
+- Values: `inherit` or a Cursor model ID (`id[effort=high]` allowed). No tier aliases in frontmatter. Doc: `docs/process/model-routing.md`.

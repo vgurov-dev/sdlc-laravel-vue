@@ -1,5 +1,6 @@
 ---
 name: intake-auditor
+model: inherit
 description: Intake auditor. Verifies pipeline bootstrap and readiness to start requirements.
 ---
 

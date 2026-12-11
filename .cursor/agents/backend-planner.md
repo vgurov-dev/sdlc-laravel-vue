@@ -1,6 +1,6 @@
 ---
 name: backend-planner
-model: composer-2-fast
+model: composer-2.5
 description: Backend planner for Feature Pipeline v2 triad. Plans Laravel implementation sequence and backend risk controls.
 ---
 

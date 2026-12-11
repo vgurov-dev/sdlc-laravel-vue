@@ -19,7 +19,7 @@
 | `docs/process/epic-model.md`, `final-audit-and-process-feedback.md`, `schemas/`, extra `templates/*` | **optional** modules (epic recognition, final audit / risks / process feedback) — copy if you adopt them |
 | `docs/testops/` | TestOps templates (strategy, merge/isolation, smoke-spec template) |
 | `docs/process/infrastructure-triad.md` | infrastructure domain |
-| `.cursor/agents/*.md` | triad agents + orchestrator + optional (`skill-factory`, `frontend-designer-coder`, `visual-qa-reviewer`) |
+| `.cursor/agents/*.md` | triad agents + orchestrator + optional (`skill-factory`, `visual-qa-reviewer`) |
 | `.cursor/skills/auditor-fail-closed/`, `triad-agent-governance/`, `planner-scope-guardrails/`, `git-branch-handoff-preflight/` | core skills |
 | `.cursor/skills/{epic-recognition,intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from AIDevWorkflow) |
 | `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
@@ -32,6 +32,11 @@
 | `.cursor/scripts/next-wave.py` + `scripts/ci/test_next_wave.py` | детерминированный расчёт следующей волны |
 | `.gitleaks.toml`, `.github/workflows/reusable-gitleaks.yml` | сканирование секретов |
 | `scripts/ci/check-actions-pinned.py`, `scripts/ci/token-baseline.py`, `docs/process/token-{baseline.md,budget.json}` | pin actions по SHA; бюджет контекста |
+| `scripts/ci/validate-requirements-coverage.py`, `validate-acceptance.py`, `src-inventory.py` + `test_requirements_acceptance.py`; `docs/process/acceptance.md`; skill `acceptance-verification` | полнота требований и приёмка (fail-closed) |
+| `scripts/ci/validate-data-spec.py` + test; `docs/process/data-spec.md`, `schemas/data-spec.schema.json`, `docs/templates/data-spec.yaml`; skill `data-spec-contract` | требование → данные → контракт → БД → копии → тесты |
+| `scripts/ci/ui-static-lint.py` + test; `scripts/ci/ui-probes-selftest.sh` + fixtures; `templates/laravel-app/tests/ui-probes/`; skill `ui-probes` | детерминированные UI-пробы (токены, заголовки, переполнение, axe) |
+| `scripts/ci/check-model-routing.py` + test; `docs/process/model-routing.{md,yaml}`; rule `model-routing.mdc` | уровень модели по ролям |
+| `docs/templates/arch/` | скелет `docs/arch/` продукта (vision, ADR, NFR, threat boundaries, data dictionary) |
 | `project-profile.yaml` (kit ships `project-profile.example.yaml` — copy and fill) | instance profile (Layer 2 template source) |
 
 ### Layer 2 — Parameterized (copy + fill `project-profile.yaml`)
@@ -54,7 +59,7 @@
 | `.github/workflows/*` | infrastructure-generator (R5 patterns) |
 | `scripts/server/`, `scripts/deploy/` | platform-stands epic |
 | `docs/platform/**`, `docs/testops/**` | follow-on epics |
-| Vue Design System recipes + compiler skills (`docs/platform/design-system/recipes/`, `design-screen-recipe`, `design-live-consistency`, `frontend-designer-entry`) | **Layer 3** — instance Vue UI kit. Not Layer 1: greenfield may have no Vue UI. The kit ships the skills, **not** the design system itself. |
+| Vue Design System recipes + compiler skills (`docs/platform/design-system/recipes/`, `design-spec`, `ui-probes` route config) | **Layer 3** — instance Vue UI kit. Not Layer 1: greenfield may have no Vue UI. The kit ships the skills, **not** the design system itself. |
 
 ---
 

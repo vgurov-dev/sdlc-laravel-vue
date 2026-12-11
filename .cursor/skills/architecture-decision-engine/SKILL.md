@@ -26,6 +26,7 @@ Activate when architecture domain starts or when service boundaries/dependency c
 ## Output contract
 
 - `docs/epic/<epic>/plans/architecture-generator/architecture.md`
+- Accepted decisions → `docs/arch/ADR.md` index + `docs/arch/adr/ADR-NNNN-*.md`; overview → `docs/arch/ARCHITECTURE_VISION.md` (skeletons in `docs/templates/arch/`).
 - Handoff packet to `contracts-planner` (or `pipeline-orchestrator` on reject path).
 
 ## Must

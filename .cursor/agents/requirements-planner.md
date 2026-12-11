@@ -1,5 +1,6 @@
 ---
 name: requirements-planner
+model: inherit
 description: Requirements planner for Feature Pipeline v2 triad. Plans UC/FR/NFR/AC decomposition and requirement scope boundaries.
 ---
 

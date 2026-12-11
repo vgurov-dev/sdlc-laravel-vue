@@ -59,11 +59,13 @@ Do not confuse with **product** bounded contexts in code (`Order`, `Catalog`, �
 | **Tier** | Test priority `P0` \| `P1` \| `P2` — P0 gate = green + no uncovered P0. |
 | **Design concept** | Global visual/UX SSOT for the design triad: `docs/epic/shared/ux-ui/design-concept.md`. Surface wireframes / DC-* catalog: `docs/platform/design-system/concept/design-concept.md` (+ handbook). **Not** per-epic copies. |
 | **Epic design spec** | Feature behavior/regions: `docs/epic/<epic>/plans/design-generator/design-spec-no-figma.md` — derived from shared concept + platform catalog. |
-| **Screen recipe** | Kit compilation per region. **Canonical:** `plans/design-generator/screen-recipe.md` (`RECIPE-ID` + `KIT-ID` + `Ui*`). Catalog: `docs/platform/design-system/recipes/`. Coder **draft** at `plans/frontend-designer-coder/screen-recipe.md` is not a substitute; generator must absorb. |
+| **Screen recipe** | Kit compilation per region. **Canonical:** `plans/design-generator/screen-recipe.md` (`RECIPE-ID` + `KIT-ID` + `Ui*`). Catalog: `docs/platform/design-system/recipes/`. Each P0 row carries a **UI-ID** rendered as `data-ui`. |
 | **Citation budget** | For new UI evidence: recipe + kit id + **one** handbook §3 concept §. Not a token-table copy. |
-| **V-LIVE** | Frontend-auditor impl visual checks vs recipe (`.cursor/skills/design-live-consistency`). Distinct from spec 35-pt. |
+| **UI probes (UIP)** | Deterministic UI checks (`.cursor/skills/ui-probes`): static lint TOK/HDG (`scripts/ci/ui-static-lint.py`) + Playwright DOM probes + axe. frontend-auditor rows UIP-01…04. Replaces the former V-LIVE judgment rows. |
+| **Acceptance checklist** | Frozen list of acceptance rows (`ACC-*`) built from every requirement ID right after requirements-auditor; statuses `implemented\|partial\|not_implemented\|not_verified\|disputed` (`docs/process/acceptance.md`). |
+| **Data spec** | Per-epic `traceability/data-spec.yaml`: requirement → concept → owner column/contract field → copies → tests; merged into `docs/arch/data-dictionary.yaml` (`docs/process/data-spec.md`). |
 | **UX-H** | Task-usability scores UX-H-01…10 (Nielsen, compressed) on P0 surfaces. Skill `ux-heuristic-audit`. Scale `0\|1\|2\|n/a`. Any applicable `0` or sum < 70% of `2 × count` → reject. Not a CI artifact. |
-| **UX-CR** | Crooked-chrome hunt UX-CR-01…07: mixed button hierarchy, same look ≠ same behavior, sibling pattern drift (Vue `RECIPE-DATA-PANEL` density vs the etalon table: cart/orders/lists; admin CMS-content lists vs `ADM-CMS-LIST`), CTA slot jump, stacked header∥cell (line count + **first-glyph** left edge; the designated etalon list is the admin glyph reference; tables must show in full or scroll — no chewed columns, 1 word / 1 header line, max 3 levels). Same skill and thresholds as UX-H. Header∥cell, sibling Vue density, and sibling admin CMS list fails are visual-QA **before PO eye**. |
+| **UX-CR** | Crooked-chrome hunt UX-CR-01…06 on the recipe (former 07 header∥cell and 08 icon+label CTA are measured by `ui-probes`): mixed button hierarchy, same look ≠ same behavior, sibling pattern drift (Vue `RECIPE-DATA-PANEL` density vs the etalon table: cart/orders/lists; admin CMS-content lists vs `ADM-CMS-LIST`), CTA slot jump, stacked header∥cell (line count + **first-glyph** left edge; the designated etalon list is the admin glyph reference; tables must show in full or scroll — no chewed columns, 1 word / 1 header line, max 3 levels). Same skill and thresholds as UX-H. Header∥cell, sibling Vue density, and sibling admin CMS list fails are visual-QA **before PO eye**. |
 | **Visual verdict** | Per-epic post-impl QA: `docs/epic/<epic>/plans/qa-planner/visual-verdict.md`. Required on `standard`/`critical` UI for auditor runs on or after `artifact_gates.effective_at`. Playwright or HTTP screenshots. Includes UX-H + UX-CR tables on new runs (prompt, not CI). |
 
 ---
@@ -76,7 +78,7 @@ Do not confuse with **product** bounded contexts in code (`Order`, `Catalog`, �
 | **Planner** | Specification | Bounded plan; no generator deliverables. |
 | **Generator** | Implementation | Artifacts/code within plan; evidence, no self-approve. |
 | **Auditor** | Policy enforcement | Verifies invariants; fail-closed; does not mutate upstream artifacts. |
-| **Optional role** | On-demand specialist | Not in `domains[]`: `skill-factory`, `frontend-designer-coder`, `visual-qa-reviewer`. |
+| **Optional role** | On-demand specialist | Not in `domains[]`: `skill-factory`, `visual-qa-reviewer`, `security-review`. |
 
 ---
 

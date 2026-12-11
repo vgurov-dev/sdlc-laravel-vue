@@ -1,0 +1,66 @@
+# Data spec эпика — docs/epic/<epic>/traceability/data-spec.yaml
+# Пишет contracts-generator (skill data-spec-contract), проверяет scripts/ci/validate-data-spec.py:
+#   --mode plan  (contracts-auditor), --mode impl (backend-auditor, qa), --mode merge (release → docs/arch/data-dictionary.yaml).
+# Схема: docs/process/schemas/data-spec.schema.json. Процесс: docs/process/data-spec.md.
+# Цепочка: FR → концепт (DC-*) → владелец (одна колонка БД | derived | external) → поле контракта → читатели → копии → тесты.
+version: 1
+epic: demo-feature
+
+# FR без данных (чистый UI, навигация, тексты) — явно, с причиной. Каждый FR эпика: либо здесь, либо в concepts[].fr.
+non_data_fr:
+  FR-1.4: "сортировка на клиенте, данные не меняются"
+
+# Колонки, которые миграции эпика добавляют не ради концепта (служебные) — иначе DI4 падает.
+non_data_columns:
+  orders.legacy_import_id: "технический ключ импорта, в UI/API не уходит"
+
+concepts:
+  - id: DC-ORDER-TOTAL            # DC-<ENTITY>-<ATTR>, стабилен между эпиками (ключ data-dictionary)
+    fr: [FR-1.2]
+    meaning: "Итоговая сумма заказа с учётом скидок, без доставки, в рублях"
+    owner:
+      kind: column                # column | derived | external
+      ref: orders.total_amount    # table.column — единственный владелец значения
+      type: decimal(12,2)
+      constraints: [not_null, ">= 0"]
+      generated: false            # true — значение пишет job/trigger → копиям нужен refresh_required
+    contract:                     # где поле видно снаружи (файлы относительно эпика)
+      - file: plans/contracts-generator/api-orders.md
+        field: total_amount
+    readers:                      # код, который читает поле (impl: файл существует и упоминает поле)
+      - src/app/Http/Resources/OrderResource.php
+    forbid_literals: []           # строки, запрещённые в src/ вне allow_in (магические статусы, формулы)
+    allow_in: []
+    tests: [IT-ORD-01]            # ID из traceability-matrix.yaml (или в коде тестов)
+    copies:                       # денормализация: индекс поиска, кэш, витрина
+      - store: search-index       # search-index | cache | table | materialized-view
+        ref: orders_index.total
+        sync: event               # event | job | trigger | on_read
+        refresh_required: false
+        parity_test: IT-ORD-02    # тест паритета копия ↔ владелец (шаблон PG ↔ индекс: docs/process/data-spec.md §6)
+
+  - id: DC-ORDER-STATUS-LABEL
+    fr: [FR-1.3]
+    meaning: "Подпись статуса для списка заказов"
+    owner:
+      kind: derived
+      derived_from: [DC-ORDER-STATUS]
+      formula: "OrderStatus::label() из enum"   # accessor / view / query — где живёт вычисление
+    contract:
+      - file: plans/contracts-generator/api-orders.md
+        field: status_label
+    readers: [src/app/Http/Resources/OrderResource.php]
+    forbid_literals: ["'Отменён'"]
+    allow_in: [src/app/Enums/OrderStatus.php, src/lang/ru/orders.php]
+    behavior_test: UT-ORD-03       # derived — обязателен тест поведения
+    tests: []
+
+  - id: DC-ORDER-STATUS
+    fr: [FR-1.3]
+    meaning: "Статус заказа (enum OrderStatus)"
+    owner:
+      kind: column
+      ref: orders.status
+      type: varchar(32)
+      constraints: [not_null, "in OrderStatus"]
+    tests: [IT-ORD-04]

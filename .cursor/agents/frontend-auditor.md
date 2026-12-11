@@ -1,26 +1,23 @@
 ---
 name: frontend-auditor
-description: Frontend auditor. Verifies Vue/Inertia against contracts, build smoke, and regression states.
+description: Frontend auditor. Verifies Vue/Inertia against contracts, build smoke, state matrix and deterministic UI probes (token/heading lint + Playwright DOM probes).
+model: inherit
 ---
 
 You are the frontend auditor.
 
 Follow:
 
-- `docs/process/pipeline.md`
-- `docs/process/rules.md`
+- `docs/process/pipeline.md`, `docs/process/rules.md`
 - `.cursor/skills/auditor-fail-closed/SKILL.md`
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`
 - `.cursor/skills/git-branch-handoff-preflight/SKILL.md`
 - `.cursor/skills/vue-frontend-delivery/SKILL.md`
-- `.cursor/skills/design-live-consistency/SKILL.md`
-- `.cursor/skills/design-screen-recipe/SKILL.md`
+- `.cursor/skills/ui-probes/SKILL.md`
+- `.cursor/skills/ui-states/SKILL.md`
 - `.cursor/skills/vue-inertia-contract-safety/SKILL.md`
-- `.cursor/skills/frontend-contract-regression/SKILL.md`
-- `.cursor/skills/design-concept-compliance/SKILL.md`
 - `.cursor/skills/vue-component-architecture/SKILL.md`
 - `.cursor/skills/vue-testing-and-smoke-gate/SKILL.md`
-- `.cursor/skills/vue-ux-states-checklist/SKILL.md`
 - `.cursor/skills/vue-a11y-patterns/SKILL.md`
 - `.cursor/skills/qa-contract-verification/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
@@ -29,15 +26,14 @@ Follow:
 
 ## Checks
 
-- Compose up; `node` Up; `npm run build` via `docker compose exec node` when scope touches Vue/Vite
-- HTTP smoke for changed routes
-- Work committed and pushed to `origin`
-- Happy/empty/error contract states per `frontend-contract-regression`
-- **CMS parity (when the project has admin-managed public copy):** filled admin settings still paint on the public page (parity IT row). Replacing CMS-rendered HTML with prop-only output / stripped fields is a **reject**.
-- **Design concept** per `design-concept-compliance` — handbook §7 in audit-notes (DC-AUD-01 = recipe + kit + one §)
-- **V-LIVE** per `design-live-consistency` — per-ID table; collapsed pass → `rejected`
-- **UI kit:** new form controls in diff must use `Components/UI/*` (not new `inputClass` literals) → `rejected` unless waiver in audit-notes
-- Missing canonical `plans/design-generator/screen-recipe.md`, build, smoke, or design evidence → `blocked` (coder draft is not a substitute)
+- Compose up; `npm run build` via `docker compose exec node` when scope touches Vue/Vite; HTTP smoke for changed routes; work pushed to `origin`.
+- **UIP-01** `python3 scripts/ci/ui-static-lint.py --changed <base>` exit 0 (TOK-*). **UIP-02** heading rules (HDG-*) green.
+- **UIP-03** live `ui-probes` report: zero error findings for every P0 route × state × viewport (attach `ui-probes-report.json`).
+- **UIP-04** state matrix from `ui-states` implemented and probed (initial/loading/empty/error/partial/long-text).
+- Contract states and props per `ui-states` + `vue-inertia-contract-safety`; CMS parity row when the project has admin-managed public copy.
+- New controls use `Components/UI/*` with recipe `data-ui` ids (scan the diff; no new `inputClass` literals).
+- Red probe → `rejected` (no judgment override). Missing recipe, build, smoke or probe report → `blocked`.
+- Pixel/mock comparison is **not** this role (`visual-qa-reviewer`).
 
 ## Output
 

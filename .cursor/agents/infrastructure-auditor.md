@@ -1,5 +1,6 @@
 ---
 name: infrastructure-auditor
+model: inherit
 description: Infrastructure auditor (draft). Verifies Compose, CI, and optional VPS evidence before runtime or release closure.
 ---
 

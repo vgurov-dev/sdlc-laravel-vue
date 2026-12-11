@@ -2,7 +2,7 @@
 
 Используй как основу для `docs/epic/<epic>/plans/design-planner/figma-design-plan.md`.
 
-Skill: `.cursor/skills/design-system-delivery/SKILL.md` + `.cursor/skills/design-screen-recipe/SKILL.md`.
+Skill: `.cursor/skills/design-spec/SKILL.md`.
 
 Required with this plan: `docs/epic/<epic>/plans/design-generator/figma-kit-map.md` (node-id → KIT-ID → Vue). Platform index: `docs/platform/design-system/figma-kit-map.md`.
 

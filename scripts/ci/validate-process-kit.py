@@ -80,6 +80,30 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/process/token-budget.json",
     "docs/epic/README.md",
     "docs/epic/INDEX.md",
+    # Stage 1 — UI probes, acceptance, requirements coverage, data spec, model routing
+    "scripts/ci/ui-static-lint.py",
+    "scripts/ci/test_ui_static_lint.py",
+    "scripts/ci/ui-probes-selftest.sh",
+    "templates/laravel-app/tests/ui-probes/probes.ts",
+    "templates/laravel-app/tests/ui-probes/ui-probes.spec.ts",
+    "scripts/ci/validate-requirements-coverage.py",
+    "scripts/ci/validate-acceptance.py",
+    "scripts/ci/src-inventory.py",
+    "scripts/ci/test_requirements_acceptance.py",
+    "scripts/ci/validate-data-spec.py",
+    "scripts/ci/test_validate_data_spec.py",
+    "scripts/ci/check-model-routing.py",
+    "scripts/ci/test_check_model_routing.py",
+    "docs/process/acceptance.md",
+    "docs/process/data-spec.md",
+    "docs/process/schemas/data-spec.schema.json",
+    "docs/process/model-routing.md",
+    "docs/process/model-routing.yaml",
+    "docs/templates/data-spec.yaml",
+    "docs/templates/arch/README.md",
+    ".cursor/skills/acceptance-verification/SKILL.md",
+    ".cursor/skills/data-spec-contract/SKILL.md",
+    ".cursor/skills/ui-probes/SKILL.md",
 )
 
 SELF_TESTS: tuple[str, ...] = (
@@ -88,6 +112,11 @@ SELF_TESTS: tuple[str, ...] = (
     "scripts/ci/test_validate_audit_reports.py",
     "scripts/ci/test_next_wave.py",
     "scripts/ci/test_sdlc_hooks.py",
+    "scripts/ci/test_ui_static_lint.py",
+    "scripts/ci/test_requirements_acceptance.py",
+    "scripts/ci/test_validate_data_spec.py",
+    "scripts/ci/test_check_model_routing.py",
+    "scripts/ci/test_validate_traceability.py",
 )
 
 

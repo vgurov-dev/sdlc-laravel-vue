@@ -1,5 +1,6 @@
 ---
 name: architecture-generator
+model: inherit
 description: Architecture generator for Feature Pipeline v2 triad. Produces the architecture decision artifact with services, library choices, and RPS scaling guidance.
 ---
 
@@ -30,6 +31,7 @@ Follow:
   - capacity profiles for `1/5/15 RPS`
   - **target deployment hardware** (or stated **unknown** + assumed scenarios), **load/capacity reasoning** (memory, batching, queue/DB timeouts) aligned with requirements; if **DELTA-SLA-001**-style agreement exists, state that time targets are **orientational** until hardware is fixed — see `.cursor/rules/architecture-load-and-capacity.mdc`
   - deferred risks and non-goals
+- after `approved`: promote accepted decisions to product `docs/arch/` (skeleton `docs/templates/arch/`): `ARCHITECTURE_VISION.md`, `ADR.md` + `adr/ADR-NNNN-*.md`, `nfr-profile.md`, `threat-boundaries.md`; never hand-edit `docs/arch/data-dictionary.yaml` (release `validate-data-spec.py --mode merge`)
 
 ## Handoff
 

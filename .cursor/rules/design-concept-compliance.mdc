@@ -1,5 +1,5 @@
 ---
-description: Design concept compliance — canon paths of the project design system (adjust paths to your repo)
+description: Design concept compliance for Vue/Inertia and Filament UI — SSOT order, citation budget, Ui* only, data-ui ids, tokens only (adjust paths to your repo)
 globs:
   - src/resources/js/**
   - src/resources/css/**
@@ -9,20 +9,26 @@ globs:
 
 # Design concept compliance
 
-> **Kit note:** пути `docs/platform/design-system/**` и `docs/epic/shared/ux-ui/**` — каркас. Создайте их в проекте (design system / concept / recipes) или поправьте пути в правиле и skills `design-*`. Если в проекте нет Vue UI с design system — удалите правило.
+> Kit note: `docs/platform/design-system/**` and `docs/epic/shared/ux-ui/**` are a skeleton — create them or adjust paths. No Vue design system in the project → delete this rule.
 
-**Start:** `docs/platform/design-system/READ_INDEX.md`
+**Start:** `docs/platform/design-system/READ_INDEX.md` (do not open every SSOT file).
 
-**Global visual SSOT (triad):** `docs/epic/shared/ux-ui/design-concept.md`  
-**Surface catalog:** `docs/platform/design-system/concept/design-concept.md`  
-**Recipes:** `docs/platform/design-system/recipes/`  
-**Handbook:** `docs/platform/design-system/concept/design-concept-handbook.md`  
-**Epic behavior:** `docs/epic/<epic>/plans/design-generator/design-spec-no-figma.md`  
-**Epic recipe:** `docs/epic/<epic>/plans/design-generator/screen-recipe.md`
+| Wins on | Source |
+| --- | --- |
+| data shape / props | `plans/contracts-generator/` |
+| tokens, tone, P0 visuals | `docs/epic/shared/ux-ui/design-concept.md` |
+| which `Ui*` to mount | `docs/platform/design-system/recipes/` + epic `plans/design-generator/screen-recipe.md` |
+| regions / behavior | epic `plans/design-generator/design-spec-no-figma.md` |
 
-**Citation budget (new UI):** RECIPE-ID + KIT-ID + one handbook §3 concept §. Do not paste token tables.
+Conflict → PO. Do not cite concept copies inside epic folders.
 
-Before coding: READ_INDEX → handbook §3 one row → recipes → epic spec + screen-recipe.  
-Before PR: handbook §6 + citation budget. New controls = `Components/UI/*`.
+**Before coding:** READ_INDEX → handbook §3 one row → recipe row → epic spec.
+**New UI must:**
+- mount `Components/UI/*` (`Ui*`), not raw styled HTML; no new `inputClass` strings;
+- render the recipe UI-ID as `data-ui="…"` on each P0 region/element;
+- use design tokens only — no raw hex/rgb, no arbitrary `[..px]`/`[#..]` Tailwind values outside token files (`scripts/ci/ui-static-lint.py` blocks it);
+- one `<h1>` per page, no skipped heading levels (lint + `ui-probes`);
+- Filament: panel `primary` = brand token, not the framework default.
 
-Skill: `.cursor/skills/design-concept-compliance/SKILL.md`
+**Before PR:** citation budget = RECIPE-ID + KIT-ID + one handbook §3 §; `python3 scripts/ci/ui-static-lint.py --changed origin/dev` green.
+Skills: `design-spec`, `ui-probes`, `ui-states`.

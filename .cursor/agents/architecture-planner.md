@@ -1,5 +1,6 @@
 ---
 name: architecture-planner
+model: inherit
 description: Architecture planner for Feature Pipeline v2 triad. Defines architecture options, service boundaries, dependency decisions, and capacity analysis approach.
 ---
 
