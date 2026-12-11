@@ -59,7 +59,7 @@ STATUS_ALIASES = {
 # scope_overrides keys that are DoD flags, not auditor stages.
 SCOPE_FLAG_KEYS = frozenset({"browser_smoke", "qa_plan", "visual_qa", "browser_smoke_waiver"})
 PIPELINE_NOT_STARTED = frozenset({"planned", "draft", "archived"})
-# Not product epics — shared specs, archive snapshots, index files (docs/epic/README.md)
+# Not product epics — shared specs, archive snapshots, index files (README.md / INDEX.md under docs/epic)
 NON_EPIC_SLUGS = frozenset({"archive", "shared"})
 STAGE_DONE = re.compile(
     r"^\S+\s+\|\s*stage_done\s*\|\s*([^|]+?)\s*\|\s*(.*)$",

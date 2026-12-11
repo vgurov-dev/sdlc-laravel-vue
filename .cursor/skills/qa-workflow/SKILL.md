@@ -23,8 +23,8 @@ Use this skill when the user asks to:
 
 - Do not change application code in `src/**` unless the user explicitly allows it.
 - Focus on testing documentation and test design only.
-- Use requirements/spec documentation as the source of truth — **`docs/epic/<epic>/traceability/`** (`docs/process/traceability.md`).
-- **Docs-first:** no impl PR until epic traceability docs merged to `dev`; developers: `docs/process/handoff-to-dev.md`.
+- Use requirements/spec documentation as the source of truth — **`docs/epic/<epic>/traceability/`** (`docs/process/docflow.md`).
+- **Docs-first:** no impl PR until epic traceability docs merged to `dev`; developers: `docs/process/pipeline.md`.
 - **Primary execution:** **Cursor environment** (Cloud Agents / Cursor env for this repo) on the **PR branch**. Run PHPUnit (`src/tests`) and approved Playwright smoke as specified by the epic QA plan. Bring Compose up in that environment. **Forbidden:** skip because compose is already up on a shared stand/VPS.
 - **Search-engine evidence (when the project has one):** if the plan touches search, index query grammar, or index schema — run `<ensure-search-script>` **before** collecting pass/fail evidence. A plain reindex does not wipe a stale index volume. Rule: `.cursor/rules/search-index-full-rebuild.mdc`. Owner for this gate in Cursor = **QA/testing** (runtime preflight shares when search is in scope; deploy owns the canonical wipe on the remote stand).
 - **QA run evidence (mandatory):** epic QA report **and** a PR comment or PR body section must include environment name, git SHA, commands run, pass/fail counts or log excerpt. Informal «прогнали на стенде» is **not** evidence. Without the pack, `qa-auditor` → `blocked` / `rejected`.
@@ -33,7 +33,7 @@ Use this skill when the user asks to:
 - **CI:** GitHub Actions does **not** require Playwright E2E (PHPUnit `unit`/`integration` only — `src/tests/Unit/` + `src/tests/Feature/`). **CI-optional ≠ DoD-optional.**
 - **`browser_smoke` fail-closed:** Playwright `SM-*` / `tests/smoke/<epic>/` is governed by `scope_overrides.browser_smoke` (default **required** on `standard`/`critical` when any user-visible UI — Filament **or** Vue — is in the wave). **`frontend: skipped` means Vue triad N/A only — never treat it as an SM off-ramp.** Filament admin UI is backend-delivered and still needs browser smoke. Skip SM only with `browser_smoke: skipped` + explicit PO ok + matrix waiver.
 - **Profile:** read `project-profile.yaml` — if `qa.testops: none`, skip TestOps/MCP/ReportPortal requirements (use `qa-workflow` when `lane: bootstrap`). If `reportportal`, follow TestOps docs below.
-- **TestOps (when `qa.testops` ≠ none):** read `docs/testops/TESTING_STRATEGY.md`, `docs/testops/README.md`, **`docs/process/traceability.md`**, and **`docs/testops/PLAYWRIGHT_MCP.md`** before planning smoke/E2E work.
+- **TestOps (when `qa.testops` ≠ none):** read `docs/testops/TESTING_STRATEGY.md`, `docs/testops/README.md`, **`docs/process/docflow.md`**, and **`scripts/dev/playwright-mcp.sh`** before planning smoke/E2E work.
 - **Playwright MCP self-check (mandatory for human testers and qa-* agents doing browser work):** each tester must **independently** verify Playwright MCP connects in Cursor (health `/up`, login snapshot probe). Run `bash scripts/testops/playwright-mcp.sh` for config hints. Record pass/fail in PR comment or `audit-notes.md`. **Blocked** for TestOps sign-off if self-check not evidenced.
 - **Smoke specs** live at `docs/testops/smoke-specs/<epic>.md` (from `SMOKE_SPEC_TEMPLATE.md`). **qa-auditor** must approve before `qa-generator` writes Playwright tests under `tests/smoke/<epic>/`.
 - Without approved smoke spec: **stop** and post a PR comment that the change **cannot be accepted** for TestOps sign-off.
@@ -187,5 +187,4 @@ When one search client/service is shared by the **public search** and an **admin
 ### References
 
 - `docs/process/config.yaml` — lane `bootstrap`, `order_overrides`, lane-scoped `hard_gates`
-- `docs/process/drafts/process-reusability.md` — R1, Decisions Q4 (when present on branch)
-- `docs/process/drafts/process-kit-manifest.md` — чеклист PR-5 (when present)
+- `docs/process/process-kit-manifest.md` — чеклист PR-5

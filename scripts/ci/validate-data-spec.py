@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """validate-data-spec — требование → концепт данных → поле контракта → колонка БД → копии → тесты (fail-closed).
 
-Data spec эпика: docs/epic/<epic>/traceability/data-spec.yaml (шаблон docs/templates/data-spec.yaml,
+Data spec эпика: docs/epic/<epic>/traceability/data-spec.yaml (шаблон docs/templates/module/data-spec.yaml,
 схема docs/process/schemas/data-spec.schema.json, процесс docs/process/data-spec.md).
 
 Режимы:
@@ -57,7 +57,7 @@ DC_RE = re.compile(r"^DC-[A-Z0-9][A-Z0-9-]*$")
 COL_REF_RE = re.compile(r"^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$")
 KINDS = ("column", "derived", "external")
 SYNCS = ("event", "job", "trigger", "on_read")
-TOP_KEYS = {"version", "epic", "non_data_fr", "non_data_columns", "concepts"}
+TOP_KEYS = {"version", "epic", "module", "non_data_fr", "non_data_columns", "concepts"}  # module — docflow v2
 CONCEPT_KEYS = {"id", "fr", "meaning", "owner", "contract", "readers", "forbid_literals", "allow_in", "tests",
                 "behavior_test", "supersedes", "copies"}
 OWNER_KEYS = {"kind", "ref", "type", "constraints", "generated", "derived_from", "formula", "source"}
@@ -127,8 +127,8 @@ def validate_plan(epic_dir: Path, spec: dict, *, tests_in_code: set[str] | None 
     cov = _coverage()
     if spec.get("version") != 1:
         errs.append("DS1: version должен быть 1")
-    if not spec.get("epic"):
-        errs.append("DS1: нет epic")
+    if not (spec.get("epic") or spec.get("module")):
+        errs.append("DS1: нет epic (или module для docflow v2)")
     for k in sorted(set(spec) - TOP_KEYS):
         errs.append(f"DS1: неизвестный ключ {k} (схема docs/process/schemas/data-spec.schema.json)")
     concepts = spec.get("concepts")
@@ -350,7 +350,7 @@ def merge(root: Path, spec: dict) -> tuple[dict, list[str]]:
     entries = data.get("concepts") or []
     by_id = {e.get("id"): e for e in entries if isinstance(e, dict)}
     errs: list[str] = []
-    epic = spec.get("epic")
+    epic = spec.get("epic") or spec.get("module")
     for c in as_list(spec.get("concepts")):
         if not isinstance(c, dict):
             continue

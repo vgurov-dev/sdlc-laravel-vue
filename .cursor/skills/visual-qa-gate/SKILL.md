@@ -36,7 +36,7 @@ For each P0 surface compare pairs **stand screenshot ↔ mock/recipe** keyed by 
 
 ## Admin panel (Filament) addendum
 
-Pick one etalon list. Live: Title Case headers vs siblings, header∥cell first-glyph Δ ≤ 2px, short badges one line, tables not chewed (the `tables` probe + project helper), one font/size per header row (`docs/process/admin-panel-screens.md` ADM-TYPE / ADM-CMS-LIST: two CMS lists + one sibling on the same verdict).
+Pick one etalon list. Live: Title Case headers vs siblings, header∥cell first-glyph Δ ≤ 2px, short badges one line, tables not chewed (the `tables` probe + project helper), one font/size per header row (`.cursor/skills/filament-livewire-patterns/SKILL.md` ADM-TYPE / ADM-CMS-LIST: two CMS lists + one sibling on the same verdict).
 
 ## Verdict
 
@@ -48,4 +48,4 @@ Pick one etalon list. Live: Title Case headers vs siblings, header∥cell first-
 | green | ok | ≤3 NB, no P0 | `minor_drift` |
 | green | ok | all match | `consistent` |
 
-Template: `docs/templates/qa-planner/visual-verdict.md`. Never patch Vue to make the verdict green.
+Template: `docs/templates/module/increments/001/verdicts.yaml`. Never patch Vue to make the verdict green.

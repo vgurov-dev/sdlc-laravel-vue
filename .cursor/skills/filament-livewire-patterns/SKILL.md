@@ -51,3 +51,15 @@ Use when creating or changing Filament resources, pages, tables, actions, widget
 - `rg -n "livewire-tmp|query\(\)->(count|delete|update)\(" app/Filament` has no unreviewed hits.
 - Feature test: call the action as an unauthorized user via `Livewire::test(...)->callAction(...)->assertForbidden()`; assert `DB::enableQueryLog()` count is constant for 1 vs 50 rows.
 - `vendor/bin/phpstan analyse` and `vendor/bin/pint --test` pass.
+
+## Admin screen rules (ADM-*)
+
+Apply to any change in `app/Filament/**`, the panel provider, admin theme or admin Livewire views — even when the Vue frontend is out of scope.
+
+- **ADM-LIFE redirects:** archive from live card → archive view; restore → live edit; force-delete → archive index; wrong password → stay; cancel → previous admin URL or index. Tests assert the redirect URL, not just success/toast.
+- **ADM-SEC destructive actions:** archive/restore/wipe require the staff password + privileged role; tests for wrong password (stays) and unauthorized role (hidden/403).
+- **ADM-SORT:** 1:1 attribute / `belongsTo` columns sortable; stacked cells, aggregates, JSON, computed — not sortable.
+- **ADM-CARD:** view and edit share header actions (same order/labels); extras only Edit (view), Save/Restore (edit); one brand primary per mode.
+- **ADM-TYPE / ADM-CHROME:** one font family and type scale from the design system; `tabular-nums` for numbers; Title Case headers; tables fit or scroll (no chewed columns, no overlapping cells); every text column in `table-fixed` wraps.
+- **ADM-CMS-LIST:** sibling content resources share one list chrome helper, date format, title wrap and icon actions — start a new resource from an existing one.
+- Auditors: backend (LIFE/SEC), design + visual-qa (CHROME/TYPE/CMS-LIST), qa (redirect + sort tests, admin smoke).

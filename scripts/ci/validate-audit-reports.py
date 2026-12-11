@@ -4,7 +4,7 @@
 Дополняет validate-pipeline-auditors.py (тот проверяет *наличие* файла и порядок гейтов), а этот —
 *содержание*: вердикт approved без конкретных доказательств — ошибка.
 
-Правила (по шаблону docs/process/templates/audit-notes.md):
+Правила (по шаблону scripts/ci/fixtures/legacy-audit-notes.md):
   A1  заголовок `**Verdict:**` — ровно approved|rejected|blocked, совпадает с последним
       `stage_done | <domain>-auditor | verdict=…` в events.log и с `handoff.verdict`;
   A2  нет оставшихся плейсхолдеров шаблона (`<epic>`, `<domain>`, `<ISO-8601`, `pass / fail / n/a`);

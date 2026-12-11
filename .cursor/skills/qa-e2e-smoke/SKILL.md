@@ -24,7 +24,7 @@ Before writing E2E tests, confirm all of the following:
 - **Approved epic smoke spec** at `docs/testops/smoke-specs/<epic>.md` with **qa-auditor** sign-off (PR comment + doc header).
 - **Approved stack (project):** Playwright — smoke `tests/smoke/<epic>/` (`@layer:smoke`); regression `tests/e2e/<epic>/` (`@layer:e2e-regression`).
 - **Execution:** primary run in the **Cursor environment** on the PR branch (`make smoke` / `./scripts/testops/smoke-all.sh` against compose **in that env**). Shared VPS via `SMOKE_BASE_URL` is **optional extra**, never a substitute. Results may go to a local test-report service (e.g. ReportPortal, project `<project>`). **No E2E in GitHub Actions CI.** Attach **QA run evidence** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR — otherwise `qa-auditor` → `blocked`.
-- **Playwright MCP (exploratory):** default **Docker** (`make testops-cursor-ready`, `.cursor/mcp.json` → `:8931`). Host headed mode: `playwright-mcp.sh --host`. Each tester completes **mandatory self-check** in `docs/testops/PLAYWRIGHT_MCP.md`.
+- **Playwright MCP (exploratory):** default **Docker** (`make testops-cursor-ready`, `.cursor/mcp.json` → `:8931`). Host headed mode: `playwright-mcp.sh --host`. Each tester completes **mandatory self-check** in `scripts/dev/playwright-mcp.sh`.
 
 If any item is missing: **`blocked`** — comment on the PR that it **cannot be accepted** for TestOps sign-off. Do not invent stack/layout or write tests without approval.
 
@@ -66,8 +66,8 @@ If any item is missing: **`blocked`** — comment on the PR that it **cannot be 
 ### TestOps references (optional — create these docs if you adopt TestOps)
 
 - Strategy: `docs/testops/TESTING_STRATEGY.md`
-- Local runbook: `docs/testops/LOCAL_DEV.md`
-- **Playwright MCP (mandatory tester self-check):** `docs/testops/PLAYWRIGHT_MCP.md` — `scripts/testops/playwright-mcp.sh`
+- Local runbook: `docs/testops/README.md`
+- **Playwright MCP (mandatory tester self-check):** `scripts/dev/playwright-mcp.sh`
 - Smoke spec template: `docs/testops/SMOKE_SPEC_TEMPLATE.md`
 - Compose overlay: `docker-compose.testops.yml` + `.env.testops`
 
@@ -94,7 +94,7 @@ Use when validating that recent changes did not break critical user flows, espec
 - Prefer tests with low fixture complexity and high defect-detection value.
 - Reuse existing stable tests before adding new broad suites.
 - CMS-parity KEEP: rich-HTML admin fields painted on public pages get a Playwright `SM-*` row; the PHPUnit parity test (`IT-<EPIC>-CMS-PARITY`) is the CI lock because Playwright is not in GitHub Actions.
-- **Testers:** before expanding or signing off smoke, confirm **Playwright MCP self-check** (`docs/testops/PLAYWRIGHT_MCP.md`) on your workstation when browser exploration is part of the pack review.
+- **Testers:** before expanding or signing off smoke, confirm **Playwright MCP self-check** (`scripts/dev/playwright-mcp.sh`) on your workstation when browser exploration is part of the pack review.
 
 ### Acceptable / Unacceptable examples
 

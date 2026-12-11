@@ -5,82 +5,280 @@
   "description": "Requirement → data concept → owner (DB column | derived | external) → contract field → readers → copies → tests. Semantic rules (FR completeness, single owner, parity tests, code checks) are enforced by scripts/ci/validate-data-spec.py.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "epic", "concepts"],
+  "required": [
+    "version",
+    "concepts"
+  ],
   "properties": {
-    "version": {"const": 1},
-    "epic": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+    "version": {
+      "const": 1
+    },
+    "epic": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1,
+      "description": "docflow v2: module slug (docs/modules/<module>/data-spec.yaml); alias of epic"
+    },
     "non_data_fr": {
       "type": "object",
-      "propertyNames": {"pattern": "^FR-\\d+(\\.\\d+)*$"},
-      "additionalProperties": {"type": "string", "minLength": 1}
+      "propertyNames": {
+        "pattern": "^FR-\\d+(\\.\\d+)*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "non_data_columns": {
       "type": "object",
-      "propertyNames": {"pattern": "^[a-z_][a-z0-9_]*\\.[a-z_][a-z0-9_]*$"},
-      "additionalProperties": {"type": "string", "minLength": 1}
+      "propertyNames": {
+        "pattern": "^[a-z_][a-z0-9_]*\\.[a-z_][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     },
-    "concepts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/concept"}}
+    "concepts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/concept"
+      }
+    }
   },
   "$defs": {
-    "testId": {"type": "string", "minLength": 1},
+    "testId": {
+      "type": "string",
+      "minLength": 1
+    },
     "concept": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "fr", "meaning", "owner"],
+      "required": [
+        "id",
+        "fr",
+        "meaning",
+        "owner"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^DC-[A-Z0-9][A-Z0-9-]*$"},
-        "fr": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^FR-\\d+(\\.\\d+)*$"}},
-        "meaning": {"type": "string", "minLength": 1},
-        "owner": {"$ref": "#/$defs/owner"},
+        "id": {
+          "type": "string",
+          "pattern": "^DC-[A-Z0-9][A-Z0-9-]*$"
+        },
+        "fr": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^FR-\\d+(\\.\\d+)*$"
+          }
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
         "contract": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["file", "field"],
-            "properties": {"file": {"type": "string"}, "field": {"type": "string"}}
+            "required": [
+              "file",
+              "field"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              }
+            }
           }
         },
-        "readers": {"type": "array", "items": {"type": "string"}},
-        "forbid_literals": {"type": "array", "items": {"type": "string"}},
-        "allow_in": {"type": "array", "items": {"type": "string"}},
-        "tests": {"type": "array", "items": {"$ref": "#/$defs/testId"}},
-        "behavior_test": {"$ref": "#/$defs/testId"},
-        "supersedes": {"type": "string", "pattern": "^DC-[A-Z0-9][A-Z0-9-]*$"},
-        "copies": {"type": "array", "items": {"$ref": "#/$defs/copy"}}
+        "readers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbid_literals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allow_in": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testId"
+          }
+        },
+        "behavior_test": {
+          "$ref": "#/$defs/testId"
+        },
+        "supersedes": {
+          "type": "string",
+          "pattern": "^DC-[A-Z0-9][A-Z0-9-]*$"
+        },
+        "copies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/copy"
+          }
+        }
       }
     },
     "owner": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind"],
+      "required": [
+        "kind"
+      ],
       "properties": {
-        "kind": {"enum": ["column", "derived", "external"]},
-        "ref": {"type": "string"},
-        "type": {"type": "string"},
-        "constraints": {"type": "array", "items": {"type": "string"}},
-        "generated": {"type": "boolean"},
-        "derived_from": {"type": "array", "items": {"type": "string", "pattern": "^DC-[A-Z0-9][A-Z0-9-]*$"}},
-        "formula": {"type": "string"},
-        "source": {"type": "string"}
+        "kind": {
+          "enum": [
+            "column",
+            "derived",
+            "external"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "generated": {
+          "type": "boolean"
+        },
+        "derived_from": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^DC-[A-Z0-9][A-Z0-9-]*$"
+          }
+        },
+        "formula": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
       },
       "allOf": [
-        {"if": {"properties": {"kind": {"const": "column"}}}, "then": {"required": ["ref", "type"], "properties": {"ref": {"pattern": "^[a-z_][a-z0-9_]*\\.[a-z_][a-z0-9_]*$"}}}},
-        {"if": {"properties": {"kind": {"const": "derived"}}}, "then": {"required": ["derived_from"]}},
-        {"if": {"properties": {"kind": {"const": "external"}}}, "then": {"required": ["source"]}}
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "column"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ref",
+              "type"
+            ],
+            "properties": {
+              "ref": {
+                "pattern": "^[a-z_][a-z0-9_]*\\.[a-z_][a-z0-9_]*$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "derived"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "derived_from"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "external"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
+          }
+        }
       ]
     },
     "copy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["store", "ref", "sync", "parity_test"],
+      "required": [
+        "store",
+        "ref",
+        "sync",
+        "parity_test"
+      ],
       "properties": {
-        "store": {"type": "string"},
-        "ref": {"type": "string"},
-        "sync": {"enum": ["event", "job", "trigger", "on_read"]},
-        "refresh_required": {"type": "boolean"},
-        "parity_test": {"$ref": "#/$defs/testId"}
+        "store": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "sync": {
+          "enum": [
+            "event",
+            "job",
+            "trigger",
+            "on_read"
+          ]
+        },
+        "refresh_required": {
+          "type": "boolean"
+        },
+        "parity_test": {
+          "$ref": "#/$defs/testId"
+        }
       }
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "epic"
+      ]
+    },
+    {
+      "required": [
+        "module"
+      ]
+    }
+  ]
 }

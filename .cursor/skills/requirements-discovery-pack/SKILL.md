@@ -74,4 +74,4 @@ Use `blocked` for missing source authority or unresolved blocking decisions. Use
 
 ## Template
 
-`docs/templates/requirements-planner/context.md` (copy to `docs/epic/<epic>/CONTEXT.md`). Pair with `requirements-architecture-management` (UC/BR/FR/NFR) — CONTEXT.md is the discovery baseline, requirements are the normative output.
+`docs/templates/module/spec.yaml` (the discovery baseline goes into the module `spec.yaml` / increment `brief.md`). Pair with `requirements-architecture-management` (UC/BR/FR/NFR) — CONTEXT.md is the discovery baseline, requirements are the normative output.

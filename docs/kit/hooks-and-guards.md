@@ -100,7 +100,7 @@ python3 .cursor/scripts/next-wave.py --self-test
 
 ## 8. Токены
 
-`python3 scripts/ci/token-baseline.py --write` обновляет `docs/process/token-baseline.md` (always-on контекст: always-правила + каталог агентов + каталог навыков + `AGENTS.md`; таблицы по каждому правилу/агенту/навыку). `--check` в CI печатает `::warning::` при превышении `docs/process/token-budget.json` или устаревшем baseline (не блокирует; `--strict` — блокирует). Оценщик — эвристика `ASCII/4 + не-ASCII/2` или `tiktoken`, если доступен офлайн. Любой PR, меняющий правила/агентов/навыки, должен перегенерировать baseline.
+`python3 scripts/ci/token-baseline.py --write` обновляет `docs/kit/token-baseline.md` (always-on контекст: always-правила + каталог агентов + каталог навыков + `AGENTS.md`; таблицы по каждому правилу/агенту/навыку). `--check` в CI печатает `::warning::` при превышении `docs/process/token-budget.json` или устаревшем baseline (не блокирует; `--strict` — блокирует). Оценщик — эвристика `ASCII/4 + не-ASCII/2` или `tiktoken`, если доступен офлайн. Любой PR, меняющий правила/агентов/навыки, должен перегенерировать baseline.
 
 ## 9. Как проверить в реальном cloud agent (однократно)
 

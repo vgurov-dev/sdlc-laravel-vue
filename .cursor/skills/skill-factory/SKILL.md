@@ -64,7 +64,7 @@ When adapting an allowlisted skill: **port patterns**, do not paste verbatim if 
 | Skill map | `docs/process/rules.md` |
 | Optional dispatch | `docs/process/config.yaml` → `orchestrator_optional_roles` |
 | Activation blurb | `AGENTS.md` → Skills Activation |
-| Retro | `docs/platform/plans/skill-factory/retro-<epic>-<YYYY-MM-DD>.md` from `docs/templates/skill-factory/retro.md` |
+| Retro | `docs/platform/plans/skill-factory/retro-<epic>-<YYYY-MM-DD>.md` (what failed, which skill/rule changes, evidence) |
 
 ## Retro after a cycle
 

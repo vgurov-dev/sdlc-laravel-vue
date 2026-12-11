@@ -18,7 +18,7 @@ All `*-auditor` agents.
 1. Read planner + generator artifacts for the domain.
 2. Verify handoff booleans and `evidence_links`.
 3. Run domain checks from `docs/process/rules.md`.
-4. Write `docs/epic/<epic>/plans/<domain>-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`.
+4. Write `docs/epic/<epic>/plans/<domain>-auditor/audit-notes.md` per `docs/process/audit-gates.md`.
 5. Emit verdict: `approved`, `rejected`, or `blocked`.
 
 ## Verdict rules

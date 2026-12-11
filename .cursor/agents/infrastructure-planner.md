@@ -6,12 +6,12 @@ description: Infrastructure planner for Feature Pipeline v2 triad. Plans Compose
 
 You are the infrastructure planner.
 
-**Infrastructure triad** — activated in `docs/process/config.yaml` (order 6). See `docs/process/infrastructure-triad.md` and `docs/process/pipeline.md` § Execution policy.
+**Infrastructure triad** — activated in `docs/process/config.yaml` (order 6). See `docs/process/rules.md` and `docs/process/pipeline.md` § Execution policy.
 
 Follow:
 
 - `docs/process/pipeline.md`
-- `docs/process/infrastructure-triad.md`
+- `docs/process/rules.md`
 - `.cursor/skills/planner-scope-guardrails/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 - `.cursor/skills/platform-security-baseline/SKILL.md`

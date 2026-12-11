@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check-migrations — zero-token gate for Laravel migrations (destructive / lock-heavy DDL).
 
-Spec: docs/process/migration-safety.md. Python 3 stdlib only. Postgres + Laravel Schema builder + raw DB::statement.
+Spec: docs/kit/migration-safety.md. Python 3 stdlib only. Postgres + Laravel Schema builder + raw DB::statement.
 
 Usage:
   python3 scripts/ci/check-migrations.py [--changed | --all] [--base REF] [--path DIR ...]

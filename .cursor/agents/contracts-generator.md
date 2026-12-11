@@ -17,7 +17,7 @@ Follow:
 ## Outputs
 
 - artifacts in `plans/contracts-generator/`
-- `docs/epic/<epic>/traceability/data-spec.yaml` (template `docs/templates/data-spec.yaml`); `python3 scripts/ci/validate-data-spec.py --epic <epic> --mode plan` exit 0 before handoff
+- `docs/epic/<epic>/traceability/data-spec.yaml` (template `docs/templates/module/data-spec.yaml`); `python3 scripts/ci/validate-data-spec.py --epic <epic> --mode plan` exit 0 before handoff
 - explicit contract evidence links
 
 ## Handoff

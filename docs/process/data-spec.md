@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `docs/epic/<epic>/traceability/data-spec.yaml` | contracts-generator | contracts-auditor (`--mode plan`), backend-auditor и qa (`--mode impl`) |
 | `docs/arch/data-dictionary.yaml` | release (`--mode merge`) | CI (`--mode merge --check`) |
-| шаблон `docs/templates/data-spec.yaml` | kit | — |
+| шаблон `docs/templates/module/data-spec.yaml` | kit | — |
 | схема `docs/process/schemas/data-spec.schema.json` | kit | `test_validate_data_spec.py` сверяет ключи схемы и валидатора |
 
 ## 3. Модель

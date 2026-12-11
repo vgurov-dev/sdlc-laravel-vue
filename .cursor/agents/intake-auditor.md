@@ -23,7 +23,7 @@ Follow:
 
 ## Output
 
-`docs/epic/<epic>/plans/intake-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/epic/<epic>/plans/intake-auditor/audit-notes.md` per `docs/process/audit-gates.md`
 
 ## Handoff
 

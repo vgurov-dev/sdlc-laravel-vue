@@ -1,5 +1,5 @@
 # gitleaks: конфигурация сканирования секретов (CI: .github/workflows/reusable-gitleaks.yml,
-# локально: pre-commit, см. docs/process/hooks-and-guards.md).
+# локально: pre-commit, см. docs/kit/hooks-and-guards.md).
 # Расширяем штатный набор правил и добавляем allowlist ТОЛЬКО для заведомых плейсхолдеров.
 title = "sdlc-laravel-vue gitleaks"
 

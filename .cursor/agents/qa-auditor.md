@@ -9,11 +9,11 @@ You are the QA auditor.
 Follow:
 
 - `docs/process/pipeline.md`
-- `docs/process/traceability.md`
+- `docs/process/docflow.md`
 - `docs/process/rules.md`
 - `docs/testops/TESTING_STRATEGY.md`
 - `docs/testops/README.md`
-- `docs/testops/PLAYWRIGHT_MCP.md` — MCP exploratory only; not RP evidence
+- `scripts/dev/playwright-mcp.sh` — MCP exploratory only; not RP evidence
 - `.cursor/skills/auditor-fail-closed/SKILL.md`
 - `.cursor/skills/qa-workflow/SKILL.md`
 - `.cursor/skills/qa-automated-tests/SKILL.md`
@@ -33,7 +33,7 @@ Informal **PASS** / **FAIL** in older TestOps prose maps to pipeline verdicts: *
 
 ## Test ID gate
 
-SSOT: `docs/process/traceability.md` §2–§4 and `docs/process/glossary.md`.
+SSOT: `docs/process/docflow.md` and `docs/process/glossary.md`.
 
 - **Reject** plans that introduce `SMK-*`, `FT-*`, `TC-001`, `MS-*`, or `GAP-Q-*` as *new preferred* forms.
 - **Legacy rows OK** until a migration PR (legacy `FT-*` / `SMK-*` ids, if the project has any).
@@ -42,7 +42,7 @@ SSOT: `docs/process/traceability.md` §2–§4 and `docs/process/glossary.md`.
 
 ## Layer-name gate
 
-SSOT: `docs/process/traceability.md` §4 — PHPUnit process layer is **`integration`** (`@layer:integration`), path `src/tests/Feature/`. **`feature` is a deprecated alias**, not a second layer.
+SSOT: `docs/process/docflow.md` — PHPUnit process layer is **`integration`** (`@layer:integration`), path `src/tests/Feature/`. **`feature` is a deprecated alias**, not a second layer.
 
 - **Reject** new plans/tags that treat `feature` as an equal/preferred layer name or mint `@layer:feature`.
 - **Legacy OK:** living matrix `layer: feature` until a migration PR (`layer: feature` → `integration`, `FT-*` → `IT-*`, `SMK-*` → `SM-*`).
@@ -63,7 +63,7 @@ Same rules for `docs/testops/e2e-regression-specs/<epic>.md` and `tests/e2e/<epi
 
 ## Playwright MCP gate (exploratory)
 
-When browser exploration is used: each tester completes **`PLAYWRIGHT_MCP.md` §2** self-check; record in audit notes. MCP does **not** replace missing automated matrix rows.
+When browser exploration is used: each tester completes **Playwright MCP self-check** (`scripts/dev/playwright-mcp.sh`); record in audit notes. MCP does **not** replace missing automated matrix rows.
 
 ## Checks
 
@@ -81,7 +81,7 @@ When browser exploration is used: each tester completes **`PLAYWRIGHT_MCP.md` §
 
 ## Output
 
-`docs/epic/<epic>/plans/qa-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/epic/<epic>/plans/qa-auditor/audit-notes.md` per `docs/process/audit-gates.md`
 
 ## Handoff
 

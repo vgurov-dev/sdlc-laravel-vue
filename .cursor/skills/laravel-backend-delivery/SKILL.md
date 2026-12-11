@@ -25,7 +25,7 @@ description: Deliver Laravel backend features from agreed plans only. Use when i
    - files to change/create;
    - risks and assumptions;
    - test strategy;
-   - **Bruno section (always):** every plan at `docs/epic/<epic>/plans/backend-planner/` must list HTTP handles to sync in `api/bruno/` (`.bru` + README row), or an explicit `n/a — HTTP handles not in scope`. Template: `docs/templates/backend-planner/backend-plan.md`. Do not drop the section.
+   - **Bruno section (always):** every plan at `docs/epic/<epic>/plans/backend-planner/` must list HTTP handles to sync in `api/bruno/` (`.bru` + README row), or an explicit `n/a — HTTP handles not in scope`. Template: `docs/templates/module/increments/001/brief.md`. Do not drop the section.
 4. If anything is unclear during planning, ask clarifying questions before coding.
 5. Only after plan alignment with user, implement backend code.
 

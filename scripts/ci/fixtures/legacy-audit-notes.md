@@ -21,7 +21,7 @@
 
 ## QA run evidence (`qa-auditor`)
 
-Primary execution: **Cursor environment** on the PR branch (`docs/process/pipeline.md` § QA execution). Shared VPS / staging compose is extra, never a substitute. Informal «прогнали на стенде» is **not** evidence.
+Primary execution: **Cursor environment** on the PR branch (`docs/process/pipeline.md` § QA). Shared VPS / staging compose is extra, never a substitute. Informal «прогнали на стенде» is **not** evidence.
 
 | ID | Field | Value |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Primary execution: **Cursor environment** on the PR branch (`docs/process/pipeli
 | QAE-03 | Commands run (PHPUnit `src/tests`, approved Playwright smoke) | |
 | QAE-04 | Result (pass/fail counts or log excerpt) | |
 | QAE-05 | Same pack on PR (comment or body section) | yes / no |
-| QAE-06 | SQL-touching **integration** tests (`src/tests/Feature/`): pgsql run or proof (`pipeline.md` § SQL Feature tests) | yes / n/a |
+| QAE-06 | SQL-touching **integration** tests (`src/tests/Feature/`): pgsql run or proof (`pipeline.md` § QA) | yes / n/a |
 | QAE-07 | Livewire/UI: `assertDontSee` catch-all error copy, not only HTTP 200 | yes / n/a |
 | QAE-08 | Playwright `SM-*` in `qa_plan` executed in Cursor env (Filament admin included when listed) | yes / n/a / waived-by-PO |
 

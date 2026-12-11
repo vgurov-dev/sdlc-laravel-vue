@@ -23,7 +23,7 @@ description: >-
 ## Prerequisites
 
 1. **`.cursor/skills/docker-compose-runtime-preflight/SKILL.md`** — stack up.
-2. **`docs/testops/PLAYWRIGHT_MCP.md` §2** self-check on **your** machine before claiming browser coverage.
+2. **`scripts/dev/playwright-mcp.sh`** self-check on **your** machine before claiming browser coverage.
 
 ## Workflow
 

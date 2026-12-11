@@ -25,7 +25,7 @@ Merged from `design-system-delivery` + `design-screen-recipe`. One skill, one ca
 | File | Content |
 | --- | --- |
 | `plans/design-generator/design-spec-no-figma.md` (or Figma branch `figma-kit-map.md`) | regions, state machine, responsive, interactions, UC traceability |
-| `plans/design-generator/screen-recipe.md` | template `docs/templates/design-generator/screen-recipe.md` |
+| `plans/design-generator/screen-recipe.md` | template `docs/templates/module/design.md` |
 | `plans/design-generator/mockups/<vN>/` (optional) | mock pack; every labeled element carries its UI-ID |
 
 ## Screen recipe rows (every P0 region)

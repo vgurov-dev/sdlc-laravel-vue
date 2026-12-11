@@ -3,7 +3,7 @@
 
 Подключение: .cursor/hooks.json -> `python3 .cursor/hooks/sdlc_hooks.py <событие>`.
 Настройки: .cursor/hooks/config.json (agents не могут править `.cursor/**/*.json` в песочнице).
-Документация: docs/process/hooks-and-guards.md.
+Документация: docs/kit/hooks-and-guards.md.
 
 Контракт Cursor (https://cursor.com/docs/hooks): hook читает JSON со stdin, пишет JSON в stdout, exit 0.
   beforeSubmitPrompt -> {"continue": bool, "user_message"?}          (контекст НЕ внедряет)
@@ -316,7 +316,7 @@ def h_subagent_stop(p: dict, cfg: dict) -> dict:
     notes = [f for f in files if f.endswith(f"plans/{stage}-auditor/audit-notes.md")]
     problems: list[str] = []
     if not notes:
-        problems.append(f"audit-notes.md не записан (ожидается docs/epic/<epic>/plans/{stage}-auditor/audit-notes.md по шаблону docs/process/templates/audit-notes.md)")
+        problems.append(f"audit-notes.md не записан (ожидается docs/epic/<epic>/plans/{stage}-auditor/audit-notes.md — legacy-формат v1; для docflow v2 вердикт пишется в verdicts.yaml, см. docs/process/audit-gates.md)")
     else:
         problems = run_audit_validator(ROOT / notes[0], stage)
     if not problems:

@@ -36,7 +36,7 @@ Follow:
 
 ## Output
 
-`docs/epic/<epic>/plans/backend-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/epic/<epic>/plans/backend-auditor/audit-notes.md` per `docs/process/audit-gates.md`
 
 ## Handoff
 

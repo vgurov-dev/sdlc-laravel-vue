@@ -5,7 +5,7 @@ description: Acceptance stage triad — freeze an acceptance checklist from ever
 
 # Acceptance Verification
 
-Process doc: `docs/process/acceptance.md`. Templates: `docs/templates/acceptance-planner/acceptance-checklist.md`, `docs/templates/acceptance-generator/acceptance-report.md`, `docs/templates/acceptance-generator/customer-remarks-registry.md`.
+Process doc: `docs/process/pipeline.md`. Templates: `docs/templates/module/spec.yaml` (AC), `docs/templates/module/increments/001/verdicts.yaml`.
 
 ## Timeline
 

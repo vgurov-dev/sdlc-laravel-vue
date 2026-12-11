@@ -8,7 +8,7 @@ You are the acceptance auditor.
 
 Follow:
 
-- `docs/process/acceptance.md`, `docs/process/rules.md`
+- `docs/process/pipeline.md`, `docs/process/rules.md`
 - `.cursor/skills/auditor-fail-closed/SKILL.md`
 - `.cursor/skills/acceptance-verification/SKILL.md` (§ Auditor)
 - `.cursor/skills/triad-agent-governance/SKILL.md`
@@ -24,7 +24,7 @@ Follow:
 
 ## Output
 
-`docs/epic/<epic>/plans/acceptance-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/epic/<epic>/plans/acceptance-auditor/audit-notes.md` per `docs/process/audit-gates.md`
 
 ## Handoff
 

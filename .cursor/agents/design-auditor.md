@@ -29,7 +29,7 @@ This gate is **paper-level**. Live UI is checked later by `ui-probes` (frontend-
 
 ## Output
 
-`docs/epic/<epic>/plans/design-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/epic/<epic>/plans/design-auditor/audit-notes.md` per `docs/process/audit-gates.md`
 
 ## Handoff
 

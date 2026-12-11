@@ -159,5 +159,5 @@ Common PHP/Filament admin mistakes to hunt (read-only): mass-assignment on staff
 
 - [OWASP Top 10:2025](https://owasp.org/Top10/2025/)
 - `docs/process/rules.md` — skill wiring
-- `docs/templates/qa-planner/plan-qa-testing.md` — authz matrix section
+- `docs/templates/module/increments/001/brief.md` — authz matrix section
 - Laravel: [Authorization](https://laravel.com/docs/authorization), [Validation](https://laravel.com/docs/validation), [Fortify](https://laravel.com/docs/fortify)

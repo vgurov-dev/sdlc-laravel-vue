@@ -1,5 +1,5 @@
 # Posts / updates one issue comment per section of the PR closure report
-# (see docs/templates/release-planner/plan-pr-dev-closure.md).
+# (see docs/process/pipeline.md § PO eye and merge).
 # Same-repo PRs only (fork PRs cannot comment with default GITHUB_TOKEN).
 #
 # Adapt: APP_DIR (Laravel/Vue app directory), the branches list, and the comment marker prefix.

@@ -175,7 +175,7 @@ jobs:
           BASE_REF: origin/${{ github.base_ref }}
         run: python3 scripts/ci/ui-static-lint.py --changed "${BASE_REF}"
 
-  # Zero-token migration safety gate (docs/process/migration-safety.md). Needs full history for <base>...HEAD.
+  # Zero-token migration safety gate (docs/kit/migration-safety.md). Needs full history for <base>...HEAD.
   migration-safety:
     name: Migration safety
     runs-on: ubuntu-latest

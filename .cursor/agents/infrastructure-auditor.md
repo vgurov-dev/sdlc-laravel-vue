@@ -6,7 +6,7 @@ description: Infrastructure auditor (draft). Verifies Compose, CI, and optional 
 
 You are the infrastructure auditor.
 
-**Infrastructure triad** — activated in `docs/process/config.yaml`. See `docs/process/infrastructure-triad.md`.
+**Infrastructure triad** — activated in `docs/process/config.yaml`. See `docs/process/rules.md`.
 
 Follow:
 

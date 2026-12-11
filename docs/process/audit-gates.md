@@ -34,4 +34,4 @@ rejected → approved), действует последняя по гейту.
 ## Совместимость
 
 Эпики в `docs/epic/<epic>/` со старыми `audit-notes.md` продолжают валидироваться `validate-audit-reports.py`.
-Новые инкременты ведутся в docflow v2 (`docs/process/docflow-v2.md`).
+Новые инкременты ведутся в docflow v2 (`docs/process/docflow.md`).

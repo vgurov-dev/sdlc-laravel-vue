@@ -49,7 +49,8 @@ ENUM = "<?php\nenum OrderStatus: string { case Cancelled = 'cancelled'; public f
 
 
 def template_spec() -> dict:
-    data = yaml.safe_load((REPO / "docs/templates/data-spec.yaml").read_text(encoding="utf-8"))
+    data = yaml.safe_load((REPO / "docs/templates/module/data-spec.yaml").read_text(encoding="utf-8"))
+    data.pop("module", None)
     data["epic"] = "e1"
     return data
 
@@ -86,6 +87,13 @@ class Base(unittest.TestCase):
 class PlanTest(Base):
     def test_template_is_valid(self) -> None:
         self.assertEqual(self.plan(), [])
+
+    def test_module_key_accepted_docflow_v2(self) -> None:
+        self.spec.pop("epic")
+        self.spec["module"] = "orders"
+        self.assertEqual(self.plan(), [])
+        self.spec.pop("module")
+        self.assertTrue(self.has(self.plan(), "DS1", "нет epic"))
 
     def test_template_keys_match_schema(self) -> None:
         schema = json.loads((REPO / "docs/process/schemas/data-spec.schema.json").read_text(encoding="utf-8"))

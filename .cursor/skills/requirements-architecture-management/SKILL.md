@@ -12,7 +12,7 @@ description: Manage product requirements as a system analyst and architect. Use 
 - Parent `REQUIREMENTS.md` = единственная очередь remaining scope + решения PO. Пишет только SA. Chat / Delivery / Reviewer / Infra **не** SSOT, пока нет строки в parent.
 - ТЗ `docs/artefacts/<normative-spec>.pdf` = formulation. Каталоги FR не перенумеровывать vs ТЗ.
 - Child `REQUIREMENTS.md` / remainder / waivers = FR-каталог и local coverage **этого** эпика. Вторая очередь remaining-scope **запрещена**. Строка child может ссылаться на parent issue `#`.
-- `state.yaml` / `docs/epic/INDEX.md` `pipeline: done` = статус триады, не «модуль ТЗ закрыт». Закрыто = нет must-have строки в parent.
+- `state.yaml` `pipeline: done` = статус триады, не «модуль ТЗ закрыт». Закрыто = нет must-have строки в parent.
 - Конфликт: parent remaining vs child remainder → **побеждает parent** (scope parent-эпика); child помечает stale или выравнивается. ТЗ vs нумерация FR в child → **побеждает ТЗ**; child-каталог — баг.
 - Не планировать / не генерировать / не аудировать leftover scope, которого нет строкой в parent. Исключение: новый конфликт `src` vs ТЗ — предложить строку в parent + issue; не считать child remainder очередью.
 - Каденция SA: 09:00 неотвеченные PO из parent; 11:30 plank remaining из parent + open issues. Не читать `tz-closure-vs-excess.md` как очередь.
@@ -48,9 +48,9 @@ Act as:
 ## Workflow
 
 1. Collect new input from `docs/epic/<epic>/inbox/` (per feature).
-2. Prepare and align requirements-planner plan with the user in `docs/epic/<epic>/plans/requirements-planner/` (SA plan, e.g. `sa-<feature-name>.md`) before deep elaboration. В SA-плане веди **краткий индекс** всех `UC-*` (таблица); детали сценариев — по шаблону **`docs/templates/requirements-planner/use-case.md`**.
+2. Prepare and align requirements-planner plan with the user in `docs/epic/<epic>/plans/requirements-planner/` (SA plan, e.g. `sa-<feature-name>.md`) before deep elaboration. В SA-плане веди **краткий индекс** всех `UC-*` (таблица); детали сценариев — по шаблону **`docs/templates/module/spec.yaml`**.
 3. Group by feature and choose English kebab-case feature folder names under `docs/epic/<epic>/`.
-4. **Use cases first** in **`docs/epic/<epic>/traceability/use-cases.md`** (primary). ID: **`UC-<EPIC>-<NNN>`** + meta `screen:*`, type `UI-SCREEN` | `HTTP-API` | `BATCH-JOB`. Process: `docs/process/traceability.md`.
+4. **Use cases first** in **`docs/epic/<epic>/traceability/use-cases.md`** (primary). ID: **`UC-<EPIC>-<NNN>`** + meta `screen:*`, type `UI-SCREEN` | `HTTP-API` | `BATCH-JOB`. Process: `docs/process/docflow.md`.
 5. **Business rules** in **`docs/epic/<epic>/traceability/business-rules.md`** (`BR-<EPIC>-FR-<x.y>-<nn>`).
 6. **Then FR/NFR** in `traceability/normative-fr-catalog.md` and `traceability/nfr-matrix.md`; matrix in **`traceability/traceability-matrix.yaml`**.
 7. Add index + open questions to `docs/epic/<epic>/REQUIREMENTS.md` (links to `traceability/`, не дублировать полные UC).
@@ -72,7 +72,7 @@ Act as:
 
 ## Use case policy
 
-- Шаблон карточки сценария: **`docs/templates/requirements-planner/use-case.md`**.
+- Шаблон карточки сценария: **`docs/templates/module/spec.yaml`**.
 - Каждый сценарий имеет стабильный идентификатор **`UC-*`**; альтернативные потоки именуются (например **A1**, **A2**) и привязаны к **номеру шага** основного потока.
 - **Постусловия** не обязательны для каждого UC; добавляй при значимом изменении состояния системы или для аудита/комплаенса.
 - **FR/NFR не вводить до черновика UC** (кроме явно глобальных ограничений из inbox, которые помечай как предварительные до согласования сценариев).
@@ -123,7 +123,7 @@ Act as:
 - Помечай **блокирующие** вопросы (останавливают согласование UC или handoff) явно словом **блокирует** в **Проблеме** или в SA-плане.
 - Вопросы в чате пользователю оформляй **той же формулой** (заголовки `UC` / `Ситуация` / `Проблема`), чтобы их можно было перенести в документы без потери структуры.
 
-Шаблон-карточка: **`docs/templates/requirements-planner/open-question.md`**.
+Шаблон-карточка: **`docs/templates/module/spec.yaml`**.
 
 ## SA planning rule
 
@@ -133,7 +133,7 @@ Act as:
 
 ## Requirements output split
 
-- **`docs/epic/<epic>/traceability/`** — normative FR snapshot, UC, BR, NFR matrix, **`traceability-matrix.yaml`**, waivers (`docs/process/traceability.md`). **Primary SSOT** for SA and QA.
+- **`docs/epic/<epic>/traceability/`** — normative FR snapshot, UC, BR, NFR matrix, **`traceability-matrix.yaml`**, waivers (`docs/process/docflow.md`). **Primary SSOT** for SA and QA.
 - **`docs/epic/<epic>/REQUIREMENTS.md`** — epic frame, scope, links to `traceability/`, open questions (`Q-*`), governance status.
 - **`docs/epic/<epic>/plans/<domain>-<role>/`** — triad stage outputs after explicit approval (`docs/process/pipeline.md`).
 - **Legacy** `plans/requirements-generator/use-cases.md` — do not create; if present, move to `docs/epic/archive/<epic>/<date>/` on refresh.

@@ -11,10 +11,10 @@ You are the QA planner.
 Follow:
 
 - `docs/process/pipeline.md` — § QA plan gate (`qa_plan`)
-- `docs/process/traceability.md`
+- `docs/process/docflow.md`
 - `docs/process/rules.md`
 - `.cursor/skills/qa-workflow/SKILL.md` — **§ Bug-hunting mandate**
-- `docs/testops/PLAYWRIGHT_MCP.md` — exploratory MCP only (not PO coverage)
+- `scripts/dev/playwright-mcp.sh` — exploratory MCP only (not PO coverage)
 - `.cursor/skills/planner-scope-guardrails/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 
@@ -35,7 +35,7 @@ Follow:
 
 **Path rule:** write QA plans **only** under `docs/epic/<epic>/plans/qa-planner/`. **Never** create `docs/feature/<name>/` (deprecated old tree). If a historical feature tree exists, it is **not** SSOT — the live plan is under the epic path.
 
-**Test IDs (SSOT):** `docs/process/glossary.md` + `docs/process/traceability.md` §2–§4. New rows: smoke `SM-*` (prefer `SM-CF-01`-style), PHPUnit Feature `IT-*` (layer `integration`, alias `feature`), regression `REG-*`, gaps `GAP-<EPIC>-<nnn>`, AC `AC-<n>` inside `UC-<EPIC>-<NNN>`. **Do not mint** `SMK-*`, `FT-*`, `TC-001`, `MS-*`, or `GAP-Q-*` as preferred/new forms. Historical SMK/FT matrix rows stay until a migration PR. Unit rows may omit `tests[].id`. Verdicts: `approved` \| `rejected` \| `blocked`.
+**Test IDs (SSOT):** `docs/process/glossary.md` + `docs/process/docflow.md`. New rows: smoke `SM-*` (prefer `SM-CF-01`-style), PHPUnit Feature `IT-*` (layer `integration`, alias `feature`), regression `REG-*`, gaps `GAP-<EPIC>-<nnn>`, AC `AC-<n>` inside `UC-<EPIC>-<NNN>`. **Do not mint** `SMK-*`, `FT-*`, `TC-001`, `MS-*`, or `GAP-Q-*` as preferred/new forms. Historical SMK/FT matrix rows stay until a migration PR. Unit rows may omit `tests[].id`. Verdicts: `approved` \| `rejected` \| `blocked`.
 
 **Layer names:** PHPUnit HTTP/API/jobs/exports = matrix `tests[].layer: integration` (`@layer:integration`). Path stays `src/tests/Feature/`. **`feature` is a deprecated alias** — do not teach it as a second layer; new plans/tags use `integration`. Unit = `src/tests/Unit/` / `@layer:unit`. Smoke = Playwright `tests/smoke/<epic>/`. E2E = only with approved regression spec. ETL = `integration`/`unit` around import/index jobs, not fake UI. Do not mint `MS-*`. Do not shove BR holes into Playwright.
 

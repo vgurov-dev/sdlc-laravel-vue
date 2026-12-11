@@ -21,14 +21,14 @@ Apply at project onboarding, at every epic start, and whenever intake must confi
 ## Inputs
 
 - `project-profile.yaml` (draft or validated; schema `docs/process/project-profile-schema.md`; lint `scripts/ci/project-profile-lint.py`).
-- Onboarding answers (`docs/process/onboarding.md`) and verified non-production commands.
+- Onboarding answers (`docs/process/process-kit-manifest.md`) and verified non-production commands.
 - Raw intent in `docs/epic/<epic>/inbox/` when present.
 - `docs/process/config.yaml` (lanes, hard gates).
 
 ## Outputs
 
 - Recognition verdict (`epic-recognition`).
-- Epic scaffold `docs/epic/<epic>/` with `pipeline/state.yaml` and `pipeline/events.log` (template: `docs/process/templates/`), plus a registry row in `docs/epic/INDEX.md`.
+- Epic scaffold `docs/epic/<epic>/` with `pipeline/state.yaml` and `pipeline/events.log`, plus `docs/modules/<module>/` from `docs/templates/module/`.
 - Intake plan under `docs/epic/<epic>/plans/intake-planner/`.
 - Handoff to requirements with explicit lane and bootstrap status.
 

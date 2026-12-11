@@ -13,7 +13,7 @@ Two artifacts must stay in lockstep:
 
 ## Planner (always)
 
-`backend-planner` writes a **Bruno** section in every plan (`docs/epic/<epic>/plans/backend-planner/`, template `docs/templates/backend-planner/backend-plan.md`):
+`backend-planner` writes a **Bruno** section in every plan (`docs/epic/<epic>/plans/backend-planner/`, template `docs/templates/module/increments/001/brief.md`):
 
 - Handles in scope → table of method / path / route / auth / `.bru` action / README action.
 - No HTTP handles → one explicit `n/a` row.

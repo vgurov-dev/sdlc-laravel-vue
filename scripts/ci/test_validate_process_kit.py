@@ -49,6 +49,30 @@ class ValidateProcessKitTest(unittest.TestCase):
             errors = vpk.validate_layer1(root)
             self.assertTrue(any("missing Layer 1" in e for e in errors))
 
+    def test_live_repo_doc_refs(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        errors = vpk.validate_doc_refs(root)
+        self.assertEqual(errors, [], msg="\n".join(errors))
+
+    def test_broken_doc_reference_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs/process").mkdir(parents=True)
+            (root / "docs/process/rules.md").write_text("x", encoding="utf-8")
+            (root / ".cursor/agents").mkdir(parents=True)
+            (root / ".cursor/agents/a.md").write_text(
+                "see `docs/process/rules.md`, `docs/process/gone.md`, `docs/epic/INDEX.md`,"
+                " `docs/epic/<epic>/x.md`, `docs/templates/<domain>-<role>/`\n",
+                encoding="utf-8",
+            )
+            (root / "docs/process/README.md").write_text("[ok](./rules.md) [bad](./nope.md)\n", encoding="utf-8")
+            errors = vpk.validate_doc_refs(root)
+            self.assertTrue(any("docs/process/gone.md" in e for e in errors), errors)
+            self.assertTrue(any("docs/epic/INDEX.md" in e for e in errors), errors)
+            self.assertTrue(any("./nope.md" in e for e in errors), errors)
+            self.assertFalse(any("rules.md`" in e or "<" in e for e in errors), errors)
+            self.assertEqual(len(errors), 3, errors)
+
 
 if __name__ == "__main__":
     unittest.main()

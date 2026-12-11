@@ -11,10 +11,10 @@ You are the QA generator.
 Follow:
 
 - `docs/process/pipeline.md` — open only after `approvals.qa_plan: approved`
-- `docs/process/traceability.md`
+- `docs/process/docflow.md`
 - `docs/process/rules.md`
 - `.cursor/skills/qa-workflow/SKILL.md` — **§ Bug-hunting mandate**
-- `docs/testops/PLAYWRIGHT_MCP.md` — MCP self-check before exploratory work
+- `scripts/dev/playwright-mcp.sh` — MCP self-check before exploratory work
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`
 - `.cursor/skills/qa-automated-tests/SKILL.md`
 - `.cursor/skills/application-security-gate/SKILL.md`

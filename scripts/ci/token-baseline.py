@@ -12,7 +12,7 @@
 если установлен `tiktoken` с локальным кэшем — используется cl100k_base (`--estimator tiktoken|approx|auto`).
 
 Usage:
-  python3 scripts/ci/token-baseline.py --write            # обновить docs/process/token-baseline.md
+  python3 scripts/ci/token-baseline.py --write            # обновить docs/kit/token-baseline.md
   python3 scripts/ci/token-baseline.py --check            # CI: предупреждения при росте (exit 0)
   python3 scripts/ci/token-baseline.py --check --strict   # exit 1 при превышении бюджета
 """
@@ -32,7 +32,7 @@ try:
 except ImportError:  # pragma: no cover
     yaml = None  # type: ignore
 
-BASELINE_PATH = "docs/process/token-baseline.md"
+BASELINE_PATH = "docs/kit/token-baseline.md"
 BUDGET_PATH = "docs/process/token-budget.json"
 FM_RE = re.compile(r"\A---\n(.*?)\n---\n?", re.S)
 

@@ -16,7 +16,7 @@ default_lane: standard
 # Execution order. backend + frontend share order 7 (may run in parallel).
 # acceptance: planner runs early (planner_after: requirements — freezes the acceptance
 # checklist from requirement IDs); generator + auditor run at order 10 (after runtime,
-# before release). See docs/process/acceptance.md.
+# before release). See docs/process/pipeline.md.
 domains:
   - id: intake
     order: 1

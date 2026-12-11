@@ -1,7 +1,7 @@
 # `project-profile.yaml` — schema (v0)
 
-**Part of:** [process-reusability.md](./process-reusability.md) → R3.  
-**Instance file:** [`../../project-profile.yaml`](../../project-profile.yaml) (repo root).  
+**Part of:** [process-kit-manifest.md](./process-kit-manifest.md).  
+**Instance file:** `project-profile.yaml` (repo root; kit ships [`project-profile.example.yaml`](../../project-profile.example.yaml)).  
 **Validator:** `scripts/ci/project-profile-lint.py` + CI job `project-profile-lint`.
 
 Skills describe **patterns**; the profile holds **instance values**. New project = copy kit + fill one file.

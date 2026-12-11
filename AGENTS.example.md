@@ -1,5 +1,5 @@
 <!--
-KIT NOTE. Template, ~6 KB on purpose: AGENTS.md is paid in EVERY request (docs/process/token-baseline.md).
+KIT NOTE. Template, ~6 KB on purpose: AGENTS.md is paid in EVERY request (docs/kit/token-baseline.md).
   1. `php artisan boost:install` generates AGENTS.md with Boost foundation rules for YOUR versions.
   2. Merge the kit sections below ("Docker Compose", "Skills", "Pipeline", "Design concept") into it; drop Design if no design system.
   3. Replace <app-container> / <node-container> / `src` with project-profile.yaml values.
@@ -40,7 +40,7 @@ Activate the matching skill from the catalog BEFORE working in its domain (Larav
 
 ## Pipeline (SDLC kit)
 
-- Config `docs/process/config.yaml`; process `docs/process/{pipeline,rules,audit-gates,docflow-v2}.md`.
+- Config `docs/process/config.yaml`; process `docs/process/{pipeline,rules,audit-gates,docflow}.md`.
 - Source of truth per module: `docs/modules/<module>/spec.yaml`; increments `increments/<NNN>/{brief.md,delta.yaml,verdicts.yaml}`. Code `#[Implements('ID')]`, tests `#[Covers('ID')]`; README is generated (`scripts/ci/generate-module-docs.py`).
 - Agents `.cursor/agents/<domain>-<role>.md`; model tiers `docs/process/model-routing.yaml`; next step `python3 .cursor/scripts/next-wave.py`.
 - Agents/CI touch dev/stand only — never prod.

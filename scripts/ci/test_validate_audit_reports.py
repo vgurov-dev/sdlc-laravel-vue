@@ -116,11 +116,11 @@ class AuditReportsTest(unittest.TestCase):
 
     # ---- the real template is not a valid report ------------------------------
     def test_raw_template_is_rejected(self) -> None:
-        text = (REPO / "docs/process/templates/audit-notes.md").read_text(encoding="utf-8")
+        text = (REPO / "scripts/ci/fixtures/legacy-audit-notes.md").read_text(encoding="utf-8")
         self.assertTrue(self.check(text, "backend", "approved"))
 
     def test_template_with_only_verdict_set_is_hollow(self) -> None:
-        text = (REPO / "docs/process/templates/audit-notes.md").read_text(encoding="utf-8")
+        text = (REPO / "scripts/ci/fixtures/legacy-audit-notes.md").read_text(encoding="utf-8")
         text = re.sub(r"^\*\*Verdict:\*\*.*$", "**Verdict:** `approved`", text, flags=re.M)
         errs = self.check(text, "backend", "approved")
         self.assertTrue(self.has(errs, "A2") or self.has(errs, "A3"), errs)

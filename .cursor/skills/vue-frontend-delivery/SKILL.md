@@ -28,7 +28,7 @@ If design-spec, **canonical** `plans/design-generator/screen-recipe.md`, or cont
 ## Required workflow per feature
 
 1. Read inputs above; open handbook §3 for route → concept § map.
-2. Create or refine plan at `docs/epic/<epic>/plans/frontend-planner/frontend-plan.md` (template: `docs/templates/frontend-planner/frontend-plan.md`).
+2. Create or refine plan at `docs/epic/<epic>/plans/frontend-planner/frontend-plan.md` (template: `docs/templates/module/increments/001/brief.md`).
 3. Align plan with user/PO before coding (status block in plan).
 4. Implement using:
    - `vue-component-architecture` — boundaries, props/emits
@@ -78,5 +78,5 @@ Do not mark done with host-only `npm` while `node` is down.
 ## References
 
 - `.cursor/skills/laravel-backend-delivery/SKILL.md` (parity reference)
-- `docs/templates/frontend-planner/frontend-plan.md`
-- `docs/templates/frontend-generator/vue-frontend.md`
+- `docs/templates/module/increments/001/brief.md`
+- `docs/templates/module/design.md`

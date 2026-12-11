@@ -5,7 +5,7 @@ description: Data spec per epic — map every FR to a data concept with exactly 
 
 # Data Spec Contract
 
-Process doc: `docs/process/data-spec.md`. Template: `docs/templates/data-spec.yaml`. Schema: `docs/process/schemas/data-spec.schema.json`.
+Process doc: `docs/process/data-spec.md`. Template: `docs/templates/module/data-spec.yaml`. Schema: `docs/process/schemas/data-spec.schema.json`.
 Output: `docs/epic/<epic>/traceability/data-spec.yaml`. Dictionary: `docs/arch/data-dictionary.yaml` (merge only, never hand-edit).
 
 ## Why

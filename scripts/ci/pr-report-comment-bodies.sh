@@ -24,7 +24,7 @@
 #   python3, git
 #
 # Docs:
-#   docs/templates/release-planner/plan-pr-dev-closure.md
+#   docs/process/pipeline.md (§ PO eye and merge)
 #
 # Notes:
 #   Зависит от scripts/ci/parse-auditor-matrix.py. OUTPUT_DIR валидируется
@@ -137,7 +137,7 @@ fi
     echo '_—_'
   fi
   echo
-  echo '_См. `docs/templates/release-planner/plan-pr-dev-closure.md` §3._'
+  echo '_См. `docs/process/pipeline.md` § PO eye and merge._'
 } > "${OUT}/section-security.md"
 
 # --- §5 pre-existing paths ---

@@ -10,7 +10,7 @@ Follow:
 
 - `docs/process/pipeline.md`
 - `docs/process/rules.md`
-- `docs/process/traceability.md`
+- `docs/process/docflow.md`
 - `.cursor/skills/auditor-fail-closed/SKILL.md`
 - `.cursor/skills/requirements-architecture-management/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
@@ -40,7 +40,7 @@ Follow:
 
 ## Output
 
-`docs/epic/<epic>/plans/requirements-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`
+`docs/epic/<epic>/plans/requirements-auditor/audit-notes.md` per `docs/process/audit-gates.md`
 
 ## Handoff
 

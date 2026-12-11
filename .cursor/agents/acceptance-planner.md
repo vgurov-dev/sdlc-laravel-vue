@@ -8,14 +8,14 @@ You are the acceptance planner.
 
 Follow:
 
-- `docs/process/acceptance.md`
+- `docs/process/pipeline.md`
 - `.cursor/skills/acceptance-verification/SKILL.md` (§ Planner)
 - `.cursor/skills/planner-scope-guardrails/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 
 ## Outputs
 
-- `docs/epic/<epic>/plans/acceptance-planner/acceptance-checklist.md` (template `docs/templates/acceptance-planner/acceptance-checklist.md`)
+- `docs/epic/<epic>/plans/acceptance-planner/acceptance-checklist.md` (template `docs/templates/module/spec.yaml`)
 - `python3 scripts/ci/validate-requirements-coverage.py --epic <epic> --stage acceptance-plan` exit 0 (paste the output)
 
 ## Rules
