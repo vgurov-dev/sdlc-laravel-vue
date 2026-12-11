@@ -1,0 +1,28 @@
+# Вердикты LLM-гейтов инкремента (docs/process/audit-gates.md). Пишет гейт-аудитор, проверяет
+# scripts/ci/validate-verdicts.py. Записи — история: последняя по гейту действует.
+version: 1
+increment: 001-example
+lane: full              # full | fast (docs/process/model-routing.yaml → lanes)
+ui: true                # true → acceptance approved требует visual
+gates:
+  - gate: spec
+    verdict: approved
+    sha: "a1b2c3d"
+    inputs: [brief, delta]
+    checklists: [intake, requirements, architecture, design, contracts]
+    findings: []
+    not_checked: []
+  - gate: code
+    verdict: rejected
+    sha: "a1b2c3d"
+    inputs: [git_diff, t0_outputs]
+    checklists: [backend, frontend, infrastructure, qa]
+    findings:
+      - id: F-1
+        severity: P1
+        req: ORD-REQ-003
+        where: app/Http/Controllers/OrderController.php:42
+        what: нет проверки владельца заказа (IDOR)
+        fix: $this->authorize('view', $order) + тест OrderPolicyTest::test_foreign_order_403
+    not_checked:
+      - "P2: нагрузочный сценарий — стенд недоступен"

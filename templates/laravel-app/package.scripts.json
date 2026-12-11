@@ -1,11 +1,13 @@
 {
-    "_comment": "Merge these into <app_dir>/package.json. Names are what reusable-frontend-quality.yml / reusable-size-limit.yml call by default.",
+    "_comment": "Merge these into <app_dir>/package.json. Names are what reusable-frontend-quality.yml / reusable-size-limit.yml call by default. typecheck uses tsconfig.typecheck.json (copy to tsconfig.json or keep -p); deadcode uses knip.json.",
     "scripts": {
         "build": "vite build && vite build --ssr",
         "dev": "vite",
         "lint": "eslint resources/js --max-warnings=0",
         "lint:fix": "eslint resources/js --fix",
-        "size": "size-limit"
+        "size": "size-limit",
+        "typecheck": "vue-tsc --noEmit -p tsconfig.typecheck.json",
+        "deadcode": "knip --no-progress"
     },
     "devDependencies": {
         "@eslint/js": "^9.0.0",
@@ -13,6 +15,10 @@
         "eslint-plugin-vue": "^10.0.0",
         "globals": "^16.0.0",
         "size-limit": "^14.3.0",
-        "@size-limit/file": "^14.3.0"
+        "@size-limit/file": "^14.3.0",
+        "vue-tsc": "^3.0.0",
+        "typescript": "~5.9.0",
+        "@types/node": "^22.0.0",
+        "knip": "^6.0.0"
     }
 }

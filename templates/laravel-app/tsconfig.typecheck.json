@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": false,
+    "strict": false,
+    "strictNullChecks": true,
+    "noImplicitAny": false,
+    "types": ["vite/client", "node"],
+    "baseUrl": ".",
+    "paths": { "@/*": ["resources/js/*"] }
+  },
+  "include": ["resources/js/**/*.js", "resources/js/**/*.ts", "resources/js/**/*.vue"],
+  "exclude": ["resources/js/**/__tests__/**", "node_modules", "vendor", "public", "bootstrap/ssr", "storage"]
+}

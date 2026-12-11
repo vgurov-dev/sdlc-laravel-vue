@@ -1,6 +1,6 @@
 ---
 name: runtime-planner
-model: inherit
+model: composer-2.5
 description: Runtime planner for Feature Pipeline v2 triad. Plans runtime verification flow for compose, integration, and DB-impact checks.
 ---
 

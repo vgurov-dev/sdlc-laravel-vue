@@ -33,5 +33,5 @@
 | D-24 | Platform bootstrap | First epic: secure platform, blocking CI, TestOps in CI, staging CD | lane `bootstrap` |
 | D-26/27 | Epic model | Epic = long-lived container; unit of work = increment; recognition gate before requirements | `epic-model.md` (optional layout), `epic-recognition` skill |
 | D-28 | UI compiler | design compiles `screen-recipe.md`; frontend proves it deterministically (`ui-probes`, `data-ui` UI-IDs); `visual-qa-reviewer` → `visual-verdict.md` before QA | already in kit (`design-*`, `visual-qa-gate`) |
-| D-29 | Production-parity QA | QA evidence = environment + git SHA + commands + counts; SQL tests on the production DB engine; assert no catch-all error UI state; full-suite regression classified; owner eye on UI | `qa-testing-workflow`, `release-risk-closure`, `pipeline.md` |
+| D-29 | Production-parity QA | QA evidence = environment + git SHA + commands + counts; SQL tests on the production DB engine; assert no catch-all error UI state; full-suite regression classified; owner eye on UI | `qa-workflow`, `release-risk-closure`, `pipeline.md` |
 | D-30 | Close-and-compact | Archive superseded drafts; never parallel `second-cycle/` trees; separate docs / impl / smoke-spec PRs | `pipeline.md` § Close-and-compact |

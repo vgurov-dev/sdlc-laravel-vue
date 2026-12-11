@@ -1,5 +1,5 @@
 {
-  "_comment": "Бюджеты для scripts/ci/token-baseline.py --check (оценка, не биллинг). Превышение даёт предупреждение в CI; --strict делает его блокирующим.",
+  "_comment": "Бюджеты для scripts/ci/token-baseline.py --check --strict (оценка, не биллинг). В CI блокирующий режим (--strict). always_on включает AGENTS.md (в ките — AGENTS.example.md).",
   "always_on_max": 7500,
   "always_rules_max": 1500,
   "agent_max": 2500,

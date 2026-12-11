@@ -379,11 +379,14 @@ def compute_plan(root: Path, epic: str, now: datetime | None = None) -> Plan:
         else:
             plan.status = "wave"
         if plan.status == "wave":
+            merge_steps(config, lane, plan)
             plan.message = f"order {order}: {len(plan.steps)} шаг(ов)" + (
                 " (параллельно)" if len(plan.steps) > 1 else "")
             for s in plan.steps:
                 if s["action"] in ("run", "remediate", "re-audit"):
                     plan.suggested_events.append(f"{stamp} | stage_enter | {s['role']} | lane={lane}")
+                    if s.get("merged_with"):
+                        plan.suggested_events.append(f"{stamp} | stage_enter | {s['merged_with']} | lane={lane} mode=planner+generator")
         if plan.blocked_domains and plan.status == "wave":
             plan.warnings.append("часть доменов волны заблокирована — см. blocked_domains")
         _drift(plan)
@@ -421,13 +424,28 @@ def _drift(plan: Plan) -> None:
         )
 
 
+def merge_steps(config: dict, lane: str, plan: Plan) -> None:
+    """fast-лейн: planner+generator одного домена — один проход (lane_modes.<lane>.merge_planner_generator).
+    Auditor не склеивается никогда: независимая проверка кода остаётся отдельным запуском."""
+    mode = ((config.get("lane_modes") or {}).get(lane) or {})
+    if not mode.get("merge_planner_generator"):
+        return
+    for s in plan.steps:
+        if s.get("action") == "run" and s["role"].endswith("-planner"):
+            s["merged_with"] = f"{s['domain']}-generator"
+            s["mode"] = "planner+generator"
+            note = "fast-лейн: planner+generator одним проходом (tier coding); auditor — отдельно"
+            s["reason"] = f"{s['reason']}; {note}" if s.get("reason") else note
+
+
 def render(plan: Plan) -> str:
     lines = [f"# next-wave: epic={plan.epic} lane={plan.lane} status={plan.state_status}",
              f"result: {plan.status} — {plan.message}"]
     if plan.steps:
         lines.append(f"wave (order {plan.order}), запускать {'параллельно' if len(plan.steps) > 1 else 'одну роль'}:")
         for s in plan.steps:
-            lines.append(f"  - {s['role']}  [{s['action']}]  {s['agent_file']}" + (f"  — {s['reason']}" if s.get('reason') else ""))
+            role = f"{s['role']} + {s['merged_with']}" if s.get("merged_with") else s["role"]
+            lines.append(f"  - {role}  [{s['action']}]  {s['agent_file']}" + (f"  — {s['reason']}" if s.get('reason') else ""))
     for d in plan.blocked_domains:
         lines.append(f"blocked: {d['domain']} — {d['reason']}")
     for d in plan.decisions_needed:

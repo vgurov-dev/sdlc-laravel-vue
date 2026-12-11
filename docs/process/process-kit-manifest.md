@@ -23,7 +23,7 @@
 | `.cursor/skills/auditor-fail-closed/`, `triad-agent-governance/`, `planner-scope-guardrails/`, `git-branch-handoff-preflight/` | core skills |
 | `.cursor/skills/{epic-recognition,intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from AIDevWorkflow) |
 | `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
-| `.cursor/skills/qa-bootstrap-gate/` | bootstrap QA (BQA-*) |
+| `.cursor/skills/qa-workflow/` | bootstrap QA (BQA-*) |
 | `scripts/ci/validate-pipeline-auditors.py` + test | process CI gate |
 | `scripts/ci/project-profile-lint.py` + test | profile schema gate |
 | `scripts/ci/validate-process-kit.py` + test | Layer 1 completeness |
@@ -98,7 +98,7 @@
 
 ### PR-5 — QA + runtime + release
 
-- [ ] `qa-bootstrap-gate` BQA-01…06
+- [ ] `qa-workflow` BQA-01…06
 - [ ] All `ci.blocking_jobs` in profile green (incl. audit/phpstan when enabled)
 - [ ] `runtime-auditor` after `infrastructure-auditor` (hard_gate)
 - [ ] `platform-bootstrap` → `done`
@@ -140,3 +140,14 @@ Guard — job stays green no-op until code exists:
 - [ ] `docker compose up -d` → all `compose.required_up` Up
 - [ ] All profile `ci.blocking_jobs` green
 - [ ] First product epic can start in `standard` lane without waivers
+
+## Docflow v2 cleanup (Layer 1 additions)
+
+| Path | Role |
+|---|---|
+| `docs/process/docflow-v2.md`, `docs/templates/module/**` | модуль = источник правды, инкремент = brief + delta + verdicts |
+| `docs/process/audit-gates.md`, `docs/process/schemas/verdicts.schema.json`, `scripts/ci/validate-verdicts.py` | 3 LLM-гейта + детерминированный release |
+| `scripts/ci/generate-module-docs.py`, `templates/laravel-app/app/Support/Attributes/{Implements,Covers}.php` | README модуля и матрица трассируемости из атрибутов |
+| `scripts/ci/check-migrations.py`, `docs/process/migration-safety.md` | zero-token гейт миграций (CI job `migration-safety`) |
+| `templates/laravel-app/{tsconfig.typecheck.json,knip.json,rector.php,composer.scripts.json}` | vue-tsc / knip / rector в reusable quality workflows |
+| `docs/process/model-routing.yaml` v2 | тиры reasoning/coding/fast/local, лейны, гейты |

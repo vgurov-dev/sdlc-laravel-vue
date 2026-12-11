@@ -1,6 +1,6 @@
 ---
 name: intake-generator
-model: inherit
+model: composer-2.5
 description: Intake generator for Feature Pipeline v2 triad. Initializes feature pipeline scaffolding and initial run metadata.
 ---
 

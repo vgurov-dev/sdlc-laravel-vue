@@ -48,6 +48,12 @@ on:
         description: Run PHPStan (config and baseline come from phpstan.neon in working_directory)
         type: boolean
         default: true
+      run_rector:
+        description: >-
+          Run `vendor/bin/rector process --dry-run` when rector.php exists in working_directory
+          (template: templates/laravel-app/rector.php). Fails on any pending refactor.
+        type: boolean
+        default: true
       phpstan_level:
         description: >-
           Override PHPStan level (empty = use `level` from phpstan.neon; template default 8).
@@ -142,6 +148,11 @@ jobs:
           args=(analyse --memory-limit="${PHPSTAN_MEMORY_LIMIT}" --no-progress --error-format=github)
           if [ -n "${PHPSTAN_LEVEL}" ]; then args+=(--level="${PHPSTAN_LEVEL}"); fi
           vendor/bin/phpstan "${args[@]}"
+
+      - name: Rector (dry-run)
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_rector && hashFiles(format('{0}/rector.php', inputs.working_directory)) != ''
+        working-directory: ${{ inputs.working_directory }}
+        run: vendor/bin/rector process --dry-run --no-progress-bar
 
       - name: Prepare environment for tests
         if: steps.detect.outputs.has_app == 'true' && inputs.run_tests

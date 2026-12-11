@@ -19,7 +19,7 @@ Follow:
 - `.cursor/skills/vue-component-architecture/SKILL.md`
 - `.cursor/skills/vue-testing-and-smoke-gate/SKILL.md`
 - `.cursor/skills/vue-a11y-patterns/SKILL.md`
-- `.cursor/skills/qa-contract-verification/SKILL.md`
+- `.cursor/skills/qa-automated-tests/SKILL.md`
 - `.cursor/skills/triad-agent-governance/SKILL.md`
 - `.cursor/skills/implementation-contract-safety/SKILL.md`
 - `.cursor/skills/change-integration/SKILL.md`

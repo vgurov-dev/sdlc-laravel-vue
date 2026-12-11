@@ -1,49 +1,66 @@
-# Model routing — какой уровень модели у какого сабагента. Док: docs/process/model-routing.md.
-# Значения tiers — то, что пишется во frontmatter `model:` агента (Cursor: `inherit` или ID модели, опц. `id[effort=high]`).
+# Model routing v2 — роли ссылаются на ТИР, модель меняется в одном месте. Док: docs/process/model-routing.md.
+# Значения tiers пишутся во frontmatter `model:` агента (Cursor: `inherit` или ID модели, опц. `id[effort=high]`).
 # Проверка/применение: python3 scripts/ci/check-model-routing.py [--apply]
-version: 1
+version: 2
 tiers:
-  strong: inherit            # аудиторы, архитектура, оркестратор, декомпозиция требований — модель сессии (ставьте сильную)
-  standard: inherit          # планировщики и генераторы с решениями (контракты, дизайн, инфраструктура)
-  cheap: composer-2.5        # шаблонный код и отчёты по готовому плану (base-вариант; `-fast` дороже)
-default_tier: standard
+  reasoning: inherit        # модель сессии — ставьте сильную reasoning-модель (гейты аудита, архитектура, контракты)
+  coding: composer-2.5      # код и структурированные спеки по готовому брифу (base; `-fast` дороже)
+  fast: composer-2.5        # механика без продуктовых решений; заменить на более дешёвую, когда появится
+  local: deepseek-local     # кастомная модель Cursor (Settings → Models, OpenAI-compatible URL); по умолчанию никому не назначена
+default_tier: coding
+
+# Лейны: какие LLM-гейты обязательны и склеиваются ли planner+generator (см. docs/process/config.yaml → lanes).
+lanes:
+  full: {merge_planner_generator: false, gates: [spec, code, acceptance]}
+  fast: {merge_planner_generator: true, gates: [code]}   # spec-гейт пропускается, если delta.yaml пуст и contracts/ не менялись
+
+# LLM-аудит: 3 гейта вместо 12 отдельных прогонов. Чек-листы = правила соответствующих *-auditor.
+gates:
+  spec: {tier: reasoning, checklists: [intake, requirements, architecture, design, contracts]}
+  code: {tier: reasoning, checklists: [backend, frontend, infrastructure, qa]}
+  acceptance: {tier: reasoning, checklists: [acceptance, runtime, release], visual: visual-qa-reviewer}
+
 roles:
-  pipeline-orchestrator: strong
-  intake-planner: standard
-  intake-generator: standard
-  intake-auditor: strong
-  requirements-planner: standard
-  requirements-generator: strong
-  requirements-auditor: strong
-  architecture-planner: strong
-  architecture-generator: strong
-  architecture-auditor: strong
-  infrastructure-planner: standard
-  infrastructure-generator: standard
-  infrastructure-auditor: strong
-  design-planner: standard
-  design-generator: standard
-  design-auditor: strong
-  contracts-planner: standard
-  contracts-generator: standard
-  contracts-auditor: strong
-  backend-planner: cheap
-  backend-generator: cheap
-  backend-auditor: strong
-  frontend-planner: standard
-  frontend-generator: cheap
-  frontend-auditor: strong
-  qa-planner: standard
-  qa-generator: cheap
-  qa-auditor: strong
-  runtime-planner: standard
-  runtime-generator: cheap
-  runtime-auditor: strong
-  acceptance-planner: standard
-  acceptance-generator: cheap
-  acceptance-auditor: strong
-  release-planner: standard
-  release-generator: cheap
-  release-auditor: strong
-  visual-qa-reviewer: strong
-  skill-factory: standard
+  pipeline-orchestrator: reasoning
+  # reasoning: декомпозиция, архитектура, контракты, все чек-листы аудита
+  requirements-planner: reasoning
+  architecture-planner: reasoning
+  architecture-generator: reasoning
+  contracts-planner: reasoning
+  intake-auditor: reasoning
+  requirements-auditor: reasoning
+  architecture-auditor: reasoning
+  infrastructure-auditor: reasoning
+  design-auditor: reasoning
+  contracts-auditor: reasoning
+  backend-auditor: reasoning
+  frontend-auditor: reasoning
+  qa-auditor: reasoning
+  runtime-auditor: reasoning
+  acceptance-auditor: reasoning
+  release-auditor: reasoning
+  visual-qa-reviewer: reasoning
+  # coding: пишет по брифу
+  requirements-generator: coding
+  contracts-generator: coding
+  design-planner: coding
+  design-generator: coding
+  infrastructure-planner: coding
+  infrastructure-generator: coding
+  backend-planner: coding
+  backend-generator: coding
+  frontend-planner: coding
+  frontend-generator: coding
+  qa-planner: coding
+  qa-generator: coding
+  skill-factory: coding
+  # fast: механика без продуктовых решений
+  intake-planner: fast
+  intake-generator: fast
+  runtime-planner: fast
+  runtime-generator: fast
+  acceptance-planner: fast
+  acceptance-generator: fast
+  release-planner: fast
+  release-generator: fast
+  # local: пусто до пилота (кандидаты — qa-generator для фикстур, backend-generator в fast-лейне)

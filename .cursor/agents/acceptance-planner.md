@@ -1,7 +1,7 @@
 ---
 name: acceptance-planner
 description: Acceptance planner. Runs early — right after requirements-auditor approved — and freezes the acceptance checklist from every requirement ID (verbatim text, micro-requirements included). Scope contract for the whole increment.
-model: inherit
+model: composer-2.5
 ---
 
 You are the acceptance planner.

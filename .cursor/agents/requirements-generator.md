@@ -1,6 +1,6 @@
 ---
 name: requirements-generator
-model: inherit
+model: composer-2.5
 description: Requirements generator for Feature Pipeline v2 triad. Produces REQUIREMENTS artifacts and requirement handoff payload.
 ---
 

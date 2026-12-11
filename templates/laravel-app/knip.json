@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "resources/js/app.{js,ts}",
+    "resources/js/ssr.{js,ts}",
+    "vite.config.{js,ts}",
+    "resources/js/Pages/**/*.vue",
+    "resources/js/**/__tests__/**/*.test.{js,ts}"
+  ],
+  "project": ["resources/js/**/*.{js,ts,vue}", "vite.config.{js,ts}"],
+  "ignore": ["public/**", "vendor/**", "bootstrap/ssr/**", "storage/**"],
+  "ignoreDependencies": ["tailwindcss", "concurrently"],
+  "rules": { "exports": "warn", "types": "warn", "duplicates": "warn" }
+}

@@ -1,6 +1,6 @@
 ---
 name: contracts-generator
-model: inherit
+model: composer-2.5
 description: Contracts generator for Feature Pipeline v2 triad. Produces cross-layer contracts for backend, frontend, and data flows.
 ---
 

@@ -3,7 +3,8 @@
 
 Что считается «всегда в контексте» (always-on) — то, что платится в каждом запросе:
   * тела правил `.cursor/rules/*.mdc` с `alwaysApply: true`;
-  * `AGENTS.md` (если есть в корне; `AGENTS.example.md` не в счёт);
+  * `AGENTS.md` в корне; в ките (где его нет) — `AGENTS.example.md`, помечается в отчёте как шаблон:
+    проект копирует его в AGENTS.md, и именно этот размер он будет платить в каждом запросе;
   * name+description каждого агента (список субагентов) и каждого навыка (каталог навыков).
 Тела агентов/навыков и glob-правила грузятся по требованию — для них даётся отдельная таблица.
 
@@ -104,9 +105,12 @@ def collect(root: Path, est) -> dict:
                     if p.is_file() and p != sk and p.suffix in {".md", ".mdc", ".yaml", ".yml", ".txt"})
         catalog = f"{meta.get('name', d.name)}: {meta.get('description', '')}"
         data["skills"].append({"name": d.name, "tokens": est(text), "catalog_tokens": est(catalog), "extra_tokens": extra})
-    am = root / "AGENTS.md"
-    if am.is_file():
-        data["agents_md"] = est(am.read_text(encoding="utf-8"))
+    for name in ("AGENTS.md", "AGENTS.example.md"):
+        am = root / name
+        if am.is_file():
+            data["agents_md"] = est(am.read_text(encoding="utf-8"))
+            data["agents_md_source"] = name
+            break
     return data
 
 
@@ -149,7 +153,9 @@ def render(data: dict, tot: dict, estimator: str) -> str:
     L.append(f"| — каталог агентов (name+description, {len(data['agents'])} шт.) | {tot['agents_catalog']} |")
     L.append(f"| — каталог навыков (name+description, {len(data['skills'])} шт.) | {tot['skills_catalog']} |")
     L.append(f"| — description requestable-правил | {tot['requestable_rule_descriptions']} |")
-    L.append(f"| — AGENTS.md | {tot['agents_md']} |")
+    src = data.get("agents_md_source") or "AGENTS.md"
+    label = "AGENTS.md" if src == "AGENTS.md" else f"{src} (шаблон AGENTS.md кита)"
+    L.append(f"| — {label} | {tot['agents_md']} |")
     L.append(f"| Тела агентов (по требованию, все вместе) | {tot['agents_bodies']} |")
     L.append(f"| Тела SKILL.md (по требованию, все вместе) | {tot['skills_bodies']} |")
     L.append(f"| Доп. файлы навыков (rules/, references) | {tot['skills_extra']} |")

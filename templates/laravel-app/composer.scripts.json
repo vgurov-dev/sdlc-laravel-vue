@@ -1,0 +1,11 @@
+{
+    "_comment": "Merge into <app_dir>/composer.json. rector.php template: templates/laravel-app/rector.php.",
+    "require-dev": {
+        "rector/rector": "^2.9",
+        "driftingly/rector-laravel": "^2.7"
+    },
+    "scripts": {
+        "rector:check": "rector process --dry-run",
+        "rector:fix": "rector process"
+    }
+}

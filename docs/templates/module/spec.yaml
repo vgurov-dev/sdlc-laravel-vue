@@ -1,0 +1,30 @@
+# Спека модуля — ЕДИНСТВЕННЫЙ источник требований и AC (docflow v2, docs/process/docflow-v2.md).
+# docs/modules/<module>/spec.yaml. README.md генерируется: python3 scripts/ci/generate-module-docs.py
+# Код ссылается на ID атрибутами #[Implements('ORD-REQ-001')], тесты — #[Covers('ORD-AC-001')].
+version: 1
+module: orders
+id_prefix: ORD                # префикс ID модуля — неизвестные ID с ним в атрибутах = ошибка --check
+title: Заказы
+owner: product@example.com
+status: active                # draft | active | deprecated
+summary: >
+  Покупатель оформляет заказ из корзины и видит его статус. Менеджер отменяет заказ в Filament.
+contracts: [contracts/orders.openapi.yaml]
+requirements:
+  - id: ORD-REQ-001
+    title: Оформить заказ из корзины
+    priority: must            # must | should | could
+    acceptance:
+      - id: ORD-AC-001
+        text: "Given корзина с 2 товарами When покупатель оформляет заказ Then создан заказ со статусом new и итогом = сумме позиций"
+      - id: ORD-AC-002
+        text: "Given пустая корзина When оформить Then 422 и сообщение «Корзина пуста»"
+  - id: ORD-REQ-002
+    title: Отмена заказа менеджером
+    priority: should
+    acceptance:
+      - id: ORD-AC-003
+        text: "Given заказ new When менеджер жмёт «Отменить» Then статус cancelled, покупателю письмо"
+nfr:
+  - id: ORD-NFR-001
+    text: "p95 POST /orders < 300 мс при 50 RPS"

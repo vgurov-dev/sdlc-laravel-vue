@@ -4,10 +4,10 @@
 
 | Layer | Purpose | Project runner (kit skill) |
 | --- | --- | --- |
-| unit | Pure behavior and boundary calculations | PHPUnit `tests/Unit` — `qa-executor-phpunit` |
-| integration | HTTP/API/jobs/persistence/Inertia contracts (`@layer:integration`) | PHPUnit `tests/Feature` — `qa-integration-testing-laravel`, `qa-contract-verification` |
+| unit | Pure behavior and boundary calculations | PHPUnit `tests/Unit` — `qa-automated-tests` |
+| integration | HTTP/API/jobs/persistence/Inertia contracts (`@layer:integration`) | PHPUnit `tests/Feature` — `qa-automated-tests` |
 | component (frontend) | Vue component/composable behavior | Vitest or equivalent — `vue-testing-and-smoke-gate` |
-| end-to-end / smoke | Critical user journeys, minimal merge-confidence pack | Playwright — `qa-e2e-browser-tests`, `qa-regression-smoke-pack` |
+| end-to-end / smoke | Critical user journeys, minimal merge-confidence pack | Playwright — `qa-e2e-smoke` |
 | NFR | Latency/throughput/capacity targets | `qa-nfr-checks` against the architecture NFR profile |
 
 ## Required policy

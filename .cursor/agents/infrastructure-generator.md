@@ -1,6 +1,6 @@
 ---
 name: infrastructure-generator
-model: inherit
+model: composer-2.5
 description: Infrastructure generator for Feature Pipeline v2 triad (draft). Implements Compose, nginx, CI workflows, and deploy scripts per approved infrastructure plan.
 ---
 

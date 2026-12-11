@@ -1,6 +1,6 @@
 ---
 name: frontend-planner
-model: inherit
+model: composer-2.5
 description: Frontend planner for Feature Pipeline v2 triad. Plans Vue/Inertia implementation sequence and UI risk controls.
 ---
 

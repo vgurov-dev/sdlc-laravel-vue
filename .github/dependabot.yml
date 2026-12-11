@@ -1,4 +1,4 @@
-# Обновление закреплённых по SHA GitHub Actions (комментарий `# vX.Y.Z` обновляется автоматически).
+# composer/npm — для приложения в src/ (поменяйте directory под свою раскладку). Обновление закреплённых по SHA GitHub Actions (комментарий `# vX.Y.Z` обновляется автоматически).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,3 +9,25 @@ updates:
     groups:
       actions:
         patterns: ['*']
+  - package-ecosystem: composer
+    directory: /src
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      composer-dev:
+        dependency-type: development
+      composer-prod:
+        dependency-type: production
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /src
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-dev:
+        dependency-type: development
+      npm-prod:
+        dependency-type: production
+        update-types: [minor, patch]

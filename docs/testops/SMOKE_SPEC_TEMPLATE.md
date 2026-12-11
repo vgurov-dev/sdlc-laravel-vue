@@ -1,7 +1,7 @@
 # Smoke spec — `<area>`
 
 **Owner:** qa-planner
-**Runner:** `qa-e2e-browser-tests` (Playwright) — see the skill for commands
+**Runner:** `qa-e2e-smoke` (Playwright) — see the skill for commands
 **Blocking for merge:** yes
 
 ## Preconditions

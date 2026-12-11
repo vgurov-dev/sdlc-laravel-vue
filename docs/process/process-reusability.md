@@ -16,7 +16,7 @@
 | P4 | Нет «design skipped + runtime required» | bootstrap matrix |
 | P5 | Хардкод инстанс-констант (имена контейнеров, порты, пути) в скиллах | `project-profile.yaml` + поэтапная миграция скиллов |
 | P6 | CI красный на пустом репо | R5 guards + порядок включения gates (манифест) |
-| P7 | QA fail-closed до TestOps | `qa-bootstrap-gate` (BQA-*) |
+| P7 | QA fail-closed до TestOps | `qa-workflow` (BQA-*) |
 
 ---
 
@@ -78,7 +78,7 @@ Guards на `composer.json` / `package.json`, порядок включения 
 | Q1 | Lane `bootstrap`, не epic type |
 | Q2 | `infrastructure-auditor → approved` before runtime — **hard_gate** (bootstrap only) |
 | Q3 | `./project-profile.yaml` at repo root |
-| Q4 | Skill `qa-bootstrap-gate` (BQA-01…06) |
+| Q4 | Skill `qa-workflow` (BQA-01…06) |
 | Q5 | CI job `project-profile-lint` |
 
 Non-goals: не менять порядок fast/standard/critical; не CLI-scaffold; не program-orchestrator.

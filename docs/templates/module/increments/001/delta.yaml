@@ -1,0 +1,19 @@
+# Дельта инкремента к spec.yaml / data-spec.yaml модуля. При закрытии инкремента консолидируется
+# в spec.yaml (и data-spec.yaml), после чего удаляется вместе с brief.md (история — в git).
+# Пустые списки + неизменённые contracts/ → fast-лейн может пропустить Spec-гейт.
+version: 1
+increment: 001-example
+module: orders
+add:
+  requirements:
+    - id: ORD-REQ-004
+      title: Повтор заказа
+      priority: could
+      acceptance:
+        - {id: ORD-AC-010, text: "Given выполненный заказ When «Повторить» Then корзина заполнена теми же позициями"}
+change:
+  requirements: []        # [{id, title?, priority?, acceptance?}] — заменяемые поля
+remove:
+  requirements: []        # [ID] — удаление только с решением в decisions.md
+data: []                  # изменения концептов data-spec (id + поля)
+contracts_changed: false

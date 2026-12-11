@@ -15,7 +15,7 @@ Follow:
 - `.cursor/skills/git-branch-handoff-preflight/SKILL.md`
 - `.cursor/skills/laravel-best-practices/SKILL.md`
 - `.cursor/skills/laravel-best-practices/rules/bruno-sync.md` — `api/bruno/` (`.bru` + `README.md`) must contain every new/changed app-owned handle
-- `.cursor/skills/qa-contract-verification/SKILL.md`
+- `.cursor/skills/qa-automated-tests/SKILL.md`
 - `.cursor/skills/backend-db-safety-gate/SKILL.md`
 - `.cursor/skills/application-security-gate/SKILL.md`
 - `.cursor/rules/design-concept-compliance.mdc` (glob rule) — when diff includes Filament Resources/Pages or panel theme

@@ -15,11 +15,11 @@ Follow:
 - `docs/testops/README.md`
 - `docs/testops/PLAYWRIGHT_MCP.md` — MCP exploratory only; not RP evidence
 - `.cursor/skills/auditor-fail-closed/SKILL.md`
-- `.cursor/skills/qa-testing-workflow/SKILL.md`
-- `.cursor/skills/qa-contract-verification/SKILL.md`
-- `.cursor/skills/qa-regression-smoke-pack/SKILL.md`
+- `.cursor/skills/qa-workflow/SKILL.md`
+- `.cursor/skills/qa-automated-tests/SKILL.md`
+- `.cursor/skills/qa-e2e-smoke/SKILL.md`
 - `.cursor/skills/qa-nfr-checks/SKILL.md`
-- `.cursor/skills/qa-integration-testing-laravel/SKILL.md`
+- `.cursor/skills/qa-automated-tests/SKILL.md`
 - `.cursor/skills/application-security-gate/SKILL.md`
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`
 - `.cursor/skills/visual-qa-gate/SKILL.md`
