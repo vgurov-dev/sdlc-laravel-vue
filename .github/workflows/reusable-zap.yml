@@ -1,4 +1,4 @@
-# Reusable (workflow_call): OWASP ZAP baseline (passive) or API scan against STAND_URL (stage 3).
+# Reusable (workflow_call): OWASP ZAP baseline (passive) or API scan against STAND_URL.
 # NEVER point this at production: the stand URL is validated to be a stand-* host or the dev
 # server's port range. Image digest-pinned (ghcr.io/zaproxy/zaproxy 2.17.1).
 # Rules tuning: <working_directory>/../.zap/rules.tsv (optional, IGNORE/WARN/FAIL per rule id).

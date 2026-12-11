@@ -67,7 +67,7 @@ Run in the git worktree (repository root):
 
 ## Evidence
 
-Generators: note commit hash(es) and confirm push in handoff notes or `events.log`.
+Authors: note commit hash(es) and confirm push in handoff notes or `events.log`.
 
 Gates: before **`approved`**, confirm **push** completed (paste `git status -sb` after fetch showing **up to date** with `origin/...`, or equivalent).
 

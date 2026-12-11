@@ -1,4 +1,4 @@
-# Nightly heavy gates (stage 2): full Infection run. Kept out of ci.yml so PRs stay fast.
+# Nightly heavy gates: full Infection run. Kept out of ci.yml so PRs stay fast.
 # All jobs are GitHub-hosted and do not touch any server.
 
 name: Nightly quality

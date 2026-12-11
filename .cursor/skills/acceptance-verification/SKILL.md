@@ -1,9 +1,9 @@
 ---
 name: acceptance-verification
-description: Acceptance stage in docflow v2 — freeze acceptance criteria (spec.yaml AC) for every requirement right after the requirements check, verify each AC on the dev stand after runtime, and record the Acceptance gate in verdicts.yaml; approve only when no must-AC is unverified. Deterministic checks — generate-module-docs.py --strict, validate-verdicts.py. Acceptance never edits code.
+description: Acceptance stage in docflow — freeze acceptance criteria (spec.yaml AC) for every requirement right after the requirements check, verify each AC on the dev stand after runtime, and record the Acceptance gate in verdicts.yaml; approve only when no must-AC is unverified. Deterministic checks — generate-module-docs.py --strict, validate-verdicts.py. Acceptance never edits code.
 ---
 
-# Acceptance Verification (docflow v2)
+# Acceptance Verification (docflow)
 
 Process: `docs/process/pipeline.md`, `docs/process/audit-gates.md`. Templates: `docs/templates/module/spec.yaml` (AC), `docs/templates/module/increments/001/verdicts.yaml`.
 
@@ -16,7 +16,7 @@ Process: `docs/process/pipeline.md`, `docs/process/audit-gates.md`. Templates: `
 | same wave | `acceptance-gate` | Acceptance gate entry in `docs/modules/<module>/increments/<NNN>/verdicts.yaml` (ACA-01…05) |
 | after fixes | same authors | reverify wave over gap ACs only |
 
-## Planner — freeze the AC
+## Freeze the AC (`qa-author`, after `spec-gate`)
 
 1. Source = `brief.md` + `delta.yaml` + current `spec.yaml`.
 2. One AC per verifiable statement (Given / When / Then); copy the requirement wording verbatim — paraphrase is where micro-requirements disappear.
@@ -26,7 +26,7 @@ Process: `docs/process/pipeline.md`, `docs/process/audit-gates.md`. Templates: `
 
 After freeze, AC change only through a new `delta.yaml` entry with a PO reference (`Q-NNN`).
 
-## Generator — evidence per AC (never edits code)
+## Evidence per AC (never edits code)
 
 - Status per AC: `implemented` | `partial` | `not_implemented` | `not_verified` | `disputed`.
 - Evidence is machine-resolvable: `#[Covers('<AC-ID>')]` test (see module README matrix), CI artifact link, commit SHA or URL. «Checked on stand» without a link is not evidence.

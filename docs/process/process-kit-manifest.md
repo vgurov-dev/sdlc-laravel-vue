@@ -11,13 +11,13 @@
 | Path | Purpose |
 | --- | --- |
 | `docs/process/config.yaml` | stages, lanes (incl. `bootstrap`), optional_roles, audit_gates |
-| `docs/process/pipeline.md`, `rules.md`, `glossary.md`, `docflow.md`, `audit-gates.md`, `README.md` | process SSOT (docflow v2 + 3 gates) |
+| `docs/process/pipeline.md`, `rules.md`, `glossary.md`, `docflow.md`, `audit-gates.md`, `README.md` | process SSOT (docflow + 3 gates) |
 | `docs/templates/module/**`, `docs/process/schemas/verdicts.schema.json`, `scripts/ci/validate-verdicts.py` + test | модуль/инкремент + вердикты гейтов |
 | `docs/process/process-kit-manifest.md`, `project-profile-schema.md` | reusability docs |
 | `docs/testops/` | TestOps templates (strategy, merge/isolation, smoke-spec template) |
 | `.cursor/agents/*.md` | 13 agents: 7 authors + 3 gates + orchestrator + `visual-qa-reviewer`, `skill-factory` |
-| `.cursor/skills/auditor-fail-closed/`, `git-branch-handoff-preflight/` | core skills |
-| `.cursor/skills/{intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from the upstream framework) |
+| `.cursor/skills/gate-fail-closed/`, `git-branch-handoff-preflight/` | core skills |
+| `.cursor/skills/{intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills |
 | `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
 | `.cursor/skills/qa-workflow/` | bootstrap QA (BQA-*) |
 | `scripts/ci/project-profile-lint.py` + test | profile schema gate |
@@ -30,13 +30,13 @@
 | `scripts/ci/validate-data-spec.py` + test; `docs/process/data-spec.md`, `schemas/data-spec.schema.json`, `docs/templates/module/data-spec.yaml`; skill `data-spec-contract` | требование → данные → контракт → БД → копии → тесты |
 | `scripts/ci/ui-static-lint.py` + test; `scripts/ci/ui-probes-selftest.sh` + fixtures; `templates/laravel-app/tests/ui-probes/`; skill `ui-probes` | детерминированные UI-пробы (токены, заголовки, переполнение, axe) |
 | `scripts/ci/check-model-routing.py` + test; `docs/process/model-routing.{md,yaml}`; rule `model-routing.mdc` | уровень модели по ролям |
-| `docs/kit/quality-gates.md`, `docs/kit/roadmap.md` | этап 2: гейты качества (PHPStan 2 + Larastan 3 L8, Deptrac, OpenAPI drift + oasdiff, coverage, Infection, OpenGrep, Trivy, N+1, size-limit, PHPBench); дорожная карта этапов 0–3 |
-| `scripts/ci/check-coverage.py` + test; `.github/workflows/{reusable-infection,reusable-size-limit,reusable-phpbench,nightly-quality}.yml`; `security.yml` jobs `opengrep`, `trivy` | гейты этапа 2 (no-op без конфигов в `src/`) |
-| `templates/laravel-app/{phpstan.neon,infection.json5,phpbench.json,.size-limit.json}`, `tests/Concerns/AssertsQueryCount.php`, `tests/Feature/Perf/`, `tests/Benchmark/`, `database/seeders/StressFixturesSeeder.php` | шаблоны приложения под гейты этапа 2 |
+| `docs/kit/quality-gates.md`, `docs/kit/components.md` | гейты качества (PHPStan 2 + Larastan 3 L8, Deptrac, OpenAPI drift + oasdiff, coverage, Infection, OpenGrep, Trivy, N+1, size-limit, PHPBench); карта компонентов кита |
+| `scripts/ci/check-coverage.py` + test; `.github/workflows/{reusable-infection,reusable-size-limit,reusable-phpbench,nightly-quality}.yml`; `security.yml` jobs `opengrep`, `trivy` | гейты качества (no-op без конфигов в `src/`) |
+| `templates/laravel-app/{phpstan.neon,infection.json5,phpbench.json,.size-limit.json}`, `tests/Concerns/AssertsQueryCount.php`, `tests/Feature/Perf/`, `tests/Benchmark/`, `database/seeders/StressFixturesSeeder.php` | шаблоны приложения под гейты качества |
 | `scripts/dev/playwright-mcp.sh` | запуск Playwright MCP на `127.0.0.1:8931` (`.cursor/mcp.json`) |
-| `infra/ansible/` (roles `docker-compose`, `github-runner`, `ephemeral-stand`; playbooks bootstrap/setup-runner/deploy/destroy/rollback; Molecule `default`), `.yamllint.yml`, `.github/workflows/infra-ci.yml` | этап 3: dev-сервер и эфемерные стенды `stand-<id>` (только dev, никогда прод) |
-| `.github/workflows/{stand-checks,reusable-stand-lifecycle,stand-ttl-cleanup,reusable-k6,reusable-lighthouse,reusable-playwright-stand,reusable-zap}.yml`; `templates/laravel-app/{lighthouserc.json,tests/perf/k6/}` | этап 3: проверки против `STAND_URL` на раннере `[self-hosted, stand]` |
-| `docs/infra/{self-hosted-runner,rollback-drill,terraform-rf-guide}.md`, `scripts/ops/rollback-drill.sh`, `infra/terraform/` (скелет) | эксплуатация стендов, учения по откату, Terraform через зеркала РФ (этап 4) |
+| `infra/ansible/` (roles `docker-compose`, `github-runner`, `ephemeral-stand`; playbooks bootstrap/setup-runner/deploy/destroy/rollback; Molecule `default`), `.yamllint.yml`, `.github/workflows/infra-ci.yml` | dev-сервер и эфемерные стенды `stand-<id>` (только dev, никогда прод) |
+| `.github/workflows/{stand-checks,reusable-stand-lifecycle,stand-ttl-cleanup,reusable-k6,reusable-lighthouse,reusable-playwright-stand,reusable-zap}.yml`; `templates/laravel-app/{lighthouserc.json,tests/perf/k6/}` | проверки против `STAND_URL` на раннере `[self-hosted, stand]` |
+| `docs/infra/{self-hosted-runner,rollback-drill,terraform-rf-guide}.md`, `scripts/ops/rollback-drill.sh`, `infra/terraform/` (скелет) | эксплуатация стендов, учения по откату, Terraform через зеркала РФ (опционально) |
 | `docs/templates/arch/` | скелет `docs/arch/` продукта (vision, ADR, NFR, threat boundaries, data dictionary) |
 | `project-profile.yaml` (kit ships `project-profile.example.yaml` — copy and fill) | instance profile (Layer 2 template source) |
 
@@ -93,7 +93,7 @@
 
 - [ ] `qa-workflow` BQA-01…06
 - [ ] All `ci.blocking_jobs` in profile green (incl. audit/phpstan when enabled)
-- [ ] `acceptance-gate` after `code-gate` (hard_gate)
+- [ ] `acceptance-gate` after `code-gate`
 - [ ] `platform/001-bootstrap` → `done`
 
 VPS stands → separate increment `platform/002-stands` (standard lane).
@@ -114,7 +114,7 @@ Guard — job stays green no-op until code exists:
   run: echo "No PHP app yet — skipping (bootstrap phase)"
 `
 
-**Gate rollout order** (each = small PR):
+**Gate order** (each = small PR):
 
 | Step | Jobs | When |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ Guard — job stays green no-op until code exists:
 - [ ] All profile `ci.blocking_jobs` green
 - [ ] First product increment can start in `standard` lane without waivers
 
-## Docflow v2 (Layer 1)
+## Docflow (Layer 1)
 
 | Path | Role |
 |---|---|
@@ -145,5 +145,5 @@ Guard — job stays green no-op until code exists:
 | `templates/laravel-app/config/scramble.php`, `docs/kit/api-contracts.md` | Scramble 0.13 + oasdiff: дрейф `api/openapi.json` (php-quality) и breaking changes (CI job `api-contracts`), no-op без спеки |
 | `templates/laravel-app/.ai/guidelines/sdlc-kit.md`, `docs/kit/laravel-boost.md`, `.cursor/mcp.json` | Laravel Boost 2.x: MCP, guidelines, skills |
 | `templates/laravel-app/{tsconfig.typecheck.json,knip.json,rector.php,composer.scripts.json}` | vue-tsc / knip / rector в reusable quality workflows |
-| `docs/process/model-routing.yaml` v2 | тиры reasoning/coding/fast/local, лейны, гейты |
-| `docs/kit/` | внутренности кита: хуки и guard'ы, quality gates, архитектурные слои, API-контракты, Laravel Boost, migration safety, token baseline, roadmap |
+| `docs/process/model-routing.yaml` | тиры reasoning/coding/fast/local, лейны, гейты |
+| `docs/kit/` | внутренности кита: хуки и guard'ы, quality gates, архитектурные слои, API-контракты, Laravel Boost, migration safety, token baseline, карта компонентов |

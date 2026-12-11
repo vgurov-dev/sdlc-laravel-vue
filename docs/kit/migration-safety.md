@@ -43,7 +43,7 @@ Regex-on-text is enough **if** the text is prepared first. Steps per file:
 4. **Statements.** Inside a `table` body split on `;` and match `$table->method(...)->chain...;` as one statement (multi-line chains stay together). Line number = the line of `$table->`.
 5. **Annotations** are read from raw source comments only (section 5), never from strings.
 
-Calibration: a prototype of steps 1-4 run on the 96 migrations of a production Laravel app behaves as intended: it ignores `down()` (`dropColumn`/`dropIfExists` in `2026_12_03_150746_*` rollback not flagged), ignores `Schema::create` indexes, comments and `"ALTER TABLE ..."` inside plain strings. On `--all` it reports 64/96 files, dominated by `lock-timeout-missing` (88) which is why that rule is WARN and `legacy_before` exists.
+Behavior: the checker ignores `down()` (`dropColumn`/`dropIfExists` in `2026_12_03_150746_*` rollback not flagged), ignores `Schema::create` indexes, comments and `"ALTER TABLE ..."` inside plain strings. `lock-timeout-missing` is frequent on large legacy sets, which is why that rule is WARN and `legacy_before` exists.
 
 ## 3. Rules
 

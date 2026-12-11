@@ -1,11 +1,11 @@
 ---
 description: >-
-  Docflow v2 artifacts: module SSOT in docs/modules/<module>/, increment working files in
+  Docflow artifacts: module SSOT in docs/modules/<module>/, increment working files in
   increments/<NNN>/{brief.md,delta.yaml,verdicts.yaml}; revise in place, no parallel trees.
 globs: docs/modules/**/*
 ---
 
-# Артефакты docflow v2: один живой файл на назначение
+# Артефакты docflow: один живой файл на назначение
 
 - **Модуль (SSOT):** `docs/modules/<module>/{spec.yaml, data-spec.yaml, design.md, decisions.md, contracts/}`; `README.md` генерируется (`generate-module-docs.py`), руками не править.
 - **Инкремент:** `increments/<NNN-slug>/brief.md` (секции по доменам: план + handoff), `delta.yaml` (изменения к spec/data-spec), `verdicts.yaml` (3 гейта), `pipeline/{state.yaml, events.log}` (оркестратор).

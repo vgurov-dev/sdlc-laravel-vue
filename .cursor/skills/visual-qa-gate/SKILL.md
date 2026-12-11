@@ -30,7 +30,7 @@ For each P0 surface compare pairs **stand screenshot ↔ mock/recipe** keyed by 
 - Measure text with `getComputedStyle` (family/size/weight/transform) — Δsize > 2px or different weight/transform = drift.
 - Glyph identity and asset **generation** per mock file (a leftover previous-generation icon, or one SVG reused where crops differ = miss). Full-page mock, not only the fold.
 - Live-only headings/blocks = drift. Chrome follows the mock; **logic follows FR** (`n/a-logic-fr` + finding in `verdicts.yaml` + note in `docs/modules/<module>/design.md`).
-- Kit match: new controls are `Ui*`, regions map to recipe KIT-IDs (former V-LIVE rows; tokens are already enforced by TOK lint).
+- Kit match: new controls are `Ui*`, regions map to recipe KIT-IDs (tokens are enforced by TOK lint).
 - Interaction rows that probes cannot see: open destructive dialogs, submit empty forms (must stay), slider crossfade vs instant swap (t = 0/150/300/450 ms), tooltip vs always-visible caption.
 - UX-CR judgment rows on live: UX-CR-01 one primary, -03 same look ≠ same behavior, -04 sibling pattern, -06 CTA slot.
 

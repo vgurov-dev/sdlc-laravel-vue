@@ -10,7 +10,7 @@ Follow:
 
 - `docs/process/pipeline.md`
 - `docs/process/rules.md`
-- `.cursor/skills/auditor-fail-closed/SKILL.md`
+- `.cursor/skills/gate-fail-closed/SKILL.md`
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`
 - `.cursor/skills/git-branch-handoff-preflight/SKILL.md`
 - `.cursor/skills/laravel-best-practices/SKILL.md`

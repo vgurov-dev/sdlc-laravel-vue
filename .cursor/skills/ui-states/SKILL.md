@@ -5,8 +5,6 @@ description: Contract-safe UI state matrix for Vue/Inertia — initial/loading/e
 
 # UI States (state matrix + contract regression)
 
-Merged from `vue-ux-states-checklist` + `frontend-contract-regression`.
-
 ## Matrix (every P0 route)
 
 | State | Required | Pattern | Fixture |

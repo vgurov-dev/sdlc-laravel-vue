@@ -10,7 +10,7 @@ Follow:
 
 - `docs/process/pipeline.md`
 - `docs/process/rules.md`
-- `.cursor/skills/auditor-fail-closed/SKILL.md`
+- `.cursor/skills/gate-fail-closed/SKILL.md`
 - `.cursor/skills/intake-bootstrap/SKILL.md`
 - `docs/process/docflow.md`
 - `.cursor/skills/requirements-architecture-management/SKILL.md`

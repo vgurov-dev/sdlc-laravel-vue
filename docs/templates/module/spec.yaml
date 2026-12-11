@@ -1,4 +1,4 @@
-# Спека модуля — ЕДИНСТВЕННЫЙ источник требований и AC (docflow v2, docs/process/docflow.md).
+# Спека модуля — ЕДИНСТВЕННЫЙ источник требований и AC (docflow, docs/process/docflow.md).
 # docs/modules/<module>/spec.yaml. README.md генерируется: python3 scripts/ci/generate-module-docs.py
 # Код ссылается на ID атрибутами #[Implements('ORD-REQ-001')], тесты — #[Covers('ORD-AC-001')].
 version: 1

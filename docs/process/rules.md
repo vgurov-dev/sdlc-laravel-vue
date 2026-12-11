@@ -12,7 +12,7 @@ Quality rules for author and gate roles. Flow: `docs/process/pipeline.md`. Lanes
 | `rejected` | Gaps fixable by the authors |
 | `blocked` | Missing prerequisites, runtime, or unresolved product conflict |
 
-## Generators
+## Authors
 
 1. Read `state.yaml`, `events.log`, `brief.md`, `delta.yaml` and upstream artifacts.
 2. Stay in domain scope; never self-approve.
@@ -21,7 +21,7 @@ Quality rules for author and gate roles. Flow: `docs/process/pipeline.md`. Lanes
 
 ## Gates
 
-1. Skill: `auditor-fail-closed`.
+1. Skill: `gate-fail-closed`.
 2. Domain rules = checklists of the 3 gates (`docs/process/audit-gates.md`); verdict → `increments/<NNN>/verdicts.yaml`.
 3. No `approved` without evidence; T0 output first, then what scripts cannot catch (logic, security, REQ/AC fit).
 4. Missing runtime/UI when required → `blocked`. Unresolved conflicts → `blocked` (no gate defaults).

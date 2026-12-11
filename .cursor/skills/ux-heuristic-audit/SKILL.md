@@ -39,7 +39,7 @@ Scale: `2` ok · `1` partial · `0` breaks the task · `n/a` + reason. Score per
 | UX-CR-05 | Rhythm | sibling cards/rows/sections use unrelated gaps or alignment (staggered left edges) |
 | UX-CR-06 | CTA slot | primary action jumps slot vs sibling screen of the same recipe (left vs right, header vs footer) |
 
-Former UX-CR-07 (header∥cell, chewed tables) and UX-CR-08 (icon+label CTA on one line) are measured by `ui-probes` (`tables`, `cta-line`) — no manual score.
+UX-CR-07 (header∥cell, chewed tables) and UX-CR-08 (icon+label CTA on one line) are measured by `ui-probes` (`tables`, `cta-line`) — no manual score.
 
 ## Thresholds (per P0 surface)
 

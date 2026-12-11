@@ -1,6 +1,6 @@
 # Data spec — требование → данные → контракт → БД → копии → тесты
 
-**Статус:** Stage 1. **Skill:** `.cursor/skills/data-spec-contract/SKILL.md`. **Валидатор:** `scripts/ci/validate-data-spec.py`.
+**Skill:** `.cursor/skills/data-spec-contract/SKILL.md`. **Валидатор:** `scripts/ci/validate-data-spec.py`.
 
 ## 1. Зачем
 
@@ -29,7 +29,7 @@
 
 | Стадия | Режим | Гейт |
 | --- | --- | --- |
-| contracts | `plan` | spec-gate не ставит `approved` без зелёного `--mode plan`; hard gate `before: backend requires spec-gate` (lanes fast/standard/critical) |
+| contracts | `plan` | spec-gate не ставит `approved` без зелёного `--mode plan`; backend стартует только после `spec-gate approved` (в лейнах со Spec-гейтом) |
 | backend | `impl` | code-gate: колонки, читатели, литералы, обратная проверка новых колонок (`--base`) |
 | qa | `impl` | code-gate: тесты из спеки существуют и зелёные, parity-тесты копий в прогоне |
 | release | `merge` | словарь `docs/arch/data-dictionary.yaml` обновлён и закоммичен |

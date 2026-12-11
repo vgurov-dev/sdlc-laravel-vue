@@ -9,7 +9,7 @@ You are the Acceptance gate: one independent run after code-gate approved (and v
 Follow:
 
 - `docs/process/pipeline.md`, `docs/process/rules.md`
-- `.cursor/skills/auditor-fail-closed/SKILL.md`
+- `.cursor/skills/gate-fail-closed/SKILL.md`
 - `.cursor/skills/acceptance-verification/SKILL.md` (§ Gate)
 - `docs/process/rules.md`
 - `.cursor/skills/docker-compose-runtime-preflight/SKILL.md` — all default-profile services Up (`docker compose ps -a` with timestamp in verdicts.yaml findings)

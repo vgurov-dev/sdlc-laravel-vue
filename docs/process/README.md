@@ -1,11 +1,11 @@
 # Process
 
-Lean process docs for Laravel + Vue delivery: docflow v2 (modules + increments) and 3-gate audit.
+Lean process docs for Laravel + Vue delivery: docflow (modules + increments) and 3-gate audit.
 
 | File | Purpose |
 | --- | --- |
 | [`pipeline.md`](./pipeline.md) | Stages, lanes, orchestrator, gates, QA, PO eye, quick start |
-| [`config.yaml`](./config.yaml) | Stage order, lanes, hard gates, lane modes, audit gates |
+| [`config.yaml`](./config.yaml) | Stages and order, lanes, optional roles, audit gates |
 | [`docflow.md`](./docflow.md) | Module / increment structure and lifecycle, traceability |
 | [`audit-gates.md`](./audit-gates.md) | Spec / Code / Acceptance gates, `verdicts.yaml`, deterministic release |
 | [`rules.md`](./rules.md) | Verdict enum, author/gate rules, integration/security/Bruno/infra gates |
@@ -17,6 +17,6 @@ Lean process docs for Laravel + Vue delivery: docflow v2 (modules + increments) 
 | [`token-budget.json`](./token-budget.json) | Always-on context budget (`token-baseline.py --check`) |
 | [`schemas/`](./schemas/) | `verdicts.schema.json`, `data-spec.schema.json` |
 
-Templates: `docs/templates/module/` (module + increment), `docs/templates/arch/` (architecture skeleton). Kit internals (hooks, quality gates, migration safety, token baseline, roadmap): `docs/kit/`. TestOps: `docs/testops/`.
+Templates: `docs/templates/module/` (module + increment), `docs/templates/arch/` (architecture skeleton). Kit internals (hooks, quality gates, migration safety, token baseline, components): `docs/kit/`. TestOps: `docs/testops/`.
 
 Agents: `.cursor/agents/<role>.md`. On-demand roles: `config.yaml` → `optional_roles`.

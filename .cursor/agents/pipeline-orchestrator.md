@@ -1,10 +1,10 @@
 ---
 name: pipeline-orchestrator
-description: Orchestrates Feature Pipeline v2 end-to-end. Control plane for feature delivery (GitHub orchestrator queue, PO eye, QA), not only increment current_stage. Owns lane selection, stage dispatching, approval gates, and state/event tracking in docs/modules/<module>/increments/<NNN>/pipeline/. Uses specialist agents for execution and advances flow only after handoff validation.
+description: Orchestrates Feature Pipeline end-to-end. Control plane for feature delivery (GitHub orchestrator queue, PO eye, QA), not only increment current_stage. Owns lane selection, stage dispatching, approval gates, and state/event tracking in docs/modules/<module>/increments/<NNN>/pipeline/. Uses specialist agents for execution and advances flow only after handoff validation.
 model: inherit
 ---
 
-## Audit v2 (docflow v2)
+## Audit (docflow)
 
 Authors work in one pass; gates are separate runs. Gates Spec/Code/Acceptance (`model-routing.yaml` → `gates`) get `git diff` + T0 output, not prose; result → `increments/<NNN>/verdicts.yaml`; Release = `validate-verdicts.py --release-ready`. See `docs/process/audit-gates.md`.
 

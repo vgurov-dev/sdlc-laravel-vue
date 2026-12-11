@@ -158,7 +158,7 @@ jobs:
 
             const sections = [
               { marker: '<!-- sdlc-pr-report:section-metadata -->', file: 'section-metadata.md' },
-              { marker: '<!-- sdlc-pr-report:section-auditors -->', file: 'section-auditors.md' },
+              { marker: '<!-- sdlc-pr-report:section-gates -->', file: 'section-gates.md' },
               { marker: '<!-- sdlc-pr-report:section-php-vue -->', file: 'section-php-vue.md' },
               { marker: '<!-- sdlc-pr-report:section-tests-files -->', file: 'section-tests-files.md' },
               { marker: '<!-- sdlc-pr-report:section-security -->', file: 'section-security.md' },

@@ -3,7 +3,7 @@
 # Copy into <app_dir>/ next to composer.json. Requires PHPStan 2 + Larastan 3:
 #   composer require --dev "larastan/larastan:^3.0" "phpstan/phpstan:^2.1"
 #
-# Stage 2: level 8 (nullability, strict types of properties/returns). Existing projects: generate a baseline once
+# Level 8 (nullability, strict types of properties/returns). Existing projects: generate a baseline once
 #   vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon
 # and only ever shrink it. The workflow input `phpstan_level` can override the level during migration.
 includes:

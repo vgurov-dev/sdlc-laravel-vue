@@ -1,4 +1,4 @@
-# Feature pipeline configuration (docflow v2, roster v2). Commentary: docs/process/pipeline.md
+# Feature pipeline configuration (docflow). Commentary: docs/process/pipeline.md
 #
 # Стадия = один агент. author-стадия пишет артефакт/код за один проход (секция brief.md + результат);
 # gate-стадия — независимый LLM-гейт (verdicts.yaml + `stage_done | <gate> | verdict=…` в events.log).

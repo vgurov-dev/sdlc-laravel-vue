@@ -1,4 +1,4 @@
-# Data spec модуля — docs/modules/<module>/data-spec.yaml (docflow v2).
+# Data spec модуля — docs/modules/<module>/data-spec.yaml (docflow).
 # Пишет architect (skill data-spec-contract), проверяет scripts/ci/validate-data-spec.py:
 #   --mode plan  (spec-gate), --mode impl (code-gate, qa), --mode merge (release → docs/arch/data-dictionary.yaml).
 # Схема: docs/process/schemas/data-spec.schema.json. Процесс: docs/process/data-spec.md.

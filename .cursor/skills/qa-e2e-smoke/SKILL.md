@@ -5,8 +5,6 @@ description: Browser E2E with approved stack/placement (Playwright) and a compac
 
 # qa-e2e-smoke
 
-Consolidated skill (docflow v2 token hygiene). Sections below were separate skills: `qa-e2e-browser-tests`, `qa-regression-smoke-pack`.
-
 ## Part: qa-e2e-browser-tests
 
 ## QA E2E Browser Tests
@@ -130,7 +128,7 @@ the smoke / live regression pack **must** include:
 
 **Forbidden:** ship search-client changes with public-only evidence while Admin stays Fake-only. A healthy `<search-service>` container ≠ Admin path proven.
 
-### Acceptance and failure protocol (from the upstream framework core policy)
+### Acceptance and failure protocol
 
 - Selected scenarios maximize defect detection per execution cost; coverage rationale and omissions are documented; unstable checks have an owner and disposition.
 - Report failures outside the pack by impact and severity and route unresolved release risk to `release-risk-closure`; never report "all good" without uncovered-risk disclosure.

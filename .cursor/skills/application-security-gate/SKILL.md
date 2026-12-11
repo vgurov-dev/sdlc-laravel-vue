@@ -19,7 +19,7 @@ Activate for **any** backend or QA work that touches:
 
 **Profile:** read `project-profile.yaml` — `stack.backend` (`none` → Laravel-specific rows n/a), `ci.blocking_jobs`, `ci.primary_workflow`. Missing profile → **blocked**.
 
-Cross-reference: `.cursor/skills/laravel-best-practices/rules/security.md`, `qa-automated-tests`, `auditor-fail-closed`.
+Cross-reference: `.cursor/skills/laravel-best-practices/rules/security.md`, `qa-automated-tests`, `gate-fail-closed`.
 
 ---
 
@@ -27,7 +27,7 @@ Cross-reference: `.cursor/skills/laravel-best-practices/rules/security.md`, `qa-
 
 Use this table in implementation, QA plans, and gate notes. Every **mutating** endpoint must have a row in the **authz matrix** (see QA template).
 
-| OWASP 2025 | Laravel / stack focus | Generator must | Gate must verify |
+| OWASP 2025 | Laravel / stack focus | Author must | Gate must verify |
 | --- | --- | --- | --- |
 | **A01 Broken Access Control** | Policies, `Gate::authorize`, route middleware, IDOR on `{importJob}`, `{document}`, profile routes | Authorize in Form Request or controller; scope queries to owner; never trust client-sent `user_id` | Negative tests: guest + wrong user → 403/404; no data leak in error payloads |
 | **A02 Security Misconfiguration** | `APP_DEBUG`, CORS, `.env` exposure, default credentials, verbose errors in prod | Use env-driven config; no secrets in repo; `config:cache` safe defaults documented | No debug leakage in test responses; Filament/admin routes gated if present |
@@ -84,7 +84,7 @@ Use this table in implementation, QA plans, and gate notes. Every **mutating** e
 
 ## `code-gate` — must
 
-Fail closed (`auditor-fail-closed`). Verdict `blocked` when:
+Fail closed (`gate-fail-closed`). Verdict `blocked` when:
 
 - Mutating endpoint lacks policy/gate evidence in code review.
 - No negative authz test for new/changed routes.
@@ -128,7 +128,7 @@ Local (Docker): `docker compose exec <compose.app_service> composer audit`, `doc
 
 ## Handoff evidence
 
-**Generator** handoff must list:
+**Author** handoff must list:
 
 - Routes/policies touched
 - Authz test class paths

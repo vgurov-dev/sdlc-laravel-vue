@@ -1,4 +1,4 @@
-# Reusable (workflow_call): Infection mutation testing (stage 2).
+# Reusable (workflow_call): Infection mutation testing.
 #
 # mode: diff  — PR: mutate only lines changed vs the base branch (--git-diff-lines), fast enough per PR.
 # mode: full  — nightly (nightly-quality.yml): whole `source.directories` from infection.json5.

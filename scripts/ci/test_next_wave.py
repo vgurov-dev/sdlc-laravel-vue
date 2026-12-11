@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for .cursor/scripts/next-wave.py (roster v2: author stages + 3 LLM gates)."""
+"""Unit tests for .cursor/scripts/next-wave.py (author stages + 3 LLM gates)."""
 
 from __future__ import annotations
 

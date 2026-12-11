@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generate-release-notes — Markdown release notes из инкрементов docflow v2. 0 LLM-токенов.
+"""generate-release-notes — Markdown release notes из инкрементов docflow. 0 LLM-токенов.
 
 Читает docs/modules/<module>/increments/<NNN-slug>/{delta.yaml, brief.md} (+ verdicts.yaml, если есть)
 и пишет Markdown: цель, лейн, добавленные / изменённые / удалённые требования с AC, изменения data-spec,
