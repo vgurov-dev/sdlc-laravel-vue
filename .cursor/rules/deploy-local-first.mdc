@@ -1,0 +1,41 @@
+---
+description: Test deploy-script changes on the current machine before VPS
+globs:
+  - scripts/deploy/**
+  - scripts/server/setup-server.sh
+  - docker-compose*.yml
+---
+
+# Deploy: сначала текущее окружение, потом VPS
+
+> **Kit note:** набор не поставляет `scripts/deploy/**` — правило начинает работать, когда в проекте появятся свои deploy-скрипты и `scripts/deploy/preflight-local-deploy.sh` (его нужно написать под ваш стенд). Профиль стенда — `project-profile.yaml` → `remote.*`.
+
+После правок `scripts/deploy/**`, `scripts/server/setup-server.sh` или compose-профилей деплоя агент **обязан** прогнать локальный preflight на **этой** машине (ноутбук или Cursor Cloud Agent), до инструкции оператору запускать `deploy.sh` на VPS.
+
+## Must
+
+- Одна команда (из корня репозитория):
+
+  ```bash
+  bash scripts/deploy/preflight-local-deploy.sh
+  ```
+
+- Скрипт проверяет: unit-тесты деплоя, cone sparse-checkout на **отдельном git worktree**, `docker compose … config` (если Docker доступен). Development-checkout **не** переводится в sparse — `docs/` агенту нужен.
+- Не включать `git sparse-checkout` в рабочем дереве агента/ноутбука.
+- Не считать «проверено на стенде» зелёный GitHub CI или только чтение diff.
+
+## Must not
+
+- Первый прогон изменённого `deploy.sh` / sparse-checkout — сразу на VPS.
+- `bash scripts/deploy/deploy.sh test …` на Cloud Agent как замена preflight (полный деплой тянет migrate/build и ломает локальный стек).
+- One-shot скрипты «проверь на сервере вот этим curl».
+
+## После зелёного preflight
+
+Оператор на VPS по-прежнему:
+
+```bash
+cd <remote.app_path> && git pull origin <integration-branch> && bash scripts/deploy/deploy.sh <profile> <integration-branch>
+```
+
+Только после merge в интеграционную ветку (`dev` по умолчанию в этом kit) (если пользователь не сказал иначе).

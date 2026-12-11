@@ -1,0 +1,125 @@
+# Process kit — greenfield transfer manifest
+
+**Part of:** [process-reusability.md](./process-reusability.md) → R4, R5.  
+**Scenario:** empty repository → working process + green CI **before** application code.
+
+---
+
+## Transfer layers
+
+### Layer 1 — Core (copy as-is)
+
+| Path | Purpose |
+| --- | --- |
+| `docs/process/config.yaml` | lanes (incl. `bootstrap`), domains, hard_gates (incl. artifact close-gates), artifact_gates.effective_at (kit default = epoch: gates apply from day one) |
+| `docs/process/pipeline.md`, `rules.md`, `glossary.md`, `context-map.md`, `handoff-to-dev.md`, `traceability.md` | process SSOT |
+| `docs/process/process-reusability.md`, `process-kit-manifest.md`, `project-profile-schema.md` | reusability docs |
+| `docs/process/templates/` | audit-notes, handoff, report |
+| `docs/process/principles.md`, `docflow.md`, `handoff-checklist.md`, `onboarding.md` | principles, document flow, handoff checklist, onboarding (from AIDevWorkflow) |
+| `docs/process/epic-model.md`, `final-audit-and-process-feedback.md`, `schemas/`, extra `templates/*` | **optional** modules (epic recognition, final audit / risks / process feedback) — copy if you adopt them |
+| `docs/testops/` | TestOps templates (strategy, merge/isolation, smoke-spec template) |
+| `docs/process/infrastructure-triad.md` | infrastructure domain |
+| `.cursor/agents/*.md` | triad agents + orchestrator + optional (`skill-factory`, `frontend-designer-coder`, `visual-qa-reviewer`) |
+| `.cursor/skills/auditor-fail-closed/`, `triad-agent-governance/`, `planner-scope-guardrails/`, `git-branch-handoff-preflight/` | core skills |
+| `.cursor/skills/{epic-recognition,intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from AIDevWorkflow) |
+| `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
+| `.cursor/skills/qa-bootstrap-gate/` | bootstrap QA (BQA-*) |
+| `scripts/ci/validate-pipeline-auditors.py` + test | process CI gate |
+| `scripts/ci/project-profile-lint.py` + test | profile schema gate |
+| `scripts/ci/validate-process-kit.py` + test | Layer 1 completeness |
+| `project-profile.yaml` (kit ships `project-profile.example.yaml` — copy and fill) | instance profile (Layer 2 template source) |
+
+### Layer 2 — Parameterized (copy + fill `project-profile.yaml`)
+
+| Path | Profile keys |
+| --- | --- |
+| `docker-compose-runtime-preflight` | `compose.*` |
+| `infrastructure-compose-delivery` | `compose.*`, `stack.*` |
+| `ci-workflow-delivery` | `ci.*` |
+| `application-security-gate` | `ci.blocking_jobs`, `stack.*` |
+| `backend-*`, `frontend-*`, `qa-*` | `stack.*`, `qa.*` |
+| `vps-ci-cd-delivery`, `vps-deploy-integration-gate` | `remote.*` (skip vps skills if `remote.model: none`) |
+| `AGENTS.md` (kit ships `AGENTS.example.md` — merge with the Laravel Boost output) | service names from profile |
+
+### Layer 3 — Instance (created by bootstrap epic)
+
+| Artifact | Owner |
+| --- | --- |
+| `docker-compose*.yml`, `docker/` | infrastructure-generator |
+| `.github/workflows/*` | infrastructure-generator (R5 patterns) |
+| `scripts/server/`, `scripts/deploy/` | platform-stands epic |
+| `docs/platform/**`, `docs/testops/**` | follow-on epics |
+| Vue Design System recipes + compiler skills (`docs/platform/design-system/recipes/`, `design-screen-recipe`, `design-live-consistency`, `frontend-designer-entry`) | **Layer 3** — instance Vue UI kit. Not Layer 1: greenfield may have no Vue UI. The kit ships the skills, **not** the design system itself. |
+
+---
+
+## First 5 PRs (new project)
+
+### PR-1 — Process kit
+
+- [ ] Layer 1 copied; `project-profile.yaml` from schema (minimal: `project`, `stack`, stub `compose.*`)
+- [ ] CI: `pipeline-auditors` + `project-profile-lint` only
+- [ ] `docs/epic/INDEX.md`: `platform-bootstrap | planned`
+- [ ] CI green
+
+### PR-2 — Bootstrap epic: intake → architecture
+
+- [ ] `docs/epic/platform-bootstrap/` — `lane: bootstrap`, REQUIREMENTS, architecture.md
+- [ ] Auditors: intake, requirements, architecture → `approved`
+
+### PR-3 — Local stack
+
+- [ ] `docker-compose.yml` + `docker/`
+- [ ] Profile: fill `compose.*`
+- [ ] CI stack jobs with **guards** (R5 below)
+- [ ] `infrastructure-auditor` → `approved`
+
+### PR-4 — App skeleton (if backend in scope)
+
+- [ ] App in `stack.app_dir`, health at `qa.health_endpoint`
+- [ ] PHP/frontend jobs activate via guards
+
+### PR-5 — QA + runtime + release
+
+- [ ] `qa-bootstrap-gate` BQA-01…06
+- [ ] All `ci.blocking_jobs` in profile green (incl. audit/phpstan when enabled)
+- [ ] `runtime-auditor` after `infrastructure-auditor` (hard_gate)
+- [ ] `platform-bootstrap` → `done`
+
+VPS stands → separate epic `platform-stands` (standard lane).
+
+---
+
+## R5 — CI bootstrap pattern
+
+Guard — job stays green no-op until code exists:
+
+```yaml
+- id: detect
+  run: echo "has_php=$([ -f src/composer.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+- if: steps.detect.outputs.has_php == 'true'
+  uses: shivammathur/setup-php@v2
+  # ...
+- if: steps.detect.outputs.has_php != 'true'
+  run: echo "No PHP app yet — skipping (bootstrap phase)"
+```
+
+**Gate rollout order** (each = small PR):
+
+| Step | Jobs | When |
+| --- | --- | --- |
+| 1 | `pipeline-auditors`, `project-profile-lint` | PR-1 |
+| 2 | `php-quality`, `frontend-quality` (guarded) | PR-3 layout, PR-4 active |
+| 3 | composer audit + phpstan inside php-quality | PR-5 |
+| 4 | deploy / VPS | `platform-stands` |
+
+**Anti-pattern:** all blocking gates in PR-1 with permanent red CI.
+
+---
+
+## Transfer done criteria
+
+- [ ] 5 PR checklist complete; `platform-bootstrap` = `done`
+- [ ] `docker compose up -d` → all `compose.required_up` Up
+- [ ] All profile `ci.blocking_jobs` green
+- [ ] First product epic can start in `standard` lane without waivers

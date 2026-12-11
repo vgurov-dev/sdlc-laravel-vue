@@ -1,0 +1,25 @@
+final_audit_review:
+  schema_version: 1
+  id: "FAR-<stable-id>"
+  epic: "<epic>"
+  candidate:
+    id: "<candidate-id>"
+    immutable_revision: "<revision>"
+    evidence_manifest: "<path>"
+  auditor:
+    role: "<domain-auditor>"
+    domain: "<domain>"
+    instance_id: "<instance-id>"
+    source_run_id: "<run-id>"
+  reviewed_at: "<ISO-8601>"
+  source_domain_approval: "<event-id>"
+  checks:
+    delta_since_domain_approval: "pass|fail|blocked"
+    cross_domain_contract_drift: "pass|fail|blocked"
+    unresolved_and_new_risks: "pass|fail|blocked"
+    candidate_evidence: "pass|fail|blocked"
+  verdict: "approved|rejected|blocked"
+  evidence_links: []
+  risks: [] # complete objects from risk.yaml
+  process_observations: [] # complete objects from process-observation.yaml
+  notes: ""

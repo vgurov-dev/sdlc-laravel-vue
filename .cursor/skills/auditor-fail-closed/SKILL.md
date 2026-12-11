@@ -1,0 +1,68 @@
+---
+name: auditor-fail-closed
+description: Mandatory skill for every *-auditor. Fail closed on missing evidence; never approve unchecked runtime or unresolved conflicts.
+---
+
+# Auditor Fail Closed
+
+## Trigger
+
+Every `<domain>-auditor` stage.
+
+## Target roles
+
+All `*-auditor` agents.
+
+## Workflow
+
+1. Read planner + generator artifacts for the domain.
+2. Verify handoff booleans and `evidence_links`.
+3. Run domain checks from `docs/process/rules.md`.
+4. Write `docs/epic/<epic>/plans/<domain>-auditor/audit-notes.md` per `docs/process/templates/audit-notes.md`.
+5. Emit verdict: `approved`, `rejected`, or `blocked`.
+
+## Verdict rules
+
+| Verdict | When |
+| --- | --- |
+| `approved` | All blocking checks pass; evidence links exist |
+| `rejected` | Gaps fixable by generator/planner; list remediation |
+| `blocked` | Missing prerequisites, missing runtime, or unresolved product conflict |
+
+Use only these three values in audit notes and `events.log` (`verdict=…`).
+
+## Must
+
+- Reference concrete evidence paths on every `approved`.
+- List remediation checklist on every `rejected` or `blocked`.
+- Keep audit notes and handoff YAML consistent.
+- Reperform or independently inspect the highest-risk checks (do not only read the generator's report).
+- Distinguish absence of evidence from evidence of absence.
+
+## Must not
+
+- Approve on confidence, intent, or «will run tests later».
+- For **qa-auditor:** approve on informal «прогнали на стенде» or “compose is already up on the VPS” without **QA run evidence** from the **Cursor environment** (`pipeline.md` § QA execution).
+- For **qa-auditor** / **backend-auditor:** approve SearchClient / engine ORDER BY / admin-search-service deltas when Admin search evidence is Fake-only or missing while public search is green — **reject** (paired surfaces; see `qa-regression-smoke-pack`).
+- Skip a mandatory domain auditor for the active lane.
+- Resolve product conflicts or edit generator-owned artifacts — return `blocked` with the conflict ID.
+- Skip a mandatory check because another check passed.
+- Convert an unavailable environment into an approval.
+- Edit the audited output to make it pass.
+
+## Output
+
+- `docs/epic/<epic>/plans/<domain>-auditor/audit-notes.md`
+- Handoff packet to `pipeline-orchestrator`
+
+## Acceptance (from AIDevWorkflow core policy)
+
+- All blocking criteria were evaluated.
+- Evidence is current, attributable, and sufficient to reproduce the verdict.
+- Conflicts and residual risks are explicit.
+- `approved` has no unresolved blocking finding.
+- `rejected` and `blocked` identify an owner and next action.
+
+## Failure protocol
+
+`rejected` = evaluated defects remediable by planner or generator. `blocked` = missing prerequisites, unavailable required evidence, or an unresolved authority conflict. Record the exact missing element, its owner and the recovery action; append the verdict event and return control to the orchestrator.

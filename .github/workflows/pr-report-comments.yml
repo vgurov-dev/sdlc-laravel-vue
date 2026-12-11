@@ -1,0 +1,216 @@
+# Posts / updates one issue comment per section of the PR closure report
+# (see docs/templates/release-planner/plan-pr-dev-closure.md).
+# Same-repo PRs only (fork PRs cannot comment with default GITHUB_TOKEN).
+#
+# Adapt: APP_DIR (Laravel/Vue app directory), the branches list, and the comment marker prefix.
+# Needs: scripts/ci/pr-report-comment-bodies.sh + scripts/ci/parse-auditor-matrix.py (shipped in the kit).
+# Secrets: only the built-in GITHUB_TOKEN (permissions below).
+
+name: PR report comments
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+concurrency:
+  group: pr-report-comments-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+env:
+  # Directory with composer.json / package.json (keep in sync with ci.yml working_directory).
+  APP_DIR: src
+
+jobs:
+  post-report-comments:
+    name: Post PR report sections
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Detect dependency lockfile changes
+        uses: dorny/paths-filter@v3
+        id: dep_changes
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          filters: |
+            composer:
+              - '${{ env.APP_DIR }}/composer.lock'
+              - '${{ env.APP_DIR }}/composer.json'
+            npm:
+              - '${{ env.APP_DIR }}/package-lock.json'
+              - '${{ env.APP_DIR }}/package.json'
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+          coverage: none
+
+      - name: Prepare report dir
+        run: mkdir -p .tmp-pr-report
+
+      - name: Composer audit (app dir)
+        if: steps.dep_changes.outputs.composer == 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: composer audit --no-interaction 2>&1 | head -n 200 > "${{ github.workspace }}/.tmp-pr-report/composer-audit.txt" || true
+
+      - name: Composer audit skipped (lock unchanged)
+        if: steps.dep_changes.outputs.composer != 'true'
+        run: echo 'composer.lock / composer.json не изменены в этом PR — audit не перезапускался.' > "${{ github.workspace }}/.tmp-pr-report/composer-audit.txt"
+
+      - name: Setup Node
+        if: steps.dep_changes.outputs.npm == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: npm audit (app dir)
+        if: steps.dep_changes.outputs.npm == 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          npm ci --ignore-scripts
+          (npm audit 2>&1 || true) | head -n 200 > "${{ github.workspace }}/.tmp-pr-report/npm-audit.txt"
+
+      - name: npm audit skipped (lock unchanged)
+        if: steps.dep_changes.outputs.npm != 'true'
+        run: echo 'package-lock.json / package.json не изменены в этом PR — npm ci/audit не перезапускались.' > "${{ github.workspace }}/.tmp-pr-report/npm-audit.txt"
+
+      - name: Feature slug (maps to docs/epic/<epic>/pipeline/events.log)
+        id: feature_slug
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          BR="${HEAD_REF}"
+          SLUG=""
+          if [[ "$BR" =~ ^feature/(.+)$ ]]; then
+            SLUG="${BASH_REMATCH[1]}"
+          fi
+          echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate section bodies
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          APP_DIR: ${{ env.APP_DIR }}
+          # Относительный путь: scripts/ci/pr-report-comment-bodies.sh валидирует OUTPUT_DIR на относительность
+          # (R12, защита от path traversal) и отклоняет абсолютные пути.
+          OUTPUT_DIR: .tmp-pr-report
+          WORKSPACE_ROOT: ${{ github.workspace }}
+          FEATURE_SLUG: ${{ steps.feature_slug.outputs.slug }}
+        run: bash scripts/ci/pr-report-comment-bodies.sh
+
+      - name: Write metadata section
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE_JSON: ${{ toJSON(github.event.pull_request.title) }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 << 'PY'
+          import json
+          import os
+          from textwrap import dedent
+          p = ".tmp-pr-report/section-metadata.md"
+          title = json.loads(os.environ["PR_TITLE_JSON"])
+          title = str(title).replace("|", "\\|").replace("\n", " ")
+          body = dedent(f"""
+          ## Метаданные PR
+
+          **Автоматический блок отчёта** (workflow `pr-report-comments.yml`). Обновляется при каждом push в PR.
+
+          | Поле | Значение |
+          | --- | --- |
+          | PR | #{os.environ['PR_NUMBER']} |
+          | Заголовок | {title} |
+          | Base | `{os.environ['BASE_REF']}` @ `{os.environ['BASE_SHA']}` |
+          | Head | `{os.environ['HEAD_REF']}` @ `{os.environ['HEAD_SHA']}` |
+          | Автор | @{os.environ['AUTHOR']} |
+
+          - Этот прогон отчёта: {os.environ['RUN_URL']}
+          - CI (PHPUnit / Vite): проверка **CI** во вкладке Checks этого PR (workflow `ci.yml`).
+          """).strip()
+          open(p, "w", encoding="utf-8").write(body)
+          PY
+
+      - name: Post or update comments
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const dir = path.join(process.env.GITHUB_WORKSPACE, '.tmp-pr-report');
+            const issueNumber =
+              context.payload.pull_request?.number ?? context.issue?.number;
+            if (!issueNumber) {
+              throw new Error('No pull_request.number in context (cannot post comments).');
+            }
+
+            const sections = [
+              { marker: '<!-- sdlc-pr-report:section-metadata -->', file: 'section-metadata.md' },
+              { marker: '<!-- sdlc-pr-report:section-auditors -->', file: 'section-auditors.md' },
+              { marker: '<!-- sdlc-pr-report:section-php-vue -->', file: 'section-php-vue.md' },
+              { marker: '<!-- sdlc-pr-report:section-tests-files -->', file: 'section-tests-files.md' },
+              { marker: '<!-- sdlc-pr-report:section-security -->', file: 'section-security.md' },
+              { marker: '<!-- sdlc-pr-report:section-preexisting -->', file: 'section-preexisting.md' },
+              { marker: '<!-- sdlc-pr-report:section-tests-diff -->', file: 'section-tests-diff.md' },
+            ];
+
+            async function upsertComment(marker, body) {
+              let text = body;
+              if (text.length > 65000) {
+                text = text.substring(0, 65000) + '\n\n_(тело комментария обрезано лимитом GitHub)_';
+              }
+              const fullBody = marker + '\n\n' + text;
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                per_page: 100,
+              });
+              const existing = comments.find((c) => c.body && c.body.includes(marker));
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: existing.id,
+                  body: fullBody,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body: fullBody,
+                });
+              }
+            }
+
+            for (const s of sections) {
+              const fp = path.join(dir, s.file);
+              const body = fs.readFileSync(fp, 'utf8');
+              await upsertComment(s.marker, body);
+            }

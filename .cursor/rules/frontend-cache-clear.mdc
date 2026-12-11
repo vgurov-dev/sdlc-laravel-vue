@@ -1,0 +1,17 @@
+---
+description: Очистка кэша после фронтовых изменений
+alwaysApply: true
+---
+
+# Frontend cache clear checklist
+
+Если вносились изменения во фронт (`src/resources/js/**`, SSR, Vite build), агент обязан завершать работу следующими шагами:
+
+1. Пересобрать фронт в Docker:
+   - `docker compose exec node npm run build`
+2. Очистить кэши Laravel:
+   - `docker compose exec app php artisan optimize:clear --no-interaction`
+3. Если пользователь видит старый UI/тексты:
+   - напомнить про hard refresh (`Cmd+Shift+R` / `Ctrl+F5`).
+
+Цель: не оставлять ситуацию, когда в коде уже новая версия, а в браузере/SSR показывается старая.

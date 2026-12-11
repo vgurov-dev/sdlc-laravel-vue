@@ -1,0 +1,16 @@
+---
+description: >-
+  Feature pipeline plans live in docs/epic/<epic>/plans/<domain>-<role>/ — revise existing files;
+  do not create docs/feature/<name>/ or parallel second-cycle trees unless the user explicitly asks.
+globs: docs/epic/**/*,docs/feature/**/*
+---
+
+# Планы фич: один живой артефакт на роль
+
+- **Править существующие** файлы под `docs/epic/<epic>/plans/<domain>-<role>/` (например `qa-plan-first-cycle.md`, `design-spec-no-figma.md`, `screen-recipe.md`, `*-plan-first-cycle.md`, артефакты в `contracts-generator/`, `architecture-generator/`). Добавлять блок **Revision** / **Document version** вверху или дельты в конце того же файла.
+- **Не создавать** параллельные деревья вроде `plans/second-cycle/`, `plans/cycle-2/`, отдельные `*-second-cycle.md` / `remainder-*` / `audit-notes-0.*` диспатчи в живом эпике — это дублирование и расхождение источников. Закрытый инкремент → `docs/epic/archive/<epic>/<YYYY-MM-DD>/` (`docs/process/pipeline.md` § Close-and-compact). Исключение: пользователь **явно** просит отдельную ветку документов.
+- **Не создавать** `docs/feature/<name>/` (включая `docs/feature/<name>/plans/qa-planner/`). Канон QA-планов: `docs/epic/<epic>/plans/qa-planner/`. Старое дерево `docs/feature/` — deprecated, не SSOT.
+- **Первичный прогон автотестов** — окружение Cursor на ветке PR (`docs/process/pipeline.md` § QA execution). Evidence (имя среды, SHA, команды, pass/fail) в отчёте QA и на PR. Стенд/VPS не замена.
+- **`pipeline/events.log`** — по-прежнему append-only для аудита; крупные вехи при необходимости кратко отразить в `REPORT.md` фичи.
+- После **согласования** с пользователем правок в этих артефактах — **коммит и push** только затронутых путей под **`docs/`** (см. `.cursor/rules/docs-commit-after-agreement.mdc`).
+- Источник процесса: `docs/process/pipeline.md` (в т.ч. политика артефактов ниже).

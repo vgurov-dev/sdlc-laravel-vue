@@ -1,0 +1,24 @@
+---
+description: Laravel и PHP-инструменты через Docker Compose
+alwaysApply: true
+---
+
+# Laravel в Docker Compose
+
+Репозиторий: `docker-compose.yml` в корне (имена сервисов — в `project-profile.yaml` → `compose.*`). Сервис **`app`** (образ PHP/Laravel, `working_dir` `/var/www/laravel` = `./src` на хосте).
+
+- **Artisan, Pint, PHPUnit, tinker:** из корня репозитория выполняйте `docker compose exec app …` (например `docker compose exec app php artisan route:list`, `docker compose exec app vendor/bin/pint --dirty --format agent`, `docker compose exec app php artisan test --compact`).
+- **Composer** (отдельный сервис с `ENTRYPOINT composer`): `docker compose run --rm composer install` и т.д.
+- **npm / Vite:** сервис **`node`** (`compose.node_service`) — поднимать в стеке (`docker compose up -d node`), затем `docker compose exec node npm run dev` или `docker compose exec node npm run build` (см. `AGENTS.md`, preflight skill).
+- Laravel-элементы (контроллеры/requests/models/jobs и т.п.) создаем через `docker compose exec app php artisan make:*` (или другие `artisan`-команды); напрямую добавляем/правим файлы только там, где это позволяет архитектура Laravel (когда генерация `make:*` не предусмотрена/неуместна).
+- Не предполагайте наличие `php` на хосте; не вызывайте `vendor/bin/pint` или `php artisan` без контейнера, если среда агента без PHP.
+
+Подробная таблица и ссылки — в `AGENTS.md`, секция **Docker Compose**.
+
+---
+
+## Для User Rules (Cursor Settings → Rules, глобально)
+
+Скопируйте в пользовательские правила Cursor, если нужно то же для всех проектов:
+
+> Laravel (Docker Compose стеки): PHP, Artisan, Pint и тесты — `docker compose exec app …`; Composer — `docker compose run --rm composer …`; фронт — сервис `node` (`node` Up), команды — `docker compose exec node npm run …`. На хосте PHP может отсутствовать.

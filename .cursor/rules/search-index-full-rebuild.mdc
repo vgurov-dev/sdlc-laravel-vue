@@ -1,0 +1,52 @@
+---
+description: Full rebuild of the search index is mandatory when index schema/code changes; local gate before search QA/acceptance. OPTIONAL — delete if the project has no external search engine.
+alwaysApply: false
+globs:
+  - docker/<search-service>/**
+  - src/app/**/Search/**
+---
+
+# Search index: full rebuild on index changes
+
+> **Kit note (placeholders).** Rule generalized from a Manticore RT setup. Replace:
+> `<search-service>` — Compose service of the engine (Manticore / Meilisearch / Elasticsearch / Typesense…),
+> `<index>` — index name, `<ensure-search-script>` — project script that proves the live schema matches code and wipes a stale volume (e.g. `scripts/dev/ensure-search-index.sh`),
+> `<rebuild-command>` — Artisan command that reindexes (e.g. `php artisan search:rebuild --no-interaction`).
+> If the project has no external search engine, delete this rule and the "search" sections in the QA/runtime skills.
+
+## Owner (orchestrator routing)
+
+| Layer | Who | Duty |
+| --- | --- | --- |
+| **Primary** | QA / testing (`qa-*`, acceptance evidence, Playwright/PHPUnit search waves) | Before search evidence: prove live index schema matches engine config/indexer; heal env drift |
+| **Shared** | Runtime preflight (`docker-compose-runtime-preflight`, `runtime-*`) | When scope touches public search, admin search, or the engine service |
+| **Mechanism** | Infra / deploy | Canonical wipe + `<rebuild-command>` (remote deploy script; local `<ensure-search-script>`) |
+
+Do **not** invent one-shot wipe scripts in chat. Use the canonical entrypoints.
+
+## When full rebuild is mandatory
+
+Any change that touches the **search index contract**, including:
+
+- engine config (`docker/<search-service>/*.conf`, fields / attributes / data path)
+- the indexer class (column list, `REPLACE`/upsert payload formatting)
+- the search client SELECT/MATCH/WHERE that assumes new columns
+- reindex command / sync listeners tied to the schema
+- compose mounts for the engine data volume
+
+Then **`<rebuild-command>` alone is not enough** if the live index description lacks the new fields. Required sequence:
+
+1. Schema gate (wipe stale volume if drift) — `<ensure-search-script>`
+2. `<rebuild-command>`
+
+## Acceptance / QA
+
+- Search-family evidence (admin search, public search, query grammar) **must not** start on `SEARCH_UNAVAILABLE` / `INDEX_DRIFT` without first running the local ensure script (or documenting env blocked).
+- After heal: re-seed fixtures if rebuild reports `0 documents`, then rebuild again.
+- Stale local volume ≠ product defect — classify as **env-drift** until gate + rebuild fails on a fresh index.
+
+## Must not
+
+- Treat a healthy engine container as proof of schema freshness.
+- Mark search QA green while admin/public search returns `SEARCH_UNAVAILABLE` due to known index drift.
+- Skip the volume wipe when the live index description lacks required attributes.

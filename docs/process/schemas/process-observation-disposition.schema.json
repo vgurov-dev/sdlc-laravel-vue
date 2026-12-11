@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdlc-laravel-vue.local/schemas/process-observation-disposition.schema.json",
+  "title": "Immutable process observation disposition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["process_observation_disposition"],
+  "properties": {
+    "process_observation_disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "observation_id",
+        "decision",
+        "actor",
+        "occurred_at",
+        "evidence",
+        "workflow_trigger_required"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "observation_id": {
+          "type": "string",
+          "pattern": "^PO-[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "decision": {"enum": ["approved", "rejected", "deferred"]},
+        "actor": {"type": "string", "minLength": 1},
+        "occurred_at": {"type": "string", "format": "date-time"},
+        "evidence": {"type": "string", "minLength": 1},
+        "workflow_trigger_required": {"type": "boolean"}
+      }
+    }
+  }
+}

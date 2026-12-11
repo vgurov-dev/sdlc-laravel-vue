@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdlc-laravel-vue.local/schemas/risk-disposition.schema.json",
+  "title": "Immutable risk disposition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["risk_disposition"],
+  "properties": {
+    "risk_disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "risk_id", "decision", "actor", "occurred_at", "rationale", "evidence"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "risk_id": {
+          "type": "string",
+          "pattern": "^RISK-[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "decision": {"enum": ["accepted", "rejected", "deferred"]},
+        "actor": {"type": "string", "minLength": 1},
+        "occurred_at": {"type": "string", "format": "date-time"},
+        "rationale": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

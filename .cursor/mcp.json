@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "bash",
+            "args": ["scripts/dev/laravel-boost-mcp.sh"]
+        },
+        "playwright": {
+            "url": "http://localhost:8931/mcp"
+        }
+    }
+}

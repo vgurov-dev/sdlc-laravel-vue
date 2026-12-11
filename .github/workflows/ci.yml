@@ -1,0 +1,287 @@
+# Example caller workflow for a Laravel (backend) + Vue (frontend) repository.
+#
+# Purpose: quality gate for PRs and pushes to the integration branches
+#   (PHP + frontend linters/tests, workflow lint, process auditors, profile lint, compose config).
+# Triggers: pull_request -> main/dev; push -> main/dev.
+# Secrets: none. Deploy is NOT part of this workflow (see vps-* skills if you deploy to a VPS).
+# Spec: docs/process/pipeline.md (auditor matrix), docs/process/process-kit-manifest.md (R5 CI patterns).
+#
+# HOW TO ADAPT
+#   1. Layout. By default the Laravel app (and its Vue/Inertia frontend) lives in `src/`.
+#      - Monolith in another dir  -> change `working_directory` in both reusable calls.
+#      - Split backend/frontend   -> use `backend` for php-quality and `frontend` for frontend-quality
+#        (see the commented example below). Keep project-profile.yaml `stack.app_dir` in sync.
+#   2. Branches. `main` and `dev` are assumed; edit the lists below and the same lists in pr-report-comments.yml.
+#   3. Jobs that need files you do not have yet (project-profile.yaml, docker-compose.yml, scripts/**.sh)
+#      are guarded and become green no-ops until those files appear (bootstrap pattern R5).
+#      Once a job is meaningful for you, list it in project-profile.yaml -> ci.blocking_jobs
+#      and mark it as a required status check in branch protection.
+#   4. paths-ignore: docs-only / .cursor-only PRs skip this workflow. Remove `docs/**` from paths-ignore
+#      if you want pipeline-auditors to validate epic docs on docs-only PRs (and then there is no
+#      "required check never reported" problem with branch protection either).
+
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '.cursor/**'
+  push:
+    branches:
+      - main
+      - dev
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '.cursor/**'
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Lint workflow YAML
+        uses: rhysd/actionlint@v1.7.7
+
+  php-quality:
+    name: PHP quality
+    uses: ./.github/workflows/reusable-php-quality.yml
+    with:
+      working_directory: src
+      php_version: '8.4'
+      # run_tests: true
+      # run_pint: true
+      # run_phpstan: true
+      # run_composer_audit: true
+      # extra_check_script: scripts/ci/my-project-check.sh   # optional project-specific gate
+
+  frontend-quality:
+    name: Frontend quality
+    uses: ./.github/workflows/reusable-frontend-quality.yml
+    with:
+      working_directory: src
+      node_version: '22'
+      # run_lint: true
+      # run_build: true
+      # run_tests: true          # needs an npm `test` script
+      # extra_check_script: scripts/ci/my-project-check.sh
+
+  # --- Split-layout alternative (backend/ + frontend/ as sibling directories) ---------------------
+  # php-quality:
+  #   uses: ./.github/workflows/reusable-php-quality.yml
+  #   with:
+  #     working_directory: backend
+  # frontend-quality:
+  #   uses: ./.github/workflows/reusable-frontend-quality.yml
+  #   with:
+  #     working_directory: frontend
+  #     build_script: build
+  # -------------------------------------------------------------------------------------------------
+
+  # Blocking on PR: epic auditor verdicts + traceability from the diff against the base branch.
+  pipeline-auditors:
+    name: Pipeline auditors
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Self-test pipeline auditor validator
+        run: python3 scripts/ci/test_validate_pipeline_auditors.py
+
+      - name: Self-test traceability validator
+        run: python3 scripts/ci/test_validate_traceability.py
+
+      - name: Validate epic auditor verdicts and traceability
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          BASE_BRANCH: ${{ github.base_ref }}
+        run: |
+          git fetch origin "${BASE_BRANCH}"
+          python3 scripts/ci/validate-pipeline-auditors.py --from-diff "${BASE_REF}"
+          python3 scripts/ci/validate-traceability.py --self-test
+          python3 scripts/ci/validate-traceability.py --from-diff "${BASE_REF}"
+
+  # Process kit completeness (Layer 1 paths from docs/process/process-kit-manifest.md) + validator self-tests.
+  process-kit:
+    name: Process kit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Validate kit layout and run self-tests
+        run: python3 scripts/ci/validate-process-kit.py --run-self-tests
+
+  # Lints project-profile.yaml. No-op while the file does not exist
+  # (the kit ships project-profile.example.yaml; copy it to project-profile.yaml and fill it in).
+  project-profile-lint:
+    name: Project profile lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect profile
+        id: detect
+        run: |
+          if [ -f project-profile.yaml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No project-profile.yaml yet - lint skipped (copy project-profile.example.yaml)"
+          fi
+
+      - name: Setup Python
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        if: steps.detect.outputs.present == 'true'
+        run: pip install pyyaml
+
+      - name: Self-test project profile linter
+        if: steps.detect.outputs.present == 'true'
+        run: python3 scripts/ci/test_project_profile_lint.py
+
+      - name: Lint project-profile.yaml
+        if: steps.detect.outputs.present == 'true'
+        run: python3 scripts/ci/project-profile-lint.py
+
+  # Validates `docker compose config` for the base file and each override that exists.
+  # No-op while there is no docker-compose.yml.
+  compose-config:
+    name: Compose config
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate compose merges
+        run: |
+          if [ ! -f docker-compose.yml ]; then
+            echo "::notice::No docker-compose.yml yet - skipped (bootstrap phase)"
+            exit 0
+          fi
+          # Compose interpolates ${VAR:?...} from .env; use the example env for a dry validation.
+          for envfile in .env.test.example .env.example; do
+            if [ -f "$envfile" ] && [ ! -f .env ]; then cp "$envfile" .env; fi
+          done
+          docker compose -f docker-compose.yml config --quiet
+          for override in docker-compose.*.yml; do
+            [ -f "$override" ] || continue
+            docker compose -f docker-compose.yml -f "$override" config --quiet
+          done
+
+  # shellcheck over repository shell scripts (scripts/**, .cursor/scripts/**).
+  shell-lint:
+    name: Shell scripts lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Lint shell scripts
+        run: bash scripts/ci/lint-shell-scripts.sh
+
+  # Optional: visual regression screenshots. Enabled by the repository variable
+  # ENABLE_VISUAL_SCREENSHOTS=true. Needs committed baselines in tests/visual and a reachable
+  # SMOKE_BASE_URL (repository variable; defaults to a local stack URL). Non-blocking.
+  visual-screenshots:
+    name: Visual screenshots (optional)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    if: github.event_name == 'pull_request' && vars.ENABLE_VISUAL_SCREENSHOTS == 'true'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # exit 0 in this step does not skip later steps - gate them on outputs.present.
+      - name: Check visual baselines committed
+        id: baselines
+        run: |
+          if bash scripts/ci/check-visual-baselines-present.sh; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No committed visual baselines - skip (run tests/visual npm run test:update locally)"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node (visual)
+        if: steps.baselines.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/visual/package-lock.json
+
+      - name: Install visual test deps
+        if: steps.baselines.outputs.present == 'true'
+        working-directory: tests/visual
+        run: npm ci
+
+      - name: Install Playwright browser
+        if: steps.baselines.outputs.present == 'true'
+        working-directory: tests/visual
+        run: npx playwright install chromium
+
+      - name: Run visual tests
+        if: steps.baselines.outputs.present == 'true'
+        working-directory: tests/visual
+        env:
+          SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL || 'http://localhost:8080' }}
+        run: npm test
+
+      - name: Upload visual diff artifacts
+        if: failure() && steps.baselines.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-screenshot-diff
+          path: |
+            tests/visual/test-results/
+            tests/visual/baseline.spec.ts-snapshots/

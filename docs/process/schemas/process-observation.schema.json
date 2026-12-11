@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdlc-laravel-vue.local/schemas/process-observation.schema.json",
+  "title": "process observation artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["process_observation"],
+  "properties": {
+    "process_observation": {"$ref": "#/$defs/processObservation"}
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nullableString": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "processObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "observed_at",
+        "observed_by",
+        "epic",
+        "candidate_id",
+        "domain",
+        "instance_id",
+        "category",
+        "summary",
+        "evidence_links",
+        "effect",
+        "proposed_owner",
+        "proposed_action",
+        "skill_change_possible"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "id": {
+          "type": "string",
+          "pattern": "^PO-[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "observed_at": {"type": "string", "format": "date-time"},
+        "observed_by": {"$ref": "#/$defs/nonEmptyString"},
+        "epic": {"$ref": "#/$defs/nonEmptyString"},
+        "candidate_id": {"$ref": "#/$defs/nonEmptyString"},
+        "domain": {"$ref": "#/$defs/nonEmptyString"},
+        "instance_id": {"$ref": "#/$defs/nonEmptyString"},
+        "category": {
+          "enum": [
+            "missing_capability",
+            "profile_gap",
+            "skill_gap",
+            "adapter_drift",
+            "gate_gap",
+            "handoff_gap",
+            "automation_gap",
+            "other"
+          ]
+        },
+        "summary": {"$ref": "#/$defs/nonEmptyString"},
+        "evidence_links": {"$ref": "#/$defs/stringArray"},
+        "effect": {"$ref": "#/$defs/nonEmptyString"},
+        "proposed_owner": {"$ref": "#/$defs/nonEmptyString"},
+        "proposed_action": {"$ref": "#/$defs/nonEmptyString"},
+        "skill_change_possible": {"type": "boolean"}
+      }
+    }
+  }
+}

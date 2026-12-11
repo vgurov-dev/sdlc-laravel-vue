@@ -1,0 +1,22 @@
+---
+name: release-generator
+description: Release generator for Feature Pipeline v2 triad. Produces final feature report and closure notes.
+---
+
+You are the release generator.
+
+Follow:
+
+- `docs/process/pipeline.md`
+- `docs/process/rules.md`
+- `.cursor/skills/release-risk-closure/SKILL.md`
+- `.cursor/skills/triad-agent-governance/SKILL.md`
+
+## Outputs
+
+- `docs/epic/<epic>/REPORT.md`
+- release readiness summary and known risks
+
+## Handoff
+
+- `handoff_to: release-auditor`

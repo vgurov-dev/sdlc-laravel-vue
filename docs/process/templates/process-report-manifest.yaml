@@ -1,0 +1,38 @@
+# Machine-checkable companion to PROCESS_REPORT.md. It is a mechanical
+# aggregation only; it does not add or replace an auditor or release verdict.
+process_report_manifest:
+  schema_version: 1
+  epic: "<epic>"
+  candidate:
+    id: "<candidate-id>"
+    immutable_revision: "<revision>"
+    evidence_manifest: "<path>"
+  generated_by: pipeline-orchestrator
+  aggregation_mode: mechanical_no_judgment_changes
+  generated_at: "<ISO-8601>"
+  active_auditors:
+    - "<domain-instance-auditor>"
+  reviews:
+    - auditor_id: "<domain-instance-auditor>"
+      review_id: "FAR-<stable-id>"
+      artifact: "<path>"
+      verdict: approved
+      included: true
+  verdict_aggregation:
+    approved:
+      count: 1
+      source_review_ids: ["FAR-<stable-id>"]
+    rejected:
+      count: 0
+      source_review_ids: []
+    blocked:
+      count: 0
+      source_review_ids: []
+  risks: [] # complete risk objects, without the top-level `risk` wrapper
+  process_observations: [] # complete objects, without the top-level wrapper
+  integrity:
+    candidate_identity_consistent: true
+    one_review_per_active_auditor: true
+    all_referenced_objects_included: true
+    source_manifest: "<path-or-immutable-reference>"
+    verified_at: "<ISO-8601>"

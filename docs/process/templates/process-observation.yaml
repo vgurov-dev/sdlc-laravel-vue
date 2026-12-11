@@ -1,0 +1,21 @@
+# Process observations describe workflow quality, not product defects.
+process_observation:
+  schema_version: 1
+  id: "PO-<stable-id>"
+  observed_at: "<ISO-8601>"
+  observed_by: "<domain-auditor>"
+  epic: "<epic>"
+  candidate_id: "<release-candidate-id>"
+  domain: "<domain>"
+  instance_id: "<instance-id>"
+  category: "missing_capability|profile_gap|skill_gap|adapter_drift|gate_gap|handoff_gap|automation_gap|other"
+  summary: "<observable process issue>"
+  evidence_links: []
+  effect: "<delay, escaped risk, duplicated work, or other concrete effect>"
+  proposed_owner: "workflow"
+  proposed_action: "<bounded improvement proposal>"
+  skill_change_possible: false
+
+# An observation never changes a profile, skill, adapter, or gate directly.
+# Owner decisions are separate immutable disposition artifacts; approved
+# observations may then enter a later workflow-specialization instance.
