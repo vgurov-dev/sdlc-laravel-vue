@@ -73,6 +73,7 @@ jobs:
             echo ""
             echo "| entry | size | limit | ok |"
             echo "|---|---|---|---|"
+            # shellcheck disable=SC2016 # JS template literal, not shell expansion
             node -e 'for (const r of JSON.parse(require("fs").readFileSync("size-limit.json","utf8"))) console.log(`| ${r.name} | ${r.size} B | ${r.sizeLimit ?? "-"} B | ${r.passed === false ? "❌" : "✅"} |`)'
           } >> "${GITHUB_STEP_SUMMARY}"
           exit "${status:-0}"
