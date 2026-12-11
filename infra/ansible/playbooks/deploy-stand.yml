@@ -1,0 +1,16 @@
+---
+# Deploy ephemeral stand stand-<id> from a checked-out repo on the dev host.
+# Usage: ansible-playbook playbooks/deploy-stand.yml -e stand_id=pr-42 -e stand_src=$GITHUB_WORKSPACE
+- name: Deploy ephemeral stand
+  hosts: "{{ target_hosts | default('dev') }}"
+  gather_facts: true
+  roles:
+    - role: ephemeral-stand
+      vars:
+        stand_state: present
+  post_tasks:
+    - name: Write STAND_URL for CI
+      ansible.builtin.copy:
+        dest: "{{ stand_url_file | default('/tmp/stand-' ~ stand_id ~ '.url') }}"
+        content: "{{ stand_url }}\n"
+        mode: "0644"

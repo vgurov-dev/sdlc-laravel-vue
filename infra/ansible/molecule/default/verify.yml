@@ -1,0 +1,39 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Stand metadata exists
+      ansible.builtin.stat:
+        path: /tmp/molecule-stands/stand-molecule-1/stand.json
+      register: meta
+
+    - name: Assert metadata
+      ansible.builtin.assert:
+        that: meta.stat.exists
+
+    - name: Stand answers on its port (28000 + 1)
+      ansible.builtin.uri:
+        url: http://127.0.0.1:28001/up
+        status_code: 200
+
+    - name: Stand has its own compose network
+      ansible.builtin.command: docker network ls --filter label=com.docker.compose.project=stand-molecule-1 -q
+      register: nets
+      changed_when: false
+
+    - name: Assert isolated network
+      ansible.builtin.assert:
+        that: nets.stdout | length > 0
+
+    - name: Guard rejects a non-dev host
+      ansible.builtin.include_role:
+        name: ephemeral-stand
+      vars:
+        env_kind: prod
+      ignore_errors: true
+      register: guard
+
+    - name: Assert guard fired
+      ansible.builtin.assert:
+        that: guard is failed

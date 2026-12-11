@@ -1,0 +1,28 @@
+---
+- name: Guard - dev stands only, valid id
+  ansible.builtin.assert:
+    that:
+      - env_kind | default('') == 'dev'
+      - stand_id is match('^[a-z0-9][a-z0-9-]{0,30}$')
+      - stand_state in ['present', 'absent']
+    fail_msg: "ephemeral-stand: env_kind must be dev and stand_id must match ^[a-z0-9][a-z0-9-]{0,30}$"
+
+- name: Derive stand facts
+  ansible.builtin.set_fact:
+    stand_project: "stand-{{ stand_id }}"
+    stand_dir: "{{ stand_base_dir }}/stand-{{ stand_id }}"
+    stand_port: "{{ stand_port_base | int + ((stand_id | regex_replace('[^0-9]', '') | default('0', true) | int) % 1000) }}"
+
+- name: Derive stand URL
+  ansible.builtin.set_fact:
+    stand_url: >-
+      {{ ('https://' ~ stand_project ~ '.' ~ stand_domain) if stand_routing == 'traefik'
+         else ('http://' ~ ansible_facts['default_ipv4']['address'] | default('127.0.0.1') ~ ':' ~ stand_port) }}
+
+- name: Deploy
+  ansible.builtin.include_tasks: deploy.yml
+  when: stand_state == 'present'
+
+- name: Teardown
+  ansible.builtin.include_tasks: teardown.yml
+  when: stand_state == 'absent'

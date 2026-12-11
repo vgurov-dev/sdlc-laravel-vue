@@ -1,0 +1,84 @@
+# Reusable (workflow_call): ephemeral stand stand-<id> on the DEV server via Ansible (stage 3).
+#
+# Runs on the self-hosted runner [self-hosted, stand] that lives ON the dev server (never prod).
+# The runner deploys to itself (inventory = localhost), so no SSH keys are stored in GitHub.
+#
+#   deploy  -> exports STAND_URL (job output) -> callers run k6 / Lighthouse / Playwright / ZAP
+#   teardown (separate caller job with `if: always()`, mode: destroy) -> compose down --volumes
+#   stand-ttl-cleanup.yml removes anything older than TTL if a teardown was missed.
+#
+# SECURITY (public repo): callers MUST run this only for same-repo PRs, push, schedule or
+# workflow_dispatch — never for fork PRs (see docs/infra/self-hosted-runner.md).
+
+name: Reusable stand lifecycle
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: deploy | destroy | rollback
+        type: string
+        default: deploy
+      stand_id:
+        description: Stand id, [a-z0-9-] (e.g. pr-42)
+        type: string
+        required: true
+      seed_class:
+        type: string
+        default: StressFixturesSeeder
+      routing:
+        description: port | traefik
+        type: string
+        default: port
+    outputs:
+      stand_url:
+        description: Base URL of the stand
+        value: ${{ jobs.stand.outputs.stand_url }}
+
+permissions:
+  contents: read
+
+jobs:
+  stand:
+    name: Stand ${{ inputs.mode }} (stand-${{ inputs.stand_id }})
+    runs-on: [self-hosted, stand]
+    timeout-minutes: 30
+    outputs:
+      stand_url: ${{ steps.url.outputs.stand_url }}
+    env:
+      STAND_ID: ${{ inputs.stand_id }}
+      MODE: ${{ inputs.mode }}
+      ANSIBLE_CONFIG: infra/ansible/ansible.cfg
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Validate stand id
+        run: |
+          [[ "${STAND_ID}" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || { echo "bad stand_id"; exit 1; }
+
+      - name: Run playbook
+        env:
+          SEED_CLASS: ${{ inputs.seed_class }}
+          ROUTING: ${{ inputs.routing }}
+        run: |
+          case "${MODE}" in
+            deploy) pb=deploy-stand.yml ;;
+            destroy) pb=destroy-stand.yml ;;
+            rollback) pb=rollback-stand.yml ;;
+            *) echo "unknown mode ${MODE}"; exit 1 ;;
+          esac
+          ansible-playbook -i localhost, -c local "infra/ansible/playbooks/${pb}" \
+            -e target_hosts=localhost -e env_kind=dev \
+            -e "stand_id=${STAND_ID}" -e "stand_src=${GITHUB_WORKSPACE}" \
+            -e "stand_seed_class=${SEED_CLASS}" -e "stand_routing=${ROUTING}" \
+            -e "stand_url_file=${RUNNER_TEMP}/stand.url"
+
+      - name: Export STAND_URL
+        id: url
+        if: inputs.mode == 'deploy'
+        run: |
+          url=$(cat "${RUNNER_TEMP}/stand.url")
+          echo "stand_url=${url}" >> "$GITHUB_OUTPUT"
+          echo "STAND_URL=${url}" >> "$GITHUB_ENV"
+          echo "### Stand: ${url}" >> "$GITHUB_STEP_SUMMARY"

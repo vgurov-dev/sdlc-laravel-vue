@@ -1,0 +1,8 @@
+---
+- name: Restart runner
+  ansible.builtin.systemd:
+    name: actions-runner
+    state: restarted
+    daemon_reload: true
+  become: true
+  when: runner_registration_token | length > 0

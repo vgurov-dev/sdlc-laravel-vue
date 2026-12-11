@@ -1,0 +1,21 @@
+# Copy to group_vars/dev.yml (gitignored). Secrets: ansible-vault or env vars, never plain text in git.
+---
+env_kind: dev                         # guard: playbooks refuse anything else
+
+# docker-compose role
+docker_users: [deploy]
+
+# github-runner role
+runner_repo_url: "https://github.com/vgurov-dev/sdlc-laravel-vue"
+runner_labels: "self-hosted,linux,stand"
+runner_name: "{{ inventory_hostname }}-stand"
+runner_version: "2.330.0"             # check https://github.com/actions/runner/releases
+runner_sha256: ""                     # sha256 of actions-runner-linux-x64-<version>.tar.gz from the release page
+# runner_registration_token: from env RUNNER_REGISTRATION_TOKEN or vault (vault_runner_registration_token)
+
+# ephemeral-stand role
+stand_base_dir: /srv/stands
+stand_routing: port                   # port | traefik
+stand_port_base: 20000                # port routing: STAND_PORT = base + (numeric id % 1000)
+stand_domain: stands.dev.example.org  # traefik routing: https://stand-<id>.<domain>
+stand_ttl_hours: 24

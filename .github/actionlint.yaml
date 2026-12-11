@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # [self-hosted, stand] — runner on the DEV server (docs/infra/self-hosted-runner.md)
+  labels:
+    - stand

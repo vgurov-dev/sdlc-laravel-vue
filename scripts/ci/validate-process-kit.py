@@ -118,6 +118,20 @@ LAYER1_PATHS: tuple[str, ...] = (
     "templates/laravel-app/.size-limit.json",
     "templates/laravel-app/database/seeders/StressFixturesSeeder.php",
     "templates/laravel-app/tests/Concerns/AssertsQueryCount.php",
+    "infra/ansible/ansible.cfg",
+    "infra/ansible/playbooks/deploy-stand.yml",
+    "infra/ansible/playbooks/destroy-stand.yml",
+    "infra/ansible/playbooks/rollback-stand.yml",
+    "infra/ansible/roles/ephemeral-stand/tasks/main.yml",
+    "infra/ansible/roles/github-runner/tasks/main.yml",
+    ".github/workflows/infra-ci.yml",
+    ".github/workflows/reusable-stand-lifecycle.yml",
+    ".github/workflows/stand-ttl-cleanup.yml",
+    ".github/workflows/reusable-zap.yml",
+    "docs/infra/self-hosted-runner.md",
+    "docs/infra/rollback-drill.md",
+    "docs/infra/terraform-rf-guide.md",
+    "scripts/ops/rollback-drill.sh",
 )
 
 SELF_TESTS: tuple[str, ...] = (

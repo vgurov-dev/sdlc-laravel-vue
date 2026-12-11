@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 .cursor/hooks/state/
 .cursor/tmp/
+infra/ansible/inventory/dev.ini
+infra/ansible/group_vars/dev.yml
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/terraform.tfvars

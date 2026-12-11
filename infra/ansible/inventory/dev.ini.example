@@ -1,0 +1,6 @@
+# Copy to inventory/dev.ini (gitignored). DEV / STAND hosts only — never production.
+[dev]
+dev-1 ansible_host=203.0.113.10 ansible_user=deploy
+
+[dev:vars]
+ansible_python_interpreter=/usr/bin/python3

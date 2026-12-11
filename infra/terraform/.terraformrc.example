@@ -1,0 +1,20 @@
+# Copy to ~/.terraformrc (or set TF_CLI_CONFIG_FILE) on the runner / workstation.
+# registry.terraform.io is unreliable from RF; route provider downloads through a mirror.
+#
+# Yandex Cloud mirror (default) — official: https://yandex.cloud/ru/docs/tutorials/infrastructure-management/terraform-quickstart
+provider_installation {
+  network_mirror {
+    url     = "https://terraform-mirror.yandexcloud.net/"
+    include = ["registry.terraform.io/*/*"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/*/*"]
+  }
+}
+
+# Alternatives (use ONE provider_installation block):
+#   VK Cloud:  VK publishes its own provider mirror — take the network_mirror URL from VK Cloud docs ("Terraform" section)
+#              (VK Cloud provider source: vk-cs/vkcs)
+#   Cloud.ru:  provider cloud.ru/cloudru/cloud is served from Cloud.ru's own registry; see Cloud.ru Evolution docs
+#              ("Terraform provider" page) for the mirror/registry host.
+# Terraform binary itself: https://hashicorp-releases.yandexcloud.net/terraform/ (Yandex mirror of releases.hashicorp.com)

@@ -1,0 +1,10 @@
+---
+# Teardown of stand-<id>: compose down --volumes, remove directory. Idempotent (state=absent).
+# Usage: ansible-playbook playbooks/destroy-stand.yml -e stand_id=pr-42
+- name: Destroy ephemeral stand
+  hosts: "{{ target_hosts | default('dev') }}"
+  gather_facts: true
+  roles:
+    - role: ephemeral-stand
+      vars:
+        stand_state: absent

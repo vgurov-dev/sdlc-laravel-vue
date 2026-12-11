@@ -1,0 +1,60 @@
+# Reusable (workflow_call): Lighthouse CI against STAND_URL (stage 3). Never prod.
+# Assertions/budgets: <working_directory>/lighthouserc.json (templates/laravel-app/lighthouserc.json):
+# LCP, CLS, TBT, resource budgets. URLs are relative paths joined to STAND_URL.
+# Runs in the digest-pinned Playwright image (has Chromium); @lhci/cli version pinned.
+
+name: Reusable Lighthouse
+
+on:
+  workflow_call:
+    inputs:
+      stand_url:
+        type: string
+        required: true
+      working_directory:
+        type: string
+        default: src
+      paths:
+        description: Space-separated paths to audit
+        type: string
+        default: /
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: Lighthouse CI
+    runs-on: [self-hosted, stand]
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --network host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Run lhci
+        env:
+          STAND_URL: ${{ inputs.stand_url }}
+          APP_DIR: ${{ inputs.working_directory }}
+          PATHS: ${{ inputs.paths }}
+          HOME: /root
+        run: |
+          cfg="${APP_DIR}/lighthouserc.json"
+          if [ ! -f "$cfg" ]; then echo "::notice::No $cfg - Lighthouse skipped"; exit 0; fi
+          chrome=$(find /ms-playwright -type f -name chrome -path '*chrome-linux*' | head -n1)
+          urls=()
+          for p in ${PATHS}; do urls+=(--collect.url="${STAND_URL%/}${p}"); done
+          npx -y @lhci/cli@0.17.0 autorun --config="$cfg" "${urls[@]}" \
+            --collect.chromePath="$chrome" --collect.settings.chromeFlags="--no-sandbox --headless=new" \
+            --upload.target=filesystem --upload.outputDir=lhci-report
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lighthouse
+          path: lhci-report/
+          if-no-files-found: ignore
+          retention-days: 14

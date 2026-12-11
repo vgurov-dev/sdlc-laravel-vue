@@ -40,6 +40,9 @@
 | `scripts/ci/check-coverage.py` + test; `.github/workflows/{reusable-infection,reusable-size-limit,reusable-phpbench,nightly-quality}.yml`; `security.yml` jobs `opengrep`, `trivy` | гейты этапа 2 (no-op без конфигов в `src/`) |
 | `templates/laravel-app/{phpstan.neon,infection.json5,phpbench.json,.size-limit.json}`, `tests/Concerns/AssertsQueryCount.php`, `tests/Feature/Perf/`, `tests/Benchmark/`, `database/seeders/StressFixturesSeeder.php` | шаблоны приложения под гейты этапа 2 |
 | `scripts/dev/playwright-mcp.sh` | запуск Playwright MCP на `127.0.0.1:8931` (`.cursor/mcp.json`) |
+| `infra/ansible/` (roles `docker-compose`, `github-runner`, `ephemeral-stand`; playbooks bootstrap/setup-runner/deploy/destroy/rollback; Molecule `default`), `.yamllint.yml`, `.github/workflows/infra-ci.yml` | этап 3: dev-сервер и эфемерные стенды `stand-<id>` (только dev, никогда прод) |
+| `.github/workflows/{stand-checks,reusable-stand-lifecycle,stand-ttl-cleanup,reusable-k6,reusable-lighthouse,reusable-playwright-stand,reusable-zap}.yml`; `templates/laravel-app/{lighthouserc.json,tests/perf/k6/}` | этап 3: проверки против `STAND_URL` на раннере `[self-hosted, stand]` |
+| `docs/infra/{self-hosted-runner,rollback-drill,terraform-rf-guide}.md`, `scripts/ops/rollback-drill.sh`, `infra/terraform/` (скелет) | эксплуатация стендов, учения по откату, Terraform через зеркала РФ (этап 4) |
 | `docs/templates/arch/` | скелет `docs/arch/` продукта (vision, ADR, NFR, threat boundaries, data dictionary) |
 | `project-profile.yaml` (kit ships `project-profile.example.yaml` — copy and fill) | instance profile (Layer 2 template source) |
 

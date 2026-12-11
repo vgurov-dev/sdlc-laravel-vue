@@ -1,0 +1,61 @@
+# Reusable (workflow_call): k6 load/smoke test against STAND_URL (stage 3). Never prod.
+# Scripts: <working_directory>/tests/perf/k6/{smoke.js,load.js} (templates/laravel-app/tests/perf/k6/).
+# Thresholds come from env TARGET_P95_MS / MAX_ERROR_RATE (NFR profile). k6 exits non-zero on breach.
+# Image is digest-pinned (grafana/k6 2.4.0).
+
+name: Reusable k6
+
+on:
+  workflow_call:
+    inputs:
+      stand_url:
+        type: string
+        required: true
+      script:
+        description: smoke | load
+        type: string
+        default: smoke
+      working_directory:
+        type: string
+        default: src
+      target_p95_ms:
+        type: number
+        default: 500
+      max_error_rate:
+        type: string
+        default: '0.01'
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    name: k6 ${{ inputs.script }}
+    runs-on: [self-hosted, stand]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Run k6
+        env:
+          STAND_URL: ${{ inputs.stand_url }}
+          SCRIPT: ${{ inputs.script }}
+          APP_DIR: ${{ inputs.working_directory }}
+          TARGET_P95_MS: ${{ inputs.target_p95_ms }}
+          MAX_ERROR_RATE: ${{ inputs.max_error_rate }}
+        run: |
+          f="${APP_DIR}/tests/perf/k6/${SCRIPT}.js"
+          if [ ! -f "$f" ]; then echo "::notice::No $f - k6 skipped"; exit 0; fi
+          docker run --rm --network host -u "$(id -u)" -v "${PWD}/${APP_DIR}/tests/perf/k6:/scripts:ro" -v "${RUNNER_TEMP}:/out" \
+            -e STAND_URL -e TARGET_P95_MS -e MAX_ERROR_RATE \
+            grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 run --summary-export "/out/k6-${SCRIPT}.json" "/scripts/${SCRIPT}.js"
+
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: k6-${{ inputs.script }}
+          path: ${{ runner.temp }}/k6-${{ inputs.script }}.json
+          if-no-files-found: ignore
+          retention-days: 14

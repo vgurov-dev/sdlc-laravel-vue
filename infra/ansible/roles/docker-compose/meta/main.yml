@@ -1,0 +1,10 @@
+---
+galaxy_info:
+  author: sdlc-laravel-vue
+  description: Docker Engine + Compose plugin on the dev server
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: [jammy, noble]
+dependencies: []

@@ -1,0 +1,17 @@
+---
+- name: Teardown (state=absent) and check nothing is left
+  hosts: all
+  gather_facts: true
+  roles:
+    - role: ephemeral-stand
+      vars:
+        stand_state: absent
+  post_tasks:
+    - name: No containers left
+      ansible.builtin.command: docker ps -aq --filter label=com.docker.compose.project=stand-molecule-1
+      register: left
+      changed_when: false
+
+    - name: Assert clean
+      ansible.builtin.assert:
+        that: left.stdout | length == 0
