@@ -64,6 +64,9 @@ jobs:
     with:
       working_directory: src
       php_version: '8.4'
+      coverage_min: 75           # stage 2: Clover line coverage gate (0 = off)
+      # coverage_diff_min: 80    # coverage of changed PHP lines in the PR
+      # phpstan_level: ''        # empty = level from phpstan.neon (template: 8)
       # run_tests: true
       # run_pint: true
       # run_phpstan: true
@@ -80,6 +83,31 @@ jobs:
       # run_build: true
       # run_tests: true          # needs an npm `test` script
       # extra_check_script: scripts/ci/my-project-check.sh
+
+  # --- Stage 2 per-PR gates (all are green no-ops until src/ has the corresponding config) ---------
+  mutation:
+    name: Mutation testing (changed lines)
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/reusable-infection.yml
+    with:
+      working_directory: src
+      mode: diff
+      min_msi: 60
+      min_covered_msi: 80
+
+  bundle-size:
+    name: Bundle size
+    uses: ./.github/workflows/reusable-size-limit.yml
+    with:
+      working_directory: src
+
+  phpbench:
+    name: PHPBench vs base
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/reusable-phpbench.yml
+    with:
+      working_directory: src
+      tolerance_percent: 15
 
   # --- Split-layout alternative (backend/ + frontend/ as sibling directories) ---------------------
   # php-quality:
@@ -252,14 +280,38 @@ jobs:
       - name: Lint shell scripts
         run: bash scripts/ci/lint-shell-scripts.sh
 
-  # Optional: visual regression screenshots. Enabled by the repository variable
-  # ENABLE_VISUAL_SCREENSHOTS=true. Needs committed baselines in tests/visual and a reachable
-  # SMOKE_BASE_URL (repository variable; defaults to a local stack URL). Non-blocking.
+  # Self-test of the UI probe library (templates/laravel-app/tests/ui-probes/probes.ts) on fixture pages:
+  # good page -> no findings, bad page -> every probe fires. Runs in the official Playwright image
+  # (browsers preinstalled, digest-pinned); @playwright/test version must match the image tag.
+  ui-probes-selftest:
+    name: UI probes self-test
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Run ui-probes self-test
+        env:
+          UI_PROBES_PW_VERSION: 1.66.0
+          HOME: /root
+        run: bash scripts/ci/ui-probes-selftest.sh
+
+  # Optional: visual regression screenshots (toHaveScreenshot in the ui-probes suite).
+  # Enabled by the repository variable ENABLE_VISUAL_SCREENSHOTS=true. Needs committed baselines in
+  # src/tests/ui-probes/ui-probes.spec.ts-snapshots (generated in the SAME Playwright image, otherwise fonts
+  # differ) and a reachable APP_URL (repository variable SMOKE_BASE_URL; stage 3: STAND_URL from the stand).
+  # Non-blocking until baselines are stable.
   visual-screenshots:
     name: Visual screenshots (optional)
     runs-on: ubuntu-latest
     continue-on-error: true
     if: github.event_name == 'pull_request' && vars.ENABLE_VISUAL_SCREENSHOTS == 'true'
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    env:
+      UI_PROBES_DIR: src/tests/ui-probes
 
     steps:
       - name: Checkout
@@ -269,37 +321,28 @@ jobs:
       - name: Check visual baselines committed
         id: baselines
         run: |
-          if bash scripts/ci/check-visual-baselines-present.sh; then
+          if bash scripts/ci/check-visual-baselines-present.sh "${UI_PROBES_DIR}/ui-probes.spec.ts-snapshots"; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No committed visual baselines - skip (run tests/visual npm run test:update locally)"
+            echo "No committed visual baselines - skip (generate with UI_PROBES_SCREENSHOTS=1 npx playwright test --update-snapshots in the Playwright image)"
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Setup Node (visual)
+      - name: Install test deps
         if: steps.baselines.outputs.present == 'true'
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: tests/visual/package-lock.json
-
-      - name: Install visual test deps
-        if: steps.baselines.outputs.present == 'true'
-        working-directory: tests/visual
+        working-directory: src
+        env:
+          HOME: /root
         run: npm ci
-
-      - name: Install Playwright browser
-        if: steps.baselines.outputs.present == 'true'
-        working-directory: tests/visual
-        run: npx playwright install chromium
 
       - name: Run visual tests
         if: steps.baselines.outputs.present == 'true'
-        working-directory: tests/visual
+        working-directory: src
         env:
-          SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL || 'http://localhost:8080' }}
-        run: npm test
+          HOME: /root
+          UI_PROBES_SCREENSHOTS: '1'
+          APP_URL: ${{ vars.SMOKE_BASE_URL || 'http://localhost:8080' }}
+        run: npx playwright test --config tests/ui-probes/playwright.config.ts
 
       - name: Upload visual diff artifacts
         if: failure() && steps.baselines.outputs.present == 'true'
@@ -307,5 +350,6 @@ jobs:
         with:
           name: visual-screenshot-diff
           path: |
-            tests/visual/test-results/
-            tests/visual/baseline.spec.ts-snapshots/
+            src/test-results/
+            src/tests/ui-probes/ui-probes.spec.ts-snapshots/
+          retention-days: 14

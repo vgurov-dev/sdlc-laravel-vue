@@ -1,0 +1,20 @@
+[
+    {
+        "name": "app entry (JS, gzip)",
+        "path": "public/build/assets/app-*.js",
+        "limit": "180 kB",
+        "gzip": true
+    },
+    {
+        "name": "all JS chunks (gzip)",
+        "path": "public/build/assets/*.js",
+        "limit": "450 kB",
+        "gzip": true
+    },
+    {
+        "name": "CSS (gzip)",
+        "path": "public/build/assets/*.css",
+        "limit": "60 kB",
+        "gzip": true
+    }
+]

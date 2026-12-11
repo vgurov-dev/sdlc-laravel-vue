@@ -36,6 +36,10 @@
 | `scripts/ci/validate-data-spec.py` + test; `docs/process/data-spec.md`, `schemas/data-spec.schema.json`, `docs/templates/data-spec.yaml`; skill `data-spec-contract` | требование → данные → контракт → БД → копии → тесты |
 | `scripts/ci/ui-static-lint.py` + test; `scripts/ci/ui-probes-selftest.sh` + fixtures; `templates/laravel-app/tests/ui-probes/`; skill `ui-probes` | детерминированные UI-пробы (токены, заголовки, переполнение, axe) |
 | `scripts/ci/check-model-routing.py` + test; `docs/process/model-routing.{md,yaml}`; rule `model-routing.mdc` | уровень модели по ролям |
+| `docs/process/quality-gates.md`, `docs/process/roadmap.md` | этап 2: гейты качества (Larastan L8, coverage, Infection, OpenGrep, Trivy, N+1, size-limit, PHPBench); дорожная карта этапов 0–3 |
+| `scripts/ci/check-coverage.py` + test; `.github/workflows/{reusable-infection,reusable-size-limit,reusable-phpbench,nightly-quality}.yml`; `security.yml` jobs `opengrep`, `trivy` | гейты этапа 2 (no-op без конфигов в `src/`) |
+| `templates/laravel-app/{phpstan.neon,infection.json5,phpbench.json,.size-limit.json}`, `tests/Concerns/AssertsQueryCount.php`, `tests/Feature/Perf/`, `tests/Benchmark/`, `database/seeders/StressFixturesSeeder.php` | шаблоны приложения под гейты этапа 2 |
+| `scripts/dev/playwright-mcp.sh` | запуск Playwright MCP на `127.0.0.1:8931` (`.cursor/mcp.json`) |
 | `docs/templates/arch/` | скелет `docs/arch/` продукта (vision, ADR, NFR, threat boundaries, data dictionary) |
 | `project-profile.yaml` (kit ships `project-profile.example.yaml` — copy and fill) | instance profile (Layer 2 template source) |
 

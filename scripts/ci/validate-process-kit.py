@@ -104,6 +104,20 @@ LAYER1_PATHS: tuple[str, ...] = (
     ".cursor/skills/acceptance-verification/SKILL.md",
     ".cursor/skills/data-spec-contract/SKILL.md",
     ".cursor/skills/ui-probes/SKILL.md",
+    "scripts/ci/check-coverage.py",
+    "scripts/ci/check-visual-baselines-present.sh",
+    "scripts/ci/ui-probes-selftest.sh",
+    "scripts/dev/playwright-mcp.sh",
+    "docs/process/roadmap.md",
+    ".github/workflows/reusable-infection.yml",
+    ".github/workflows/reusable-size-limit.yml",
+    ".github/workflows/reusable-phpbench.yml",
+    ".github/workflows/nightly-quality.yml",
+    "templates/laravel-app/infection.json5",
+    "templates/laravel-app/phpbench.json",
+    "templates/laravel-app/.size-limit.json",
+    "templates/laravel-app/database/seeders/StressFixturesSeeder.php",
+    "templates/laravel-app/tests/Concerns/AssertsQueryCount.php",
 )
 
 SELF_TESTS: tuple[str, ...] = (
@@ -117,6 +131,7 @@ SELF_TESTS: tuple[str, ...] = (
     "scripts/ci/test_validate_data_spec.py",
     "scripts/ci/test_check_model_routing.py",
     "scripts/ci/test_validate_traceability.py",
+    "scripts/ci/test_check_coverage.py",
 )
 
 

@@ -1,0 +1,78 @@
+# Reusable (workflow_call): JS/CSS bundle budget with size-limit (stage 2).
+#
+# Builds the frontend (npm run build -> public/build/assets) and runs `npx size-limit` against
+# <working_directory>/.size-limit.json (template: templates/laravel-app/.size-limit.json).
+# Requires devDependencies size-limit + @size-limit/file (templates/laravel-app/package.scripts.json).
+# Without package.json or .size-limit.json the job is a green no-op.
+#
+# Secrets: none.
+
+name: Reusable size-limit
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        type: string
+        default: src
+      node_version:
+        type: string
+        default: '22'
+      build_script:
+        type: string
+        default: build
+
+permissions:
+  contents: read
+
+jobs:
+  size-limit:
+    name: Bundle size budget
+    runs-on: ubuntu-latest
+    env:
+      APP_DIR: ${{ inputs.working_directory }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Detect size-limit config
+        id: detect
+        run: |
+          if [ -f "${APP_DIR}/package.json" ] && [ -f "${APP_DIR}/.size-limit.json" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No ${APP_DIR}/.size-limit.json yet - bundle budget skipped"
+          fi
+
+      - name: Setup Node
+        if: steps.detect.outputs.enabled == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
+
+      - name: Install and build
+        if: steps.detect.outputs.enabled == 'true'
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          BUILD_SCRIPT: ${{ inputs.build_script }}
+        run: |
+          npm ci
+          npm run "${BUILD_SCRIPT}"
+
+      - name: size-limit
+        if: steps.detect.outputs.enabled == 'true'
+        working-directory: ${{ inputs.working_directory }}
+        run: |
+          npx size-limit --json > size-limit.json || status=$?
+          npx size-limit || true
+          {
+            echo "### Bundle size (size-limit)"
+            echo ""
+            echo "| entry | size | limit | ok |"
+            echo "|---|---|---|---|"
+            node -e 'for (const r of JSON.parse(require("fs").readFileSync("size-limit.json","utf8"))) console.log(`| ${r.name} | ${r.size} B | ${r.sizeLimit ?? "-"} B | ${r.passed === false ? "❌" : "✅"} |`)'
+          } >> "${GITHUB_STEP_SUMMARY}"
+          exit "${status:-0}"

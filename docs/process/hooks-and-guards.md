@@ -1,4 +1,4 @@
-# Hooks и guard'ы (этап 0)
+# Hooks и guard'ы (этап 0; актуально на этап 2)
 
 Что это: набор «ограничителей, не зависящих от дисциплины агента». Работает **и в локальном Cursor, и в cloud agents** — потому что использует только command-хуки из `.cursor/hooks.json` (в облаке запускаются только они).
 
@@ -11,7 +11,7 @@
 | `.cursor/hooks/config.json` | настройки: режимы, защищённые ветки, секреты, prod-хосты, тексты якорей |
 | `.cursor/hooks/state/` | состояние беседы и `hooks.log` (в `.gitignore`) |
 | `.cursor/scripts/next-wave.py` | детерминированный расчёт следующей волны |
-| `scripts/ci/validate-audit-reports.py` | проверка содержания отчётов аудиторов |
+| `scripts/ci/validate-audit-reports.py` | проверка содержания отчётов аудиторов (A1–A10) |
 | `.cursor/sandbox.json` | sandbox терминала (локальный Cursor / CLI) |
 
 > `.cursor/*.json` и `.cursor/**/*.json` защищены Cursor от записи из песочницы агента — агент не может «подкрутить» `hooks.json` и `config.json` под себя. Менять их должен человек.
@@ -80,7 +80,7 @@ python3 .cursor/scripts/next-wave.py --self-test
 
 ## 4. `validate-audit-reports.py`
 
-Правила A1–A9 описаны в docstring скрипта. Коротко: `approved` без путей к артефактам, с невыполненными пунктами `[ ]` без `n/a`, без оценки строк `SEC-*/INF-*/V-LIVE-*/UX-*/QAE-*`, без выполненных команд (для backend/frontend/qa/runtime/infrastructure), с `fail` в таблицах, с `output_complete: false` или пустыми `evidence_links` — ошибка. «Ноль findings без checklist» — ошибка. `rejected|blocked` обязаны иметь реальные findings и Remediation. Вердикт в notes обязан совпадать с `events.log`. Историю до `artifact_gates.effective_at` не трогает. Подключён в `ci.yml` (job `pipeline-auditors`) и в хук `subagentStop`.
+Правила A1–A10 описаны в docstring скрипта. Коротко: `approved` без путей к артефактам, с невыполненными пунктами `[ ]` без `n/a`, без оценки обязательных ID-строк роли (`SEC-*`, `INF-*`, `UIP-01…04` у frontend, `UX-H`/`UX-CR-01…06` у design, `QAE-*`, `ACA-01…05` у acceptance), без выполненных команд (для backend/frontend/qa/runtime/infrastructure/acceptance), с `fail` в таблицах, с `output_complete: false` или пустыми `evidence_links` — ошибка. «Ноль findings без checklist» — ошибка. A10: у `approved` обязателен раздел «Not checked / Unknowns» (строки или явное `none — …`), P0 в нём запрещает `approved`. `rejected|blocked` обязаны иметь реальные findings и Remediation. Вердикт в notes обязан совпадать с `events.log`. Историю до `artifact_gates.effective_at` не трогает. Подключён в `ci.yml` (job `pipeline-auditors`) и в хук `subagentStop`.
 
 ## 5. Секреты: gitleaks
 
