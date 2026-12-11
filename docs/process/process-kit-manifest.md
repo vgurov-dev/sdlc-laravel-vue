@@ -69,7 +69,7 @@
 ### PR-1 — Process kit
 
 - [ ] Layer 1 copied; `project-profile.yaml` from schema (minimal: `project`, `stack`, stub `compose.*`)
-- [ ] CI: `pipeline-auditors` + `project-profile-lint` only
+- [ ] CI: `gate-verdicts` + `project-profile-lint` only
 - [ ] CI green
 
 ### PR-2 — Bootstrap increment: intake → architecture
@@ -118,7 +118,7 @@ Guard — job stays green no-op until code exists:
 
 | Step | Jobs | When |
 | --- | --- | --- |
-| 1 | `pipeline-auditors`, `project-profile-lint` | PR-1 |
+| 1 | `gate-verdicts`, `project-profile-lint` | PR-1 |
 | 2 | `php-quality`, `frontend-quality` (guarded) | PR-3 layout, PR-4 active |
 | 3 | composer audit + phpstan inside php-quality | PR-5 |
 | 4 | deploy / VPS | `platform-stands` |
@@ -139,6 +139,7 @@ Guard — job stays green no-op until code exists:
 | Path | Role |
 |---|---|
 | `scripts/ci/generate-module-docs.py`, `templates/laravel-app/app/Support/Attributes/{Implements,Covers}.php` | README модуля и матрица трассируемости из атрибутов |
+| `scripts/ci/generate-release-notes.py` (+ тесты) | release notes из `delta.yaml` + `brief.md`, 0 LLM-токенов (CI job `gate-verdicts`, PR в `main`/`dev`) |
 | `scripts/ci/check-migrations.py`, `docs/kit/migration-safety.md` | zero-token гейт миграций (CI job `migration-safety`) |
 | `templates/laravel-app/deptrac.yaml`, `docs/kit/architecture-layers.md` | Deptrac 4.7: слои Laravel (шаг Deptrac в `reusable-php-quality.yml`, no-op без файла) |
 | `templates/laravel-app/config/scramble.php`, `docs/kit/api-contracts.md` | Scramble 0.13 + oasdiff: дрейф `api/openapi.json` (php-quality) и breaking changes (CI job `api-contracts`), no-op без спеки |

@@ -75,6 +75,9 @@ qa:
   testops: none
   smoke_dir: tests/smoke
   health_endpoint: /up
+  thresholds:
+    axe: {fail_on_impact: [serious, critical], max_violations: 0}
+    lighthouse: {performance: 0.8, accessibility: 0.9, lcp_ms: 2500, cls: 0.1, tbt_ms: 300}
 """
 
     def test_valid_profile_passes(self) -> None:
@@ -161,6 +164,28 @@ qa:
         }
         errors = ppl.validate_profile(data, self.root)
         self.assertTrue(any("health_endpoint" in e for e in errors))
+
+    def test_thresholds_required_with_frontend(self) -> None:
+        errors: list[str] = []
+        ppl.validate_qa_thresholds({}, "vue-inertia", errors)
+        self.assertTrue(any("qa.thresholds" in e for e in errors))
+        errors = []
+        ppl.validate_qa_thresholds({}, "none", errors)
+        self.assertEqual(errors, [])
+
+    def test_thresholds_values_checked(self) -> None:
+        errors: list[str] = []
+        ppl.validate_qa_thresholds({"thresholds": {
+            "axe": {"fail_on_impact": ["fatal"], "max_violations": -1},
+            "lighthouse": {"performance": 80, "cls": -1}}}, "vue-inertia", errors)
+        joined = "\n".join(errors)
+        for key in ("fail_on_impact", "max_violations", "performance", "accessibility", "cls"):
+            self.assertIn(key, joined)
+        errors = []
+        ppl.validate_qa_thresholds({"thresholds": {
+            "axe": {"fail_on_impact": ["serious", "critical"], "max_violations": 0},
+            "lighthouse": {"accessibility": 0.9}}}, "vue-inertia", errors)
+        self.assertEqual(errors, [])
 
     def test_live_project_profile(self) -> None:
         repo = Path(__file__).resolve().parents[2]

@@ -17,7 +17,7 @@
 #      Once a job is meaningful for you, list it in project-profile.yaml -> ci.blocking_jobs
 #      and mark it as a required status check in branch protection.
 #   4. paths-ignore: docs-only / .cursor-only PRs skip this workflow. Remove `docs/**` from paths-ignore
-#      if you want pipeline-auditors to validate epic docs on docs-only PRs (and then there is no
+#      if you want gate-verdicts to validate epic docs on docs-only PRs (and then there is no
 #      "required check never reported" problem with branch protection either).
 
 name: CI
@@ -123,9 +123,10 @@ jobs:
   #     build_script: build
   # -------------------------------------------------------------------------------------------------
 
-  # Blocking on PR: docflow v2 — gate verdicts (verdicts.yaml), module traceability, data spec.
-  pipeline-auditors:
-    name: Pipeline auditors
+  # Blocking on PR: docflow v2 — gate verdicts (verdicts.yaml), module traceability, data spec;
+  # on PRs into main/dev also the deterministic release gate (--release-ready) and release notes.
+  gate-verdicts:
+    name: Gate verdicts
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
 
@@ -148,6 +149,7 @@ jobs:
           python3 scripts/ci/test_validate_verdicts.py
           python3 scripts/ci/test_generate_module_docs.py
           python3 scripts/ci/test_validate_data_spec.py
+          python3 scripts/ci/test_generate_release_notes.py
 
       - name: Validate gate verdicts, module traceability and data spec
         env:
@@ -158,6 +160,46 @@ jobs:
           python3 scripts/ci/validate-verdicts.py --from-diff "${BASE_REF}"
           python3 scripts/ci/generate-module-docs.py --check
           python3 scripts/ci/validate-data-spec.py --from-diff "${BASE_REF}" --mode auto --base "${BASE_REF}"
+
+      # Release gate (docs/process/audit-gates.md § Release): 0 LLM tokens. Only for PRs into main/dev —
+      # stacked PRs between feature branches are not releases. Every increment whose verdicts.yaml is
+      # in the diff must have all lane gates approved; code/acceptance must have checked the last commit
+      # that touched anything outside docs/modules/ (verdict commits are docs-only).
+      - name: Release ready (validate-verdicts --release-ready)
+        if: github.base_ref == 'main' || github.base_ref == 'dev'
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          mapfile -t files < <(git diff --name-only --diff-filter=AMR "${BASE_REF}...HEAD" -- 'docs/modules/*/increments/*/verdicts.yaml')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::notice::No verdicts.yaml in the diff - release gate skipped"
+            exit 0
+          fi
+          code_sha="$(git log -1 --format=%H "${BASE_REF}..HEAD" -- . ':(exclude)docs/modules')"
+          sha_args=()
+          if [ -n "${code_sha}" ]; then sha_args=(--sha "${code_sha}"); fi
+          rc=0
+          for f in "${files[@]}"; do
+            python3 scripts/ci/validate-verdicts.py --release-ready --file "${f}" "${sha_args[@]}" || rc=1
+          done
+          exit "${rc}"
+
+      - name: Release notes (increments in the diff)
+        if: github.base_ref == 'main' || github.base_ref == 'dev'
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 scripts/ci/generate-release-notes.py --from-diff "${BASE_REF}" --title "${PR_TITLE}" --output release-notes/RELEASE_NOTES.md
+          cat release-notes/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release notes
+        if: github.base_ref == 'main' || github.base_ref == 'dev'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-notes
+          path: release-notes/RELEASE_NOTES.md
+          retention-days: 30
 
       # Deterministic UI lint on added lines only (tokens, heading hierarchy). No-op without UI sources.
       - name: UI static lint (changed lines)

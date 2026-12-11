@@ -17,7 +17,7 @@
 ## Вход гейта — не проза
 
 Гейт получает `git diff` и **вывод T0-скриптов** (validate-*, PHPStan, PHPUnit/coverage, check-migrations,
-ui-static-lint, ui-probes), а не полные отчёты генераторов. Что T0 уже доказал — гейт не перепроверяет;
+ui-static-lint, ui-probes), а не полные отчёты авторов. Что T0 уже доказал — гейт не перепроверяет;
 он ищет то, что скрипты не ловят (логика, безопасность, соответствие REQ/AC).
 
 ## Вердикт — `verdicts.yaml`
@@ -27,8 +27,22 @@ ui-static-lint, ui-probes), а не полные отчёты генератор
 `findings[{id, severity P0–P3, req, where, what, fix}]`, `not_checked[]`. Записи накапливаются (история
 rejected → approved), действует последняя по гейту.
 
-Проверка: `python3 scripts/ci/validate-verdicts.py --from-diff origin/main` (CI, job pipeline-auditors).
-Релиз: `python3 scripts/ci/validate-verdicts.py --release-ready --file …/verdicts.yaml --sha "$(git rev-parse HEAD)"` —
-все гейты лейна approved, code/acceptance — на релизимом коммите. Деплой — только dev/stand.
+Проверка: `python3 scripts/ci/validate-verdicts.py --from-diff origin/main` (CI, job gate-verdicts).
+## Release — детерминированный гейт (CI)
+
+`python3 scripts/ci/validate-verdicts.py --release-ready --file …/verdicts.yaml --sha <code-sha>` — все гейты лейна
+`approved`, code/acceptance проверяли релизимый код. 0 LLM-токенов.
+
+**В CI:** job `gate-verdicts` (`ci.yml`), шаг «Release ready» — только в PR в `main` / `dev` (stacked PR между
+feature-ветками — не релиз). Для каждого `verdicts.yaml` из диффа запускается `--release-ready`; `--sha` = последний
+коммит PR, менявший что-то вне `docs/modules/` (`git log -1 -- . ':(exclude)docs/modules'`). Поэтому вердикты
+коммитятся **отдельным docs-only коммитом** после проверки: любой коммит кода после вердикта делает релиз красным
+до повторного аудита. PR без `verdicts.yaml` в диффе — шаг пропускается с `::notice::`.
+
+**Release notes:** там же шаг `generate-release-notes.py --from-diff` собирает Markdown из `delta.yaml` + `brief.md`
+(+ итог гейтов из `verdicts.yaml`) затронутых инкрементов → Job summary и артефакт `release-notes`. 0 LLM-токенов.
+Локально: `python3 scripts/ci/generate-release-notes.py --increment <module>/<NNN-slug>`.
+
+Деплой — только dev/stand.
 
 Структура модуля и инкремента: `docs/process/docflow.md`.

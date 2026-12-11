@@ -24,6 +24,7 @@ Follow:
 - ACA-03 re-run ≥ 3 must-AC yourself (all if fewer); commands + results in `inputs`
 - ACA-04 zero must-AC `not_verified` / `not_implemented`; `partial` / `disputed` only with PO decision ref
 - ACA-05 customer remarks closed or carried with owner + ref
+- ACA-06 UI: axe + Lighthouse evidence within `project-profile.yaml` → `qa.thresholds`; UI without that evidence → `blocked`
 - `not_checked[]` filled; any must-AC there → not `approved`
 
 ## Checklist: runtime
