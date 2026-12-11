@@ -33,7 +33,7 @@ Activate the matching skill from the catalog BEFORE working in its domain (Larav
 ## Conventions
 
 - Follow sibling files for structure and naming; descriptive names (`isRegisteredForDiscounts`); reuse existing components.
-- No new base folders or dependency changes without approval. No docs unless asked (docflow v2 artifacts are not "extra docs").
+- No new base folders or dependency changes without approval. No docs unless asked (docflow artifacts are not "extra docs").
 - Prefer tests over verification scripts/tinker.
 - Frontend change not visible → `npm run build` / `npm run dev`.
 - Replies: concise.

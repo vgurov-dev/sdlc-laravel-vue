@@ -1,17 +1,17 @@
 ---
-name: auditor-fail-closed
-description: Mandatory skill for every *-auditor. Fail closed on missing evidence; never approve unchecked runtime or unresolved conflicts.
+name: gate-fail-closed
+description: Mandatory skill for every gate (spec-gate, code-gate, acceptance-gate). Fail closed on missing evidence; never approve unchecked runtime or unresolved conflicts.
 ---
 
 # Gate Fail Closed
 
 ## Trigger
 
-Every `<domain>-auditor` stage.
+Every gate run (`spec-gate`, `code-gate`, `acceptance-gate`).
 
 ## Target roles
 
-All `*-auditor` agents.
+`spec-gate`, `code-gate`, `acceptance-gate`, `visual-qa-reviewer`.
 
 ## Workflow
 

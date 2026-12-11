@@ -5,7 +5,7 @@ description: `design-author`/author delivery — epic design spec (regions, stat
 
 # Design Spec (spec + screen recipe)
 
-Merged from `design-system-delivery` + `design-screen-recipe`. One skill, one canonical output set.
+One skill, one canonical output set.
 
 ## Roles
 

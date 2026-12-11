@@ -71,9 +71,9 @@ if [[ ! -f "${ROOT}/scripts/ci/parse-gate-verdicts.py" ]]; then
   echo "parse-gate-verdicts.py not found" >&2
   exit 1
 elif [[ -n "${INC}" ]]; then
-  python3 "${ROOT}/scripts/ci/parse-gate-verdicts.py" "${ROOT}/docs/modules/${INC%%/*}/increments/${INC#*/}/verdicts.yaml" > "${OUT}/section-auditors.md"
+  python3 "${ROOT}/scripts/ci/parse-gate-verdicts.py" "${ROOT}/docs/modules/${INC%%/*}/increments/${INC#*/}/verdicts.yaml" > "${OUT}/section-gates.md"
 else
-  python3 "${ROOT}/scripts/ci/parse-gate-verdicts.py" --missing > "${OUT}/section-auditors.md"
+  python3 "${ROOT}/scripts/ci/parse-gate-verdicts.py" --missing > "${OUT}/section-gates.md"
 fi
 
 # --- §2 PHP / Vue ---

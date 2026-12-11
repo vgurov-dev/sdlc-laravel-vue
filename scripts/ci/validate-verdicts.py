@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""validate-verdicts — машинные вердикты 3 LLM-гейтов (docflow v2, docs/process/audit-gates.md).
+"""validate-verdicts — машинные вердикты 3 LLM-гейтов (docflow, docs/process/audit-gates.md).
 
 Файл: docs/modules/<module>/increments/<NNN-slug>/verdicts.yaml (шаблон docs/templates/module/increments/001/verdicts.yaml,
 схема docs/process/schemas/verdicts.schema.json). Гейты/чек-листы/лейны — из docs/process/model-routing.yaml.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pipeline_state — config.yaml / state.yaml helpers shared by next-wave.py.
 
-Increment pipeline state (docflow v2):
+Increment pipeline state (docflow):
   docs/modules/<module>/increments/<NNN-slug>/pipeline/state.yaml
   docs/modules/<module>/increments/<NNN-slug>/pipeline/events.log
 Gate verdicts live in increments/<NNN-slug>/verdicts.yaml (scripts/ci/validate-verdicts.py).

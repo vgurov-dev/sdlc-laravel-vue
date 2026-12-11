@@ -1,4 +1,4 @@
-# Model routing v2 — роли ссылаются на ТИР, модель меняется в одном месте. Док: docs/process/model-routing.md.
+# Model routing — роли ссылаются на ТИР, модель меняется в одном месте. Док: docs/process/model-routing.md.
 # Значения tiers пишутся во frontmatter `model:` агента (Cursor: `inherit` или ID модели, опц. `id[effort=high]`).
 # Проверка/применение: python3 scripts/ci/check-model-routing.py [--apply]
 version: 2

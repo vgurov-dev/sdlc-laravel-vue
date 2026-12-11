@@ -5,8 +5,6 @@ description: QA workflow: tester questions in spec.yaml, test plan, TestOps arti
 
 # qa-workflow
 
-Consolidated skill (docflow v2 token hygiene). Sections below were separate skills: `qa-testing-workflow`, `qa-bootstrap-gate`.
-
 ## Part: qa-testing-workflow
 
 ## QA Testing Workflow
@@ -64,8 +62,8 @@ For work on a feature branch with a parent/umbrella epic (if the project has one
 
 | Role | What to do |
 | --- | --- |
-| **Planner** | Add **negative / edge / abuse** cases (empty input, oversize, wrong type, double submit, slow network, logged-out access, stale tab). Map **API vs visible UI** (list filters, polling, empty states). Flag **GAP-*** when specs leave ambiguity. Confirm **own** Playwright MCP self-check per `PLAYWRIGHT_MCP.md` before relying on MCP for exploration. |
-| **Generator** | Implement or document tests that **fail if the bug exists**; add assertions for error messages, HTTP codes, DB invariants, and UI-visible side effects where automated. Run tests and **investigate red** — do not silence flakiness without a ticket. **MCP self-check** required before exploratory repro; codify stable paths in `tests/smoke/`. |
+| **Plan** | Add **negative / edge / abuse** cases (empty input, oversize, wrong type, double submit, slow network, logged-out access, stale tab). Map **API vs visible UI** (list filters, polling, empty states). Flag **GAP-*** when specs leave ambiguity. Confirm **own** Playwright MCP self-check per `PLAYWRIGHT_MCP.md` before relying on MCP for exploration. |
+| **Implement** | Implement or document tests that **fail if the bug exists**; add assertions for error messages, HTTP codes, DB invariants, and UI-visible side effects where automated. Run tests and **investigate red** — do not silence flakiness without a ticket. **MCP self-check** required before exploratory repro; codify stable paths in `tests/smoke/`. |
 | **Gate** | Re-open riskiest paths from matrix; if automation is green but **contract** or **UI** smells wrong, **FAIL** or file **GAP** with repro. Codify stable findings in PHPUnit/smoke/regression — not manual steps. MCP self-check when exploratory browser used. |
 
 **Forbidden:** rubber-stamping green because “tests ran”; **required:** explicit mention of **what was tried to break** (even if nothing broke) or **filed defects**.
@@ -103,7 +101,7 @@ When one search client/service is shared by the **public search** and an **admin
 - Prefer incremental updates over rewriting existing approved documentation.
 - After author/gate execution: **QA run evidence** from the **Cursor environment** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR. Fail closed without it.
 
-### Production-parity evidence (from the upstream framework D-29)
+### Production-parity evidence
 
 - **QA run evidence** = environment identity + `git rev-parse HEAD` + exact commands + pass/fail counts. Informal claims on shared stands are never sufficient.
 - SQL/storage integration checks must run on the **production DB engine**; SQLite/in-memory-only passes are insufficient when production uses PostgreSQL/MySQL.

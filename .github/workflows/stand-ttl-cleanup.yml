@@ -1,4 +1,4 @@
-# Nightly TTL cleanup of ephemeral stands on the DEV server (stage 3).
+# Nightly TTL cleanup of ephemeral stands on the DEV server.
 # Safety net for missed teardowns: removes stand-* whose created_at + ttl_hours is in the past.
 
 name: Stand TTL cleanup

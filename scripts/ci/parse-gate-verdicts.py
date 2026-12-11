@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build markdown for PR comment «Вердикты гейтов» from an increment verdicts.yaml (docflow v2).
+"""Build markdown for PR comment «Вердикты гейтов» from an increment verdicts.yaml (docflow).
 
 Last entry per gate wins (spec / code / acceptance). Stdlib only: a line parser for the
 verdicts.yaml shape (docs/templates/module/increments/001/verdicts.yaml).
@@ -56,7 +56,7 @@ def display_path(path: Path) -> str:
 def missing_markdown(path: str = "") -> str:
     where = f"Файл `{path}` не найден на этом ref." if path else \
         "В диффе PR нет путей `docs/modules/<module>/increments/<NNN>/`."
-    return f"""## Вердикты гейтов (docflow v2)
+    return f"""## Вердикты гейтов (docflow)
 
 _{where}_ Вердикты пишутся в `docs/modules/<module>/increments/<NNN>/verdicts.yaml` (docs/process/audit-gates.md).
 """
@@ -87,7 +87,7 @@ def main() -> int:
         print(f"verdicts.yaml too large (> {MAX_BYTES} bytes); refusing to read.", file=sys.stderr)
         return 2
     by_gate = parse(resolved.read_text(encoding="utf-8", errors="replace"))
-    print("## Вердикты гейтов (docflow v2)")
+    print("## Вердикты гейтов (docflow)")
     print()
     print(f"_Автоматически из `{display_path(resolved)}` (последняя запись на гейт)._")
     print()

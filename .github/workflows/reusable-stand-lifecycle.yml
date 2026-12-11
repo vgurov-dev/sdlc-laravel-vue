@@ -1,4 +1,4 @@
-# Reusable (workflow_call): ephemeral stand stand-<id> on the DEV server via Ansible (stage 3).
+# Reusable (workflow_call): ephemeral stand stand-<id> on the DEV server via Ansible.
 #
 # Runs on the self-hosted runner [self-hosted, stand] that lives ON the dev server (never prod).
 # The runner deploys to itself (inventory = localhost), so no SSH keys are stored in GitHub.

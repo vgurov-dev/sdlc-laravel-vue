@@ -11,7 +11,7 @@ Follow:
 - `docs/process/pipeline.md`
 - `.cursor/skills/visual-qa-gate/SKILL.md` (procedure; order is fixed)
 - `.cursor/skills/ui-probes/SKILL.md`
-- `.cursor/skills/auditor-fail-closed/SKILL.md`
+- `.cursor/skills/gate-fail-closed/SKILL.md`
 
 ## When
 

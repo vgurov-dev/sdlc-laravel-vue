@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "docs/process/schemas/verdicts.schema.json",
-  "title": "Increment gate verdicts (docflow v2)",
+  "title": "Increment gate verdicts (docflow)",
   "description": "Документирующая схема; исполняемая проверка — scripts/ci/validate-verdicts.py (V1–V8 + --release-ready).",
   "type": "object",
   "required": ["version", "lane", "gates"],

@@ -7,7 +7,7 @@
 Cursor принимает `model: inherit` или ID модели (опционально `id[effort=high]`); алиасов уровней нет,
 поэтому тиры (reasoning/coding/fast/local) разворачиваются в значения здесь, а не в агентах.
 
-v2 также проверяет: ровно 4 тира, lanes (gates ⊆ {spec, code, acceptance}), gates (tier существует,
+Также проверяет: ровно 4 тира, lanes (gates ⊆ {spec, code, acceptance}), gates (tier существует,
 каждый чек-лист — секция `## Checklist: <домен>` в теле агента гейта; visual — существующий агент).
 """
 
@@ -42,7 +42,7 @@ GATES = ("spec", "code", "acceptance")
 
 
 def check_schema(cfg: dict, agents: set[str], bodies: dict[str, str] | None = None) -> list[str]:
-    """v2-схема: тиры, лейны, гейты (агент гейта + его чек-листы)."""
+    """Схема: тиры, лейны, гейты (агент гейта + его чек-листы)."""
     errs: list[str] = []
     bodies = bodies or {}
     if cfg.get("version") != 2:

@@ -42,7 +42,7 @@ Use when implementing reactive state, watchers, search/filter interactions, list
 - Performance fix introduces complexity: keep simplest solution that meets response expectations.
 - Reactive bug only appears on rapid input: note reproducible steps and race-handling approach.
 
-## Long lists (merged from `vue-list-performance`)
+## Long lists
 
 | Rows | Strategy |
 | --- | --- |

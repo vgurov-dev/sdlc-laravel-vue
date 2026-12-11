@@ -33,7 +33,7 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/process/docflow.md",
     "docs/testops/TESTING_STRATEGY.md",
     "docs/testops/MERGE_AND_ISOLATION.md",
-    ".cursor/skills/auditor-fail-closed/SKILL.md",
+    ".cursor/skills/gate-fail-closed/SKILL.md",
     ".cursor/skills/git-branch-handoff-preflight/SKILL.md",
     ".cursor/skills/qa-workflow/SKILL.md",
     ".cursor/skills/skill-factory/SKILL.md",
@@ -65,7 +65,7 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/kit/hooks-and-guards.md",
     "docs/kit/token-baseline.md",
     "docs/process/token-budget.json",
-    # Stage 1 — UI probes, acceptance, requirements coverage, data spec, model routing
+    # UI probes, acceptance, requirements coverage, data spec, model routing
     "scripts/ci/ui-static-lint.py",
     "scripts/ci/test_ui_static_lint.py",
     "scripts/ci/ui-probes-selftest.sh",
@@ -88,7 +88,7 @@ LAYER1_PATHS: tuple[str, ...] = (
     "scripts/ci/check-visual-baselines-present.sh",
     "scripts/ci/ui-probes-selftest.sh",
     "scripts/dev/playwright-mcp.sh",
-    "docs/kit/roadmap.md",
+    "docs/kit/components.md",
     ".github/workflows/reusable-infection.yml",
     ".github/workflows/reusable-size-limit.yml",
     ".github/workflows/reusable-phpbench.yml",
@@ -112,7 +112,7 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/infra/rollback-drill.md",
     "docs/infra/terraform-rf-guide.md",
     "scripts/ops/rollback-drill.sh",
-    # Docflow v2 cleanup — 3 гейта, verdicts, module docs, migrations, tiered routing
+    # Docflow — 3 гейта, verdicts, module docs, migrations, tiered routing
     "docs/process/audit-gates.md",
     "docs/process/README.md",
     "docs/kit/quality-gates.md",

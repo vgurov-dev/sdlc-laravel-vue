@@ -42,7 +42,7 @@ Use when creating or refactoring Vue pages/components/composables in this reposi
 - Legacy component too risky to split fully: clean touched section and document remaining debt.
 - Refactor may break snapshot/visual assumptions: call out risk and validation steps.
 
-## Page decomposition (merged from `vue-ui-decomposition`)
+## Page decomposition
 
 - Page orchestrates; panels own one concern (e.g. `ProfileInformationPanel`, `TwoFactorPanel`); API/polling lives in composables (`useImportStatus`).
 - Mount `Components/UI/*`; no duplicated `inputClass` strings; keep recipe `data-ui` ids on panel roots.

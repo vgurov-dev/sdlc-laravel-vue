@@ -1,4 +1,4 @@
-# Reusable (workflow_call): k6 load/smoke test against STAND_URL (stage 3). Never prod.
+# Reusable (workflow_call): k6 load/smoke test against STAND_URL. Never prod.
 # Scripts: <working_directory>/tests/perf/k6/{smoke.js,load.js} (templates/laravel-app/tests/perf/k6/).
 # Thresholds come from env TARGET_P95_MS / MAX_ERROR_RATE (NFR profile). k6 exits non-zero on breach.
 # Image is digest-pinned (grafana/k6 2.4.0).

@@ -1,20 +1,17 @@
 ---
 name: intake-bootstrap
-description: Intake stage checklist — validate the project profile, run epic recognition, pick the lane, scaffold the epic, and hand a complete, evidence-backed intake to requirements without rewriting product intent.
+description: Intake stage checklist — validate the project profile, pick the module and the lane, scaffold the epic, and hand a complete, evidence-backed intake to requirements without rewriting product intent.
 ---
 
 # Intake Bootstrap
 
-> Origin: the upstream framework `intake-bootstrap`, adapted to this kit (`project-profile.yaml`, `docs/modules/<module>/`).
-
 ## Triggers
 
-Apply at project onboarding, at every epic start, and whenever intake must confirm profile readiness before requirements begin. Which epic the work belongs to is decided first by `epic-recognition`.
+Apply at project onboarding, at every epic start, and whenever intake must confirm profile readiness before requirements begin. The module the work belongs to is decided from `docs/modules/*/spec.yaml`; ambiguity goes to the PO.
 
 ## Roles
 
-- **`spec-author`:** defines bootstrap scope, profile gaps, lane selection (`fast` / `standard` / `critical` / `bootstrap`).
-- **`spec-author`:** verifies kit installation and profile, scaffolds the epic.
+- **`spec-author`:** defines bootstrap scope, profile gaps, lane selection (`fast` / `standard` / `critical` / `bootstrap`); verifies kit installation and profile; scaffolds the module.
 - **`spec-gate`:** rejects start when profile commands, mandatory sections, or bootstrap prerequisites fail.
 - **Process owner (human):** approves onboarding completion and platform-bootstrap sequencing.
 
@@ -23,7 +20,7 @@ Apply at project onboarding, at every epic start, and whenever intake must confi
 - `project-profile.yaml` (draft or validated; schema `docs/process/project-profile-schema.md`; lint `scripts/ci/project-profile-lint.py`).
 - Onboarding answers (`docs/process/process-kit-manifest.md`) and verified non-production commands.
 - Raw intent in `docs/modules/<module>/increments/<NNN>/brief.md` when present.
-- `docs/process/config.yaml` (lanes, hard gates).
+- `docs/process/config.yaml` (stages, lanes, gates).
 
 ## Outputs
 
@@ -41,7 +38,7 @@ Apply at project onboarding, at every epic start, and whenever intake must confi
 ## Must Not
 
 - Invent profile commands that were not verified to run.
-- Scaffold an epic before recognition, or create a new epic when recognition maps the intent to an existing one.
+- Scaffold a new module when the intent maps to an existing module.
 - Start requirements before profile validation succeeds.
 - Collapse platform bootstrap and feature delivery into one unbounded epic.
 

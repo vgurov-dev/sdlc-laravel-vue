@@ -1,4 +1,4 @@
-# Terraform в РФ: эфемерные VM для стендов (этап 4, скелет готов)
+# Terraform в РФ: эфемерные VM для стендов (опционально, скелет)
 
 Сейчас стенды — изолированные Compose-копии на dev-сервере (Ansible). Terraform нужен позже и только для эфемерных VM в облаке с API, когда одного dev-сервера станет мало. Скелет: `infra/terraform/{main.tf,variables.tf,outputs.tf,.terraformrc.example}`.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint project-profile.yaml against the process kit schema (v0).
+"""Lint project-profile.yaml against the process kit schema.
 
 Exit 0 when profile is valid. Exit 1 on violations. Exit 2 on missing file or PyYAML.
 

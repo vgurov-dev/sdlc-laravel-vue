@@ -30,7 +30,7 @@ Core policy owns discovery completeness, provenance, and traceability. Project s
 ## Outputs
 
 - `docs/modules/<module>/increments/<NNN>/brief.md`.
-- Planner artifacts under `docs/modules/<module>/increments/<NNN>/brief.md`.
+- Author artifacts under `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Traceability from context items to `UC-*`, `FR-*`, `NFR-*`, or explicit deferrals.
 - Discovery completeness statement in the `spec-gate` handoff.
 

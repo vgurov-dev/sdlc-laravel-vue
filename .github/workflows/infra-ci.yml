@@ -1,4 +1,4 @@
-# Infra lint (stage 3): yamllint, ansible-lint, ansible-playbook --syntax-check; optional Molecule.
+# Infra lint: yamllint, ansible-lint, ansible-playbook --syntax-check; optional Molecule.
 # GitHub-hosted only — nothing here connects to any server.
 
 name: Infra CI

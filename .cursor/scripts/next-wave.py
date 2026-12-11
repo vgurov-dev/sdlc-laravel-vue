@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""next-wave.py — детерминированно вычисляет следующую волну конвейера инкремента (docflow v2, roster v2).
+"""next-wave.py — детерминированно вычисляет следующую волну конвейера инкремента (docflow).
 
 Оркестратор не решает «что дальше» по памяти. Скрипт читает:
   * docs/process/config.yaml  (stages/order, lanes, optional_roles, done_requires)

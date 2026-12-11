@@ -1,9 +1,9 @@
 ---
 name: requirements-architecture-management
-description: Manage product requirements as a system analyst in docflow v2. Use when turning an intake brief into module spec.yaml requirements + acceptance criteria and an increment delta.yaml, keeping IDs stable and traceable via #[Implements]/#[Covers]. Open questions MUST follow the formula Сценарий — Ситуация — Проблема.
+description: Manage product requirements as a system analyst in docflow. Use when turning an intake brief into module spec.yaml requirements + acceptance criteria and an increment delta.yaml, keeping IDs stable and traceable via #[Implements]/#[Covers]. Open questions MUST follow the formula Сценарий — Ситуация — Проблема.
 ---
 
-# Requirements Architecture Management (docflow v2)
+# Requirements Architecture Management (docflow)
 
 ## Sources of truth
 

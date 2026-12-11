@@ -1,4 +1,4 @@
-# Reusable (workflow_call): Lighthouse CI against STAND_URL (stage 3). Never prod.
+# Reusable (workflow_call): Lighthouse CI against STAND_URL. Never prod.
 # Assertions/budgets: <working_directory>/lighthouserc.json (templates/laravel-app/lighthouserc.json):
 # LCP, CLS, TBT, resource budgets. URLs are relative paths joined to STAND_URL.
 # Runs in the digest-pinned Playwright image (has Chromium); @lhci/cli version pinned.

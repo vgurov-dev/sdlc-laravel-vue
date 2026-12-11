@@ -66,7 +66,7 @@ jobs:
     with:
       working_directory: src
       php_version: '8.4'
-      coverage_min: 75           # stage 2: Clover line coverage gate (0 = off)
+      coverage_min: 75           # Clover line coverage gate (0 = off)
       # coverage_diff_min: 80    # coverage of changed PHP lines in the PR
       # phpstan_level: ''        # empty = level from phpstan.neon (template: 8)
       # run_tests: true
@@ -86,7 +86,7 @@ jobs:
       # run_tests: true          # needs an npm `test` script
       # extra_check_script: scripts/ci/my-project-check.sh
 
-  # --- Stage 2 per-PR gates (all are green no-ops until src/ has the corresponding config) ---------
+  # --- Per-PR quality gates (all are green no-ops until src/ has the corresponding config) ---------
   mutation:
     name: Mutation testing (changed lines)
     if: github.event_name == 'pull_request'
@@ -123,7 +123,7 @@ jobs:
   #     build_script: build
   # -------------------------------------------------------------------------------------------------
 
-  # Blocking on PR: docflow v2 — gate verdicts (verdicts.yaml), module traceability, data spec;
+  # Blocking on PR: docflow — gate verdicts (verdicts.yaml), module traceability, data spec;
   # on PRs into main/dev also the deterministic release gate (--release-ready) and release notes.
   gate-verdicts:
     name: Gate verdicts
@@ -403,7 +403,7 @@ jobs:
   # Optional: visual regression screenshots (toHaveScreenshot in the ui-probes suite).
   # Enabled by the repository variable ENABLE_VISUAL_SCREENSHOTS=true. Needs committed baselines in
   # src/tests/ui-probes/ui-probes.spec.ts-snapshots (generated in the SAME Playwright image, otherwise fonts
-  # differ) and a reachable APP_URL (repository variable SMOKE_BASE_URL; stage 3: STAND_URL from the stand).
+  # differ) and a reachable APP_URL (repository variable SMOKE_BASE_URL; on stands: STAND_URL from the stand).
   # Non-blocking until baselines are stable.
   visual-screenshots:
     name: Visual screenshots (optional)

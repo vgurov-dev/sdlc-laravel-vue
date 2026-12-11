@@ -17,7 +17,7 @@ Follow:
 - `.cursor/skills/qa-automated-tests/SKILL.md`
 - `.cursor/skills/application-security-gate/SKILL.md`
 - `.cursor/skills/qa-e2e-smoke/SKILL.md`
-- `.cursor/skills/acceptance-verification/SKILL.md` (§ Planner)
+- `.cursor/skills/acceptance-verification/SKILL.md` (§ Freeze the AC)
 - `.cursor/skills/runtime-evidence-pack/SKILL.md`
 - `.cursor/skills/backend-db-safety-gate/SKILL.md`
 

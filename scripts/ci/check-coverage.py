@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Coverage gate for PHPUnit Clover reports (stage 2, reusable-php-quality.yml).
+"""Coverage gate for PHPUnit Clover reports (reusable-php-quality.yml).
 
 Usage:
   check-coverage.py CLOVER.xml --min 75 [--summary FILE]

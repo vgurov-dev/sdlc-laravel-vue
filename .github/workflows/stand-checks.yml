@@ -1,4 +1,4 @@
-# Stage 3 caller: ephemeral stand per PR on the DEV server + runtime checks against STAND_URL.
+# Caller: ephemeral stand per PR on the DEV server + runtime checks against STAND_URL.
 #
 # Enabled by the repository variable ENABLE_STANDS=true (a registered [self-hosted, stand] runner is
 # required — docs/infra/self-hosted-runner.md). Without it every job is skipped.

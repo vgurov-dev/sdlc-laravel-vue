@@ -1,4 +1,4 @@
-# Reusable (workflow_call): JS/CSS bundle budget with size-limit (stage 2).
+# Reusable (workflow_call): JS/CSS bundle budget with size-limit.
 #
 # Builds the frontend (npm run build -> public/build/assets) and runs `npx size-limit` against
 # <working_directory>/.size-limit.json (template: templates/laravel-app/.size-limit.json).

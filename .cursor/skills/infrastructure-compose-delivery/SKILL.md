@@ -42,7 +42,7 @@ Triggers: `docker-compose.yml`, `docker-compose.test.yml`, `docker-compose.stagi
 
 ## Workflow
 
-1. **Planner scope** — which profile(s), which services, rollback plan.
+1. **Scope** — which profile(s), which services, rollback plan.
 2. **Edit** compose/nginx/Dockerfile with minimal diff.
 3. **Validate config** (repo root):
    `bash

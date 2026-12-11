@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generate-module-docs — README.md модуля из spec.yaml + матрица трассируемости из кода (docflow v2).
+"""generate-module-docs — README.md модуля из spec.yaml + матрица трассируемости из кода (docflow).
 
 Источник правды — docs/modules/<module>/spec.yaml (требования + AC). Связь с кодом — PHP-атрибуты
 (templates/laravel-app/app/Support/Attributes):

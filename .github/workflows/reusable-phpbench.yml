@@ -1,4 +1,4 @@
-# Reusable (workflow_call): PHPBench regression check against the base branch (stage 2).
+# Reusable (workflow_call): PHPBench regression check against the base branch.
 #
 # Both runs happen in ONE job on the same runner (GitHub-hosted runners are noisy across jobs):
 #   1) base branch in a git worktree: phpbench run --tag=base --store

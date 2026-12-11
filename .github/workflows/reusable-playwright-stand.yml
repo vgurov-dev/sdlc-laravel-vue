@@ -1,4 +1,4 @@
-# Reusable (workflow_call): Playwright e2e + UI probes against STAND_URL (stage 3). Never prod.
+# Reusable (workflow_call): Playwright e2e + UI probes against STAND_URL. Never prod.
 # Runs in the official digest-pinned Playwright image; @playwright/test in src must be 1.66.0.
 
 name: Reusable Playwright on stand

@@ -1,11 +1,11 @@
 ---
 name: design-audit
-description: spec-gate gate on paper (spec, recipe, mockups) — completeness (DC-AUD), per-row kit consistency checklist and UX heuristics. Fail closed before contracts/frontend. Live UI is not this skill (ui-probes, visual-qa-gate).
+description: Spec-gate checklist on paper (spec, recipe, mockups) — completeness (DC-AUD), per-row kit consistency checklist and UX heuristics. Fail closed before contracts/frontend. Live UI is not this skill (ui-probes, visual-qa-gate).
 ---
 
 # Design Audit (paper gate)
 
-Merged from `design-spec-quality-gate` + `design-consistency-audit`. Live UI checks moved to `ui-probes` (deterministic) and `visual-qa-gate` (vision second opinion).
+Live UI checks moved to `ui-probes` (deterministic) and `visual-qa-gate` (vision second opinion).
 
 ## Roles
 

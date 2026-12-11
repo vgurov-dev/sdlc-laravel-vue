@@ -1,4 +1,4 @@
-# `project-profile.yaml` — schema (v0)
+# `project-profile.yaml` — schema
 
 **Part of:** [process-kit-manifest.md](./process-kit-manifest.md).  
 **Instance file:** `project-profile.yaml` (repo root; kit ships [`project-profile.example.yaml`](../../project-profile.example.yaml)).  
