@@ -2,7 +2,7 @@
 
 > Файл генерируется: `python3 scripts/ci/token-baseline.py --write`. Не править вручную.  
 > Оценщик: **approx (ASCII/4 + non-ASCII/2)**. Это оценка, а не биллинг; важна динамика между PR.  
-> Fingerprint: `4c9b944d1fd9`
+> Fingerprint: `270cdca05b42`
 
 ## Итого
 
@@ -14,8 +14,8 @@
 | — каталог навыков (name+description, 52 шт.) | 3341 |
 | — description requestable-правил | 0 |
 | — AGENTS.example.md (шаблон AGENTS.md кита) | 1278 |
-| Тела агентов (по требованию, все вместе) | 12578 |
-| Тела SKILL.md (по требованию, все вместе) | 63217 |
+| Тела агентов (по требованию, все вместе) | 12610 |
+| Тела SKILL.md (по требованию, все вместе) | 63212 |
 | Доп. файлы навыков (rules/, references) | 16872 |
 | Glob/requestable-правила, тела | 4364 |
 
@@ -47,7 +47,7 @@
 | `architect` | 803 | 34 |
 | `backend-dev` | 725 | 37 |
 | `frontend-dev` | 700 | 34 |
-| `acceptance-gate` | 628 | 39 |
+| `acceptance-gate` | 660 | 39 |
 | `spec-author` | 597 | 43 |
 | `design-author` | 519 | 33 |
 | `infra-author` | 495 | 36 |
@@ -75,7 +75,7 @@
 | `infrastructure-compose-delivery` | 1347 | 75 | 0 |
 | `skill-factory` | 1266 | 83 | 0 |
 | `pipeline-architecture-governance` | 1144 | 55 | 0 |
-| `ci-workflow-delivery` | 1124 | 72 | 0 |
+| `ci-workflow-delivery` | 1119 | 72 | 0 |
 | `architecture-threat-boundaries` | 1110 | 36 | 0 |
 | `requirements-architecture-management` | 1088 | 64 | 0 |
 | `redis-queues-and-cache` | 1085 | 42 | 0 |

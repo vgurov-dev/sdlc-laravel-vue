@@ -6,7 +6,9 @@
 
 | Гейт | Где запускается | Шаблон / конфиг | Порог по умолчанию | Как включить в `src/` |
 | --- | --- | --- | --- | --- |
-| Larastan level 8 + baseline | `ci.yml` → `reusable-php-quality.yml` (шаг PHPStan, `--error-format=github`) | `templates/laravel-app/phpstan.neon`, `phpstan-baseline.neon` | level 8; input `phpstan_level` для миграции | `composer require --dev larastan/larastan`; legacy: `--generate-baseline` и только сокращать |
+| PHPStan 2 + Larastan 3, level 8 + baseline | `ci.yml` → `reusable-php-quality.yml` (шаг PHPStan, `--error-format=github`) | `templates/laravel-app/phpstan.neon`, `phpstan-baseline.neon` | level 8; input `phpstan_level` для миграции | `composer require --dev "larastan/larastan:^3.0" "phpstan/phpstan:^2.1"`; legacy: `--generate-baseline` и только сокращать |
+| Архитектурные слои (Deptrac 4.7) | `reusable-php-quality.yml`, шаг Deptrac (input `run_deptrac`) | `templates/laravel-app/deptrac.yaml`; `docs/kit/architecture-layers.md` | любое нарушение слоя = красный | `composer require --dev "deptrac/deptrac:^4.7"` + `deptrac.yaml` |
+| OpenAPI: дрейф + breaking changes (Scramble 0.13 + oasdiff) | дрейф — `reusable-php-quality.yml` (input `openapi_spec`); breaking — `ci.yml` job `api-contracts` | `templates/laravel-app/config/scramble.php`, `api/openapi.json`; `docs/kit/api-contracts.md` | экспорт ≠ закоммиченной спеке или oasdiff `ERR` = красный | `composer require "dedoc/scramble:^0.13"` + `composer api:export` |
 | Покрытие PHPUnit (Clover) | `reusable-php-quality.yml` (pcov → `build/coverage/clover.xml` → `scripts/ci/check-coverage.py`) | `phpunit.xml` (`<source>`) | `coverage_min: 75`; `coverage_diff_min` (покрытие изменённых строк) выкл. | ничего, работает при `run_tests: true`; `coverage_min: 0` — выключить |
 | Мутационное тестирование | PR: `ci.yml` job `mutation` (`--git-diff-lines` против базы); ночью: `nightly-quality.yml` (полный) → `reusable-infection.yml` | `templates/laravel-app/infection.json5` | MSI ≥ 60, covered MSI ≥ 80 | `composer require --dev infection/infection` + `infection.json5` |
 | SAST | `security.yml` job `opengrep` (без paths-ignore) | правила `opengrep/opengrep-rules@f1d2b56` (php, javascript, typescript, dockerfile, yaml, bash) | любая находка = красный; SARIF — артефакт | работает сразу |
@@ -17,7 +19,7 @@
 
 ## Цепочка поставок
 
-- Все `uses:` закреплены 40-символьным SHA (`scripts/ci/check-actions-pinned.py`); новых сторонних actions этап 2 не добавляет.
+- Все `uses:` закреплены 40-символьным SHA (`scripts/ci/check-actions-pinned.py`); единственный новый сторонний action — `oasdiff/oasdiff-action/breaking` (v0.2.5, `review: false` — спека не уходит из CI).
 - OpenGrep и Trivy ставятся бинарником с проверкой `sha256sum -c` (как gitleaks). `aquasecurity/trivy-action` / `setup-trivy` не используем (CVE-2026-33634, март 2026).
 - Playwright в CI — официальный образ `mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd3848…`, закреплённый по digest; версия `@playwright/test` совпадает с тегом образа.
 

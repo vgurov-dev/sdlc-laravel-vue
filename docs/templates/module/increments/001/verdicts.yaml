@@ -1,4 +1,4 @@
-# Вердикты LLM-гейтов инкремента (docs/process/audit-gates.md). Пишет гейт-аудитор, проверяет
+# Вердикты LLM-гейтов инкремента (docs/process/audit-gates.md). Пишет гейт (spec-gate / code-gate / acceptance-gate), проверяет
 # scripts/ci/validate-verdicts.py. Записи — история: последняя по гейту действует.
 version: 1
 increment: 001-example

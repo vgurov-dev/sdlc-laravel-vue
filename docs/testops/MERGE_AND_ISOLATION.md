@@ -4,7 +4,7 @@
 
 A candidate may merge only when:
 
-- required automated checks are green (`php-quality`, `frontend-quality`, `pipeline-auditors`, `process-kit`, …);
+- required automated checks are green (`php-quality`, `frontend-quality`, `gate-verdicts`, `process-kit`, …);
 - generated/process artifacts pass validation;
 - the `code-gate` verdict is `approved` with **QA run evidence** (environment, `git rev-parse HEAD`, commands, counts);
 - the blocking smoke pack is green;

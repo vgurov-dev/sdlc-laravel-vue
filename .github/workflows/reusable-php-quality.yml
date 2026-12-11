@@ -1,4 +1,5 @@
-# Reusable (workflow_call): Laravel Pint, PHPStan/Larastan (level 8 template), PHPUnit + Clover
+# Reusable (workflow_call): Laravel Pint, PHPStan 2 / Larastan 3 (level 8 template), Deptrac (if deptrac.yaml),
+# OpenAPI drift vs Scramble export (if api/openapi.json), PHPUnit + Clover
 # coverage gate (default 75%, scripts/ci/check-coverage.py), composer audit — one job, one `composer install`.
 #
 # Caller example: .github/workflows/ci.yml (job `php-quality`).
@@ -48,6 +49,18 @@ on:
         description: Run PHPStan (config and baseline come from phpstan.neon in working_directory)
         type: boolean
         default: true
+      run_deptrac:
+        description: >-
+          Run `vendor/bin/deptrac analyse` when deptrac.yaml exists in working_directory
+          (template: templates/laravel-app/deptrac.yaml; deptrac/deptrac 4.7.x, PHP >= 8.2).
+        type: boolean
+        default: true
+      openapi_spec:
+        description: >-
+          Committed OpenAPI file (repo-root relative) that Scramble must reproduce. Checked only when the
+          file exists and dedoc/scramble is in composer.json; otherwise the step is skipped (non-API project).
+        type: string
+        default: api/openapi.json
       run_rector:
         description: >-
           Run `vendor/bin/rector process --dry-run` when rector.php exists in working_directory
@@ -149,6 +162,11 @@ jobs:
           if [ -n "${PHPSTAN_LEVEL}" ]; then args+=(--level="${PHPSTAN_LEVEL}"); fi
           vendor/bin/phpstan "${args[@]}"
 
+      - name: Deptrac (architecture layers)
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_deptrac && hashFiles(format('{0}/deptrac.yaml', inputs.working_directory)) != ''
+        working-directory: ${{ inputs.working_directory }}
+        run: vendor/bin/deptrac analyse --no-progress
+
       - name: Rector (dry-run)
         if: steps.detect.outputs.has_app == 'true' && inputs.run_rector && hashFiles(format('{0}/rector.php', inputs.working_directory)) != ''
         working-directory: ${{ inputs.working_directory }}
@@ -160,6 +178,23 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate --no-interaction
+
+      - name: OpenAPI drift (Scramble export vs committed spec)
+        if: steps.detect.outputs.has_app == 'true' && inputs.openapi_spec != '' && hashFiles(inputs.openapi_spec) != ''
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          SPEC: ${{ github.workspace }}/${{ inputs.openapi_spec }}
+        run: |
+          if ! grep -q '"dedoc/scramble"' composer.json; then
+            echo "::notice::dedoc/scramble not installed - OpenAPI drift check skipped"
+            exit 0
+          fi
+          [ -f .env ] || { cp .env.example .env; php artisan key:generate --no-interaction; }
+          php artisan scramble:export --path=/tmp/openapi.export.json
+          if ! diff -u <(python3 -m json.tool --sort-keys "${SPEC}") <(python3 -m json.tool --sort-keys /tmp/openapi.export.json); then
+            echo "::error::OpenAPI spec is stale: run 'composer api:export' and commit ${SPEC#"${GITHUB_WORKSPACE}/"}"
+            exit 1
+          fi
 
       - name: Tests
         if: steps.detect.outputs.has_app == 'true' && inputs.run_tests && inputs.coverage_min <= 0

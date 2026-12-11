@@ -1,0 +1,62 @@
+# Deptrac 4.7.x — architecture layers for a Laravel app (deptrac/deptrac, PHP >= 8.2).
+# Copy into <app_dir>/ next to composer.json. CI: reusable-php-quality.yml runs
+# `vendor/bin/deptrac analyse --no-progress` when this file exists. Local: `composer arch:check`.
+# Docs: docs/kit/architecture-layers.md. Adjust layers to the project's architecture.md; keep the rule
+# «Domain does not depend on HTTP / UI / infrastructure».
+deptrac:
+  paths:
+    - ./app
+  exclude_files:
+    - '#.*Test\.php$#'
+  layers:
+    - name: Http
+      collectors:
+        - type: directory
+          value: app/Http/.*
+    - name: Livewire
+      collectors:
+        - type: directory
+          value: app/(Livewire|Filament)/.*
+    - name: Console
+      collectors:
+        - type: directory
+          value: app/Console/.*
+    - name: Actions
+      collectors:
+        - type: directory
+          value: app/Actions/.*
+    - name: Services
+      collectors:
+        - type: directory
+          value: app/Services/.*
+    - name: Domain
+      collectors:
+        - type: directory
+          value: app/(Models|Enums|Data|Events|Exceptions)/.*
+    - name: Policies
+      collectors:
+        - type: directory
+          value: app/Policies/.*
+    - name: Jobs
+      collectors:
+        - type: directory
+          value: app/(Jobs|Listeners|Notifications|Mail)/.*
+    - name: Support
+      collectors:
+        - type: directory
+          value: app/Support/.*
+    - name: Providers
+      collectors:
+        - type: directory
+          value: app/Providers/.*
+  ruleset:
+    Http: [Actions, Services, Domain, Policies, Jobs, Support]
+    Livewire: [Actions, Services, Domain, Policies, Jobs, Support]
+    Console: [Actions, Services, Domain, Jobs, Support]
+    Actions: [Services, Domain, Jobs, Support]
+    Services: [Domain, Jobs, Support]
+    Jobs: [Actions, Services, Domain, Support]
+    Policies: [Domain, Support]
+    Domain: [Support]
+    Support: ~
+    Providers: [Http, Livewire, Console, Actions, Services, Domain, Policies, Jobs, Support]

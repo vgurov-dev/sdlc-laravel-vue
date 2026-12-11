@@ -58,7 +58,7 @@ ci:
     - actionlint
     - php-quality
     - frontend-quality
-    - pipeline-auditors
+    - gate-verdicts
   advisory_jobs: [pr-report-comments]
 
 # --- QA ---
@@ -69,6 +69,10 @@ qa:
 `
 
 ---
+
+## QA thresholds (`qa.thresholds`)
+
+Явные пороги UI-качества — источник истины для стенда: `tests/ui-probes` (axe-core) падает на нарушениях с impact из `fail_on_impact` сверх `max_violations`; `lighthouserc.json` (`templates/laravel-app/`) держит те же значения (`categories:*` minScore, `largest-contentful-paint`, `cumulative-layout-shift`, `total-blocking-time`). `acceptance-gate` и `visual-qa-reviewer` сверяют evidence с этими порогами, а не со «своими» значениями. Менять пороги — через `infra-author` и согласие PO.
 
 ## Skill rules
 

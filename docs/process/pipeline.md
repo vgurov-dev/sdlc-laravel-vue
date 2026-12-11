@@ -45,7 +45,7 @@ UI work (`src/resources/js/**`, Filament screens, UI requirements) always runs `
 ## Gates
 
 - **Gate verdicts:** `approved` only with evidence; missing prerequisites or runtime → `blocked`; fixable gaps → `rejected`. Next order opens only after `approved`.
-- **3 LLM gates** per increment (Spec → Code → Acceptance) write `increments/<NNN>/verdicts.yaml`; release = `validate-verdicts.py --release-ready` (no LLM).
+- **3 LLM gates** per increment (Spec → Code → Acceptance) write `increments/<NNN>/verdicts.yaml`; release = `validate-verdicts.py --release-ready` (no LLM), run by CI job `gate-verdicts` on PRs into `main`/`dev`, plus release notes from `generate-release-notes.py` (`audit-gates.md` § Release).
 - **T0 first:** gates read `git diff` + validator output, not prose reports.
 
 ## QA
@@ -65,7 +65,7 @@ UI work (`src/resources/js/**`, Filament screens, UI requirements) always runs `
 
 ## Close
 
-After release `approved`: consolidate the increment delta into the module (`docflow.md` § lifecycle), regenerate module README, log `plans_compacted`. A new increment = new `increments/<NNN>/` + `pipeline_reopened`, never a second plan tree.
+After the release gate is green: consolidate the increment delta into the module (`docflow.md` § lifecycle), regenerate module README, log `plans_compacted`. A new increment = new `increments/<NNN>/` + `pipeline_reopened`, never a second plan tree.
 
 ## Quick start (Cursor)
 

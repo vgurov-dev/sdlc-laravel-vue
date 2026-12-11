@@ -233,6 +233,49 @@ def validate_qa_section(qa: dict, errors: list[str]) -> None:
     require_str(qa, "smoke_dir", errors)
 
 
+AXE_IMPACTS = ("minor", "moderate", "serious", "critical")
+LIGHTHOUSE_SCORES = ("performance", "accessibility", "best_practices", "seo")
+LIGHTHOUSE_LIMITS = ("lcp_ms", "cls", "tbt_ms")
+
+
+def _num(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def validate_qa_thresholds(qa: dict, frontend: Any, errors: list[str]) -> None:
+    """qa.thresholds — explicit axe / Lighthouse gates; required when the project has a frontend."""
+    thresholds = qa.get("thresholds")
+    if thresholds is None:
+        if frontend not in (None, "none"):
+            errors.append("`qa.thresholds` (axe + lighthouse) is required when `stack.frontend` is not `none`")
+        return
+    if not isinstance(thresholds, dict):
+        errors.append("`qa.thresholds` must be a mapping")
+        return
+    axe = thresholds.get("axe")
+    if not isinstance(axe, dict):
+        errors.append("`qa.thresholds.axe` must be a mapping")
+    else:
+        impacts = axe.get("fail_on_impact")
+        if not isinstance(impacts, list) or not impacts or any(i not in AXE_IMPACTS for i in impacts):
+            errors.append(f"`qa.thresholds.axe.fail_on_impact` must be a non-empty subset of {list(AXE_IMPACTS)}")
+        mv = axe.get("max_violations")
+        if not isinstance(mv, int) or isinstance(mv, bool) or mv < 0:
+            errors.append("`qa.thresholds.axe.max_violations` must be an integer >= 0")
+    lh = thresholds.get("lighthouse")
+    if not isinstance(lh, dict):
+        errors.append("`qa.thresholds.lighthouse` must be a mapping")
+        return
+    for key in LIGHTHOUSE_SCORES:
+        if key in lh and not (_num(lh[key]) and 0 <= lh[key] <= 1):
+            errors.append(f"`qa.thresholds.lighthouse.{key}` must be a score in [0, 1]")
+    if "accessibility" not in lh:
+        errors.append("`qa.thresholds.lighthouse.accessibility` is required")
+    for key in LIGHTHOUSE_LIMITS:
+        if key in lh and not (_num(lh[key]) and lh[key] >= 0):
+            errors.append(f"`qa.thresholds.lighthouse.{key}` must be a number >= 0")
+
+
 def validate_profile(profile: Any, root: Path) -> list[str]:
     errors: list[str] = []
     data = require_dict(profile, errors)
@@ -240,11 +283,14 @@ def validate_profile(profile: Any, root: Path) -> list[str]:
         return errors
 
     validate_identity(data, errors)
-    validate_stack(require_mapping(data, "stack", errors), errors)
+    stack = require_mapping(data, "stack", errors)
+    validate_stack(stack, errors)
     validate_compose_section(require_mapping(data, "compose", errors), root, errors)
     validate_ci_section(require_mapping(data, "ci", errors), root, errors)
     validate_remote_section(data.get("remote"), errors)
-    validate_qa_section(require_mapping(data, "qa", errors), errors)
+    qa = require_mapping(data, "qa", errors)
+    validate_qa_section(qa, errors)
+    validate_qa_thresholds(qa, stack.get("frontend"), errors)
 
     return errors
 

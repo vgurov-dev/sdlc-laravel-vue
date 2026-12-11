@@ -20,7 +20,7 @@ Triggers: `.github/workflows/ci.yml`, `pr-report-comments.yml`, new workflow fil
 
 | File | Role |
 | --- | --- |
-| `.github/workflows/ci.yml` | PR/push `dev`/`main`: actionlint, reusable PHP/frontend quality, pipeline-auditors |
+| `.github/workflows/ci.yml` | PR/push `dev`/`main`: actionlint, reusable PHP/frontend quality, gate-verdicts |
 | `.github/workflows/reusable-php-quality.yml` | Pint, PHPStan, PHPUnit, composer audit (one composer install) |
 | `.github/workflows/reusable-frontend-quality.yml` | ESLint + Vite build |
 | `.pre-commit-config.yaml` | Local: Pint, PHPStan, ESLint, actionlint (`scripts/pre-commit/`) |
@@ -52,7 +52,7 @@ Triggers: `.github/workflows/ci.yml`, `pr-report-comments.yml`, new workflow fil
 1. Add job to `ci.yml` (or dedicated workflow with clear name).
 2. If validator script — add `scripts/ci/test_*.py` self-test.
 3. Update `docs/process/pipeline.md` CI bullet if epic gates change.
-4. Run self-test locally if Python available; otherwise rely on CI job `pipeline-auditors`.
+4. Run self-test locally if Python available; otherwise rely on CI job `gate-verdicts`.
 5. Document in infrastructure plan: job name, blocking?, paths filter?.
 
 ## Local quality gates
@@ -71,7 +71,7 @@ Triggers: `.github/workflows/ci.yml`, `pr-report-comments.yml`, new workflow fil
 
 - `actionlint` job in `ci.yml`
 - `paths-ignore` on `ci.yml` for docs-only changes
-- Push to `dev` and `main` run the same quality jobs as PRs (without pipeline-auditors on push)
+- Push to `dev` and `main` run the same quality jobs as PRs (without gate-verdicts on push)
 
 ## Gate evidence (INF-03, INF-04)
 
@@ -79,7 +79,7 @@ Triggers: `.github/workflows/ci.yml`, `pr-report-comments.yml`, new workflow fil
 | --- | --- |
 | Jobs green | GitHub Actions PR checks |
 | No secrets in diff | `git diff` — no `password`, `private_key`, raw tokens |
-| Validator self-test | `python3 scripts/ci/test_validate_pipeline_auditors.py` |
+| Validator self-test | `python3 scripts/ci/test_validate_verdicts.py` |
 
 ## Must not
 
