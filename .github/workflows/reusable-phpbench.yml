@@ -73,7 +73,7 @@ jobs:
             (cd "/tmp/base/${APP_DIR}" && composer install --no-interaction --prefer-dist --quiet \
               && vendor/bin/phpbench run --tag=base --store --progress=none)
             mkdir -p "${APP_DIR}/.phpbench"
-            cp -r "/tmp/base/${APP_DIR}/.phpbench/." "${APP_DIR}/.phpbench/"
+            cp -R "/tmp/base/${APP_DIR}/.phpbench/." "${APP_DIR}/.phpbench/"
             echo "has_base=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::Base branch has no benchmarks - head run only"

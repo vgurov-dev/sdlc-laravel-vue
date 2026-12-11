@@ -65,7 +65,7 @@ jobs:
       - name: Scan
         run: |
           R=/tmp/rules
-          /tmp/opengrep scan --error --metrics=off \
+          /tmp/opengrep scan --error \
             --config "$R/php" --config "$R/javascript" --config "$R/typescript" \
             --config "$R/dockerfile" --config "$R/yaml" --config "$R/bash" \
             --sarif-output=opengrep.sarif .
