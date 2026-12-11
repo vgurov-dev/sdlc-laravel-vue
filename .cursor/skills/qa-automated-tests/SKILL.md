@@ -283,7 +283,7 @@ Use when requirements/spec contracts exist and tests must prove implementation c
 - Implementation diverges from contract but product relies on it: escalate as decision point, do not silently normalize.
 - Non-deterministic fields (timestamps/IDs): assert pattern/invariant, not fixed literal values.
 
-### Acceptance and failure protocol (from AIDevWorkflow core policy)
+### Acceptance and failure protocol (from the upstream framework core policy)
 
 - Every critical contract clause maps to at least one effective assertion; positive **and** negative protocol behavior is covered; compatibility outcomes are explicit.
 - No unresolved critical mismatch; evidence is reproducible via the configured runner.

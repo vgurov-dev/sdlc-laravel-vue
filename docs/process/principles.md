@@ -1,6 +1,6 @@
 # Process principles and decision record
 
-> **Origin:** AIDevWorkflow `DECISIONS.md` + README non-negotiables, trimmed to what applies to a Laravel + Vue repository driven by Cursor agents. Use it as the "why" behind `config.yaml`, `rules.md` and the skills. Changing a principle = add a new row with rationale (do not silently edit).
+> **Origin:** the upstream framework `DECISIONS.md` + README non-negotiables, trimmed to what applies to a Laravel + Vue repository driven by Cursor agents. Use it as the "why" behind `config.yaml`, `rules.md` and the skills. Changing a principle = add a new row with rationale (do not silently edit).
 
 ## Non-negotiables
 

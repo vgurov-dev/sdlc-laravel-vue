@@ -1,6 +1,6 @@
 # Final audit, risks and process feedback (optional release-hardening module)
 
-> **Origin:** AIDevWorkflow (D-21/D-22, `pipeline.md` "Frozen candidate and final audit", "Process feedback"). **Status in this kit: optional and advisory** — none of this is enforced by `scripts/ci/*`. The existing `release` triad and `release-risk-closure` skill remain the baseline; use this module on `critical`-lane epics or when you want an auditable, immutable risk trail.
+> **Origin:** the upstream framework (D-21/D-22, `pipeline.md` "Frozen candidate and final audit", "Process feedback"). **Status in this kit: optional and advisory** — none of this is enforced by `scripts/ci/*`. The existing `release` triad and `release-risk-closure` skill remain the baseline; use this module on `critical`-lane epics or when you want an auditable, immutable risk trail.
 
 Artifacts and schemas (all under `docs/process/`): `templates/{risk,risk-disposition,process-observation,process-observation-disposition,final-audit-review,evidence-manifest,process-report,process-report-manifest}.*`, `schemas/*.schema.json`.
 

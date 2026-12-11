@@ -1,6 +1,6 @@
 # TestOps
 
-> **Origin:** AIDevWorkflow `core/testops/` (D-12/D-13), adapted to Laravel + Vue. These are **templates** — copy and tune per project.
+> **Origin:** the upstream framework `core/testops/` (D-12/D-13), adapted to Laravel + Vue. These are **templates** — copy and tune per project.
 
 TestOps is part of the core process and applies to every project.
 

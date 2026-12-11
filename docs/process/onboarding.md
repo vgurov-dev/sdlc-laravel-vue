@@ -1,6 +1,6 @@
 # Onboarding a new Laravel + Vue project
 
-> **Origin:** AIDevWorkflow `onboarding/` (interview, playbook, platform bootstrap), reduced to the manual, Cursor-native flow of this kit. See also `process-kit-manifest.md` (layers, first 5 PRs) and `project-profile-schema.md`.
+> **Origin:** the upstream framework `onboarding/` (interview, playbook, platform bootstrap), reduced to the manual, Cursor-native flow of this kit. See also `process-kit-manifest.md` (layers, first 5 PRs) and `project-profile-schema.md`.
 
 ## Step 1 — Interview → `project-profile.yaml`
 

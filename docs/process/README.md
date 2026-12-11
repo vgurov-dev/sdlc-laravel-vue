@@ -19,7 +19,7 @@ Delivery pipeline for `docs/epic/<epic>/`. Product architecture lives in `docs/a
 | [`process-reusability.md`](./process-reusability.md) | Greenfield bootstrap: lane `bootstrap`, profile, kit (R1–R6) |
 | [`process-kit-manifest.md`](./process-kit-manifest.md) | Transfer manifest — copy kit to new repo, first 5 PRs |
 | [`project-profile-schema.md`](./project-profile-schema.md) | `project-profile.yaml` schema (repo root) |
-| [`principles.md`](./principles.md) | Non-negotiables and decision record (from AIDevWorkflow) |
+| [`principles.md`](./principles.md) | Non-negotiables and decision record (from the upstream framework) |
 | [`docflow.md`](./docflow.md) | How documents flow: inbox → CONTEXT → requirements → plans → report; immutability rules |
 | [`handoff-checklist.md`](./handoff-checklist.md) | Planner/generator/auditor preflight, owner touchpoints, PR-wave separation, pre-merge verification |
 | [`onboarding.md`](./onboarding.md) | New-project interview, platform-bootstrap checklist, kit upgrade |

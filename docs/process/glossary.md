@@ -129,7 +129,7 @@ Do not confuse with **product** bounded contexts in code (`Order`, `Catalog`, â€
 | `AC-001` as a global or zero-padded id | `AC-<n>` inside `UC-<EPIC>-<NNN>` |
 | PASS / FAIL as auditor verdict | `approved` \| `rejected` \| `blocked` |
 
-## Terms from AIDevWorkflow (optional modules)
+## Terms from the upstream framework (optional modules)
 
 | Term | Meaning |
 | --- | --- |

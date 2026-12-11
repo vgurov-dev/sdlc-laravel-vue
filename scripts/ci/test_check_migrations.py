@@ -124,7 +124,7 @@ class AnnotationTest(unittest.TestCase):
         blk = W(LT + "// @migration-safety: begin allow raw-index-no-concurrently reason=\"table < 1k rows on prod\"\n"
                 "DB::statement('CREATE INDEX i ON orders (s)');\n// @migration-safety: end")
         self.assertEqual(rules(blk), [])
-        fil = "<?php\n// @migration-safety: allow-file drop-column reason=\"contract phase of RIV-9 expand\"\n" + W(LT + self.DROP)[6:]
+        fil = "<?php\n// @migration-safety: allow-file drop-column reason=\"contract phase of APP-9 expand\"\n" + W(LT + self.DROP)[6:]
         self.assertEqual(rules(fil), [])
         self.assertIn("bad-annotation", rules(W(LT + "// @migration-safety: begin allow drop-column reason=\"long enough reason\"\n" + self.DROP)))
 
@@ -150,7 +150,7 @@ class AnnotationTest(unittest.TestCase):
         src = W(LT + "// @migration-safety: allow drop-column reason=\"archived to S3 in 2026\"\n" + self.DROP)
         self.assertEqual(rules(src), [])
         self.assertEqual([f.rule for f in findings(src, strict=True)], ["drop-column"])
-        self.assertEqual(rules(src.replace("2026\"", "2026\" ticket=RIV-412"), strict=True), [])
+        self.assertEqual(rules(src.replace("2026\"", "2026\" ticket=APP-412"), strict=True), [])
 
 
 class CliTest(unittest.TestCase):

@@ -57,7 +57,7 @@ Activate when release domain starts and before any final `done` pipeline closure
 - Missing risk disposition -> `blocked`.
 - Contradictory closure evidence -> `failed` with escalation path.
 
-## Immutable risks and separate dispositions (from AIDevWorkflow D-21/D-22)
+## Immutable risks and separate dispositions (from the upstream framework D-21/D-22)
 
 - The auditor-authored risk record is never rewritten. Acceptance / rejection / deferral by an authorized owner is a **separate append-only record** (`docs/process/templates/risk-disposition.yaml`) referencing the risk id; the risk itself follows `docs/process/templates/risk.yaml`.
 - "Mitigated" needs verified evidence — a future action is not a mitigation; business acceptance is not technical mitigation; never accept risk on behalf of an unauthorized party.

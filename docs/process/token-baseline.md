@@ -2,7 +2,7 @@
 
 > Файл генерируется: `python3 scripts/ci/token-baseline.py --write`. Не править вручную.  
 > Оценщик: **approx (ASCII/4 + non-ASCII/2)**. Это оценка, а не биллинг; важна динамика между PR.  
-> Fingerprint: `4a978aeabe44`
+> Fingerprint: `5e96b585a075`
 
 ## Итого
 
@@ -15,7 +15,7 @@
 | — description requestable-правил | 0 |
 | — AGENTS.example.md (шаблон AGENTS.md кита) | 1273 |
 | Тела агентов (по требованию, все вместе) | 16982 |
-| Тела SKILL.md (по требованию, все вместе) | 71275 |
+| Тела SKILL.md (по требованию, все вместе) | 71294 |
 | Доп. файлы навыков (rules/, references) | 17173 |
 | Glob/requestable-правила, тела | 4600 |
 
@@ -85,15 +85,15 @@
 | --- | ---: | ---: | ---: |
 | `laravel-best-practices` | 2278 | 158 | 14547 |
 | `requirements-architecture-management` | 5506 | 121 | 0 |
-| `qa-automated-tests` | 4387 | 72 | 0 |
-| `qa-workflow` | 4236 | 44 | 0 |
+| `qa-automated-tests` | 4389 | 72 | 0 |
+| `qa-workflow` | 4238 | 44 | 0 |
 | `vps-ci-cd-delivery` | 2542 | 78 | 804 |
 | `application-security-gate` | 2674 | 67 | 0 |
 | `architecture-decision-engine` | 2207 | 48 | 116 |
 | `docker-compose-runtime-preflight` | 2212 | 65 | 0 |
-| `qa-e2e-smoke` | 2094 | 46 | 0 |
+| `qa-e2e-smoke` | 2096 | 46 | 0 |
 | `pre-commit-quality-gates` | 1885 | 133 | 0 |
-| `triad-agent-governance` | 1733 | 42 | 0 |
+| `triad-agent-governance` | 1735 | 42 | 0 |
 | `vps-deploy-integration-gate` | 1650 | 59 | 0 |
 | `fortify-development` | 1562 | 243 | 0 |
 | `design-audit` | 534 | 60 | 929 |
@@ -107,8 +107,8 @@
 | `redis-queues-and-cache` | 1085 | 42 | 0 |
 | `architecture-nfr-profile` | 1069 | 40 | 0 |
 | `filament-livewire-patterns` | 1068 | 38 | 0 |
+| `epic-recognition` | 1036 | 65 | 0 |
 | `data-spec-contract` | 1034 | 100 | 0 |
-| `epic-recognition` | 1034 | 65 | 0 |
 | `platform-security-baseline` | 1001 | 39 | 0 |
 | `backend-docker-integration-gate` | 995 | 50 | 0 |
 | `tailwindcss-development` | 994 | 54 | 0 |
@@ -119,16 +119,16 @@
 | `design-spec` | 955 | 76 | 0 |
 | `vue-frontend-delivery` | 930 | 48 | 0 |
 | `implementation-contract-safety` | 928 | 41 | 0 |
-| `auditor-fail-closed` | 796 | 37 | 107 |
+| `auditor-fail-closed` | 798 | 37 | 107 |
 | `change-integration` | 883 | 35 | 0 |
 | `visual-qa-gate` | 879 | 77 | 0 |
 | `acceptance-verification` | 857 | 97 | 0 |
 | `git-branch-handoff-preflight` | 831 | 49 | 0 |
 | `frontend-docker-integration-gate` | 783 | 51 | 0 |
-| `release-risk-closure` | 637 | 36 | 118 |
-| `qa-nfr-checks` | 754 | 37 | 0 |
+| `release-risk-closure` | 640 | 36 | 118 |
+| `qa-nfr-checks` | 756 | 37 | 0 |
 | `ui-probes` | 738 | 98 | 0 |
-| `intake-bootstrap` | 723 | 56 | 0 |
+| `intake-bootstrap` | 725 | 56 | 0 |
 | `vue-performance-and-reactivity` | 647 | 54 | 0 |
 | `vue-component-architecture` | 632 | 42 | 0 |
 | `vue-testing-and-smoke-gate` | 628 | 46 | 0 |

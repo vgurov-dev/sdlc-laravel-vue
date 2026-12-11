@@ -103,7 +103,7 @@ When one search client/service is shared by the **public search** and an **admin
 - Prefer incremental updates over rewriting existing approved documentation.
 - After generator/auditor execution: **QA run evidence** from the **Cursor environment** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR. Fail closed without it.
 
-### Production-parity evidence (from AIDevWorkflow D-29)
+### Production-parity evidence (from the upstream framework D-29)
 
 - **QA run evidence** = environment identity + `git rev-parse HEAD` + exact commands + pass/fail counts. Informal claims on shared stands are never sufficient.
 - SQL/storage integration checks must run on the **production DB engine**; SQLite/in-memory-only passes are insufficient when production uses PostgreSQL/MySQL.

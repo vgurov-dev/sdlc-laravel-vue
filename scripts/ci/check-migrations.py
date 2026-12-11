@@ -592,10 +592,10 @@ FIXTURES: list[tuple[str, str, list[str]]] = [
     ("raw-dml", _wrap("DB::statement('UPDATE orders SET archived = true');"), ["raw-dml-no-where"]),
     ("backfill", _wrap("DB::table('orders')->update(['a' => 1]);"), ["backfill-unbounded"]),
     ("bad-ignore", _wrap("// @migration-safety: ignore\nDB::statement('DROP TABLE legacy');"), ["bad-annotation", "raw-drop-table"]),
-    ("annotated", _wrap(LT + "// @migration-safety: allow drop-column reason=\"legacy_note unused since 2026-10\" ticket=RIV-1\n"
+    ("annotated", _wrap(LT + "// @migration-safety: allow drop-column reason=\"legacy_note unused since 2026-10\" ticket=APP-1\n"
                         "Schema::table('orders', fn ($t) => $t->dropColumn('legacy_note'));"), []),
     ("safe", _wrap(LT + "Schema::create('s', function ($t) { $t->id(); $t->string('code')->unique(); });\n"
-                   "Schema::table('product_cards', function ($t) { $t->string('a')->nullable(); $t->unsignedInteger('p')->default(1); });\n"
+                   "Schema::table('catalog_items', function ($t) { $t->string('a')->nullable(); $t->unsignedInteger('p')->default(1); });\n"
                    "DB::statement('ALTER TABLE orders ADD CONSTRAINT fk FOREIGN KEY (u) REFERENCES users (id) NOT VALID');\n"
                    "DB::statement('ALTER TABLE orders VALIDATE CONSTRAINT fk');\n"
                    "DB::table('settings')->insert(['k' => 'v']);\n$m = 'ALTER TABLE orders DROP COLUMN x';\n// $t->dropColumn('x');"), []),

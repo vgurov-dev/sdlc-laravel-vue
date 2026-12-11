@@ -1,6 +1,6 @@
 # Epic model and recognition (optional two-tier layout)
 
-> **Origin:** AIDevWorkflow (D-26/D-27/D-30). **Status in this kit: optional.** The kit's validators (`scripts/ci/validate-pipeline-auditors.py`, `validate-traceability.py`) assume the **flat layout** `docs/epic/<epic>/{pipeline,plans,traceability}`. The *recognition* part (do not mint a new epic for every task) works with the flat layout today; the *increment* layer needs validator support — adopt it only together with that change.
+> **Origin:** the upstream framework (D-26/D-27/D-30). **Status in this kit: optional.** The kit's validators (`scripts/ci/validate-pipeline-auditors.py`, `validate-traceability.py`) assume the **flat layout** `docs/epic/<epic>/{pipeline,plans,traceability}`. The *recognition* part (do not mint a new epic for every task) works with the flat layout today; the *increment* layer needs validator support — adopt it only together with that change.
 
 Related: [`pipeline.md`](./pipeline.md), [`glossary.md`](./glossary.md), skill `.cursor/skills/epic-recognition/SKILL.md`, templates `templates/epic-charter.md`, `templates/epic-index.md`, `templates/recognition.yaml`, schema `schemas/recognition.schema.json`.
 

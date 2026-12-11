@@ -42,7 +42,7 @@ Use when a feature has non-functional requirements or risk of regressions in per
 - NFR checks require non-approved tooling: mark blocked and provide options with tradeoffs.
 - Local environment noise affects perf evidence: provide relative trend and caveat, not absolute claim.
 
-## Evidence quality (from AIDevWorkflow core policy)
+## Evidence quality (from the upstream framework core policy)
 
 - Each check traces to an NFR, an architecture risk (`architecture-nfr-profile`) or an approved threat (`architecture-threat-boundaries`); the check matrix lists objective, metric, threshold, workload/threat condition, method and owner.
 - Use measurable thresholds or explicitly approved provisional targets; report environmental noise and limitations; do not extrapolate beyond the tested operating range without stating uncertainty.
