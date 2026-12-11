@@ -1,0 +1,98 @@
+# Stage 3 caller: ephemeral stand per PR on the DEV server + runtime checks against STAND_URL.
+#
+# Enabled by the repository variable ENABLE_STANDS=true (a registered [self-hosted, stand] runner is
+# required — docs/infra/self-hosted-runner.md). Without it every job is skipped.
+#
+# SECURITY: the repo is public. Self-hosted jobs run ONLY for PRs from branches of this repository
+# (never forks), pushes to dev, or manual dispatch. Also enable "Require approval for all outside
+# collaborators" and the `stand` environment protection in repository settings.
+
+name: Stand checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths-ignore: ['docs/**', '**.md', '.cursor/**']
+  workflow_dispatch:
+    inputs:
+      stand_id:
+        description: Stand id (e.g. manual-1)
+        required: true
+        default: manual-1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stand-${{ github.event.pull_request.number || inputs.stand_id }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Stand guard
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.g.outputs.enabled }}
+      stand_id: ${{ steps.g.outputs.stand_id }}
+    steps:
+      - name: Decide
+        id: g
+        env:
+          ENABLE: ${{ vars.ENABLE_STANDS }}
+          EVENT: ${{ github.event_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          MANUAL_ID: ${{ inputs.stand_id }}
+        run: |
+          enabled=false
+          if [ "${ENABLE}" = "true" ]; then
+            if [ "${EVENT}" = "workflow_dispatch" ] || [ "${HEAD_REPO}" = "${REPO}" ]; then enabled=true; fi
+          fi
+          id="${MANUAL_ID:-pr-${PR}}"
+          echo "enabled=${enabled}" >> "$GITHUB_OUTPUT"
+          echo "stand_id=${id}" >> "$GITHUB_OUTPUT"
+          echo "stands enabled=${enabled} id=${id}"
+
+  deploy:
+    needs: guard
+    if: needs.guard.outputs.enabled == 'true' && github.event.action != 'closed'
+    uses: ./.github/workflows/reusable-stand-lifecycle.yml
+    with:
+      mode: deploy
+      stand_id: ${{ needs.guard.outputs.stand_id }}
+
+  k6-smoke:
+    needs: deploy
+    uses: ./.github/workflows/reusable-k6.yml
+    with:
+      stand_url: ${{ needs.deploy.outputs.stand_url }}
+      script: smoke
+
+  playwright:
+    needs: deploy
+    uses: ./.github/workflows/reusable-playwright-stand.yml
+    with:
+      stand_url: ${{ needs.deploy.outputs.stand_url }}
+
+  lighthouse:
+    needs: [deploy, playwright]
+    uses: ./.github/workflows/reusable-lighthouse.yml
+    with:
+      stand_url: ${{ needs.deploy.outputs.stand_url }}
+
+  zap:
+    needs: [deploy, k6-smoke]
+    uses: ./.github/workflows/reusable-zap.yml
+    with:
+      stand_url: ${{ needs.deploy.outputs.stand_url }}
+      mode: baseline
+
+  teardown:
+    needs: [guard, deploy, k6-smoke, playwright, lighthouse, zap]
+    # Always tear down, even if checks failed or were cancelled; also on PR close.
+    if: always() && needs.guard.outputs.enabled == 'true' && (github.event_name == 'pull_request')
+    uses: ./.github/workflows/reusable-stand-lifecycle.yml
+    with:
+      mode: destroy
+      stand_id: ${{ needs.guard.outputs.stand_id }}

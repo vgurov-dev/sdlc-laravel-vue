@@ -1,0 +1,6 @@
+---
+# Role names follow the kit's naming (docker-compose, github-runner, ephemeral-stand).
+skip_list:
+  - role-name
+exclude_paths:
+  - molecule/default/fixture/

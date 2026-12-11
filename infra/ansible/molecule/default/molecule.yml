@@ -1,0 +1,41 @@
+---
+# Molecule "default": runs the ephemeral-stand role against the runner itself (delegated driver,
+# localhost + local Docker) with a tiny nginx fixture instead of the Laravel app:
+# deploy -> healthcheck -> verify -> teardown (state=absent) -> verify nothing is left.
+# github-runner / docker-compose are covered by guard checks in verify (no real registration in CI).
+dependency:
+  name: galaxy
+  options:
+    requirements-file: ../../requirements.yml
+driver:
+  name: default
+  options:
+    managed: false
+platforms:
+  - name: localhost
+provisioner:
+  name: ansible
+  inventory:
+    host_vars:
+      localhost:
+        ansible_connection: local
+        env_kind: dev
+        stand_id: molecule-1
+        stand_base_dir: /tmp/molecule-stands
+        stand_src: "${MOLECULE_SCENARIO_DIRECTORY}/fixture"
+        stand_routing: port
+        stand_port_base: 28000
+        stand_migrate: false
+        stand_seed_class: ""
+        stand_health_retries: 20
+        stand_health_delay: 2
+verifier:
+  name: ansible
+scenario:
+  test_sequence:
+    - dependency
+    - syntax
+    - converge
+    - verify
+    - side_effect
+    - cleanup

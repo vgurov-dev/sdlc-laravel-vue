@@ -1,0 +1,59 @@
+---
+# Roll stand-<id> back to the previous release (symlink "previous") and verify health.
+# Usage: ansible-playbook playbooks/rollback-stand.yml -e stand_id=pr-42
+- name: Roll back ephemeral stand
+  hosts: "{{ target_hosts | default('dev') }}"
+  gather_facts: true
+  vars:
+    stand_base_dir: /srv/stands
+    stand_compose_file: docker-compose.yml
+    stand_health_path: /up
+  tasks:
+    - name: Guard
+      ansible.builtin.assert:
+        that:
+          - env_kind | default('') == 'dev'
+          - stand_id is match('^[a-z0-9][a-z0-9-]{0,30}$')
+
+    - name: Check previous release
+      ansible.builtin.stat:
+        path: "{{ stand_base_dir }}/stand-{{ stand_id }}/previous"
+      register: prev
+
+    - name: Fail without previous release
+      ansible.builtin.fail:
+        msg: "No previous release for stand-{{ stand_id }} - nothing to roll back to"
+      when: not prev.stat.exists
+
+    - name: Swap current <- previous
+      ansible.builtin.shell: |
+        set -euo pipefail
+        cd "{{ stand_base_dir }}/stand-{{ stand_id }}"
+        target=$(readlink previous)
+        broken=$(readlink current)
+        ln -sfn "$target" current
+        ln -sfn "$broken" previous
+      args:
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Restart stand on previous release
+      ansible.builtin.command:
+        argv: [docker, compose, -p, "stand-{{ stand_id }}", -f, "{{ stand_compose_file }}", -f, docker-compose.stand.yml, up, -d, --build, --wait]
+        chdir: "{{ stand_base_dir }}/stand-{{ stand_id }}/current"
+      changed_when: true
+
+    - name: Read stand URL
+      ansible.builtin.slurp:
+        src: "{{ stand_base_dir }}/stand-{{ stand_id }}/stand.json"
+      register: meta
+
+    - name: Healthcheck after rollback
+      ansible.builtin.uri:
+        url: "{{ (meta.content | b64decode | from_json).url }}{{ stand_health_path }}"
+        status_code: 200
+        validate_certs: false
+      register: health
+      until: health.status == 200
+      retries: 30
+      delay: 5

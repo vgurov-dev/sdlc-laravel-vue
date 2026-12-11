@@ -1,0 +1,52 @@
+# Nightly TTL cleanup of ephemeral stands on the DEV server (stage 3).
+# Safety net for missed teardowns: removes stand-* whose created_at + ttl_hours is in the past.
+
+name: Stand TTL cleanup
+
+on:
+  schedule:
+    - cron: '40 2 * * *'   # 02:40 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stand-ttl-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Remove expired stands
+    runs-on: [self-hosted, stand]
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Find expired stands
+        id: expired
+        env:
+          STAND_BASE_DIR: /srv/stands
+        run: |
+          now=$(date +%s)
+          ids=""
+          for meta in "${STAND_BASE_DIR}"/stand-*/stand.json; do
+            [ -f "$meta" ] || continue
+            read -r id created ttl < <(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d["id"],d["created_at"],d.get("ttl_hours",24))' "$meta")
+            if [ $((created + ttl * 3600)) -lt "$now" ]; then ids="$ids $id"; fi
+          done
+          echo "ids=${ids# }" >> "$GITHUB_OUTPUT"
+          echo "expired: ${ids:-none}"
+
+      - name: Destroy expired stands
+        if: steps.expired.outputs.ids != ''
+        env:
+          IDS: ${{ steps.expired.outputs.ids }}
+          ANSIBLE_CONFIG: infra/ansible/ansible.cfg
+        run: |
+          for id in ${IDS}; do
+            ansible-playbook -i localhost, -c local infra/ansible/playbooks/destroy-stand.yml \
+              -e target_hosts=localhost -e env_kind=dev -e "stand_id=${id}"
+          done
+          docker image prune -f --filter "until=72h"

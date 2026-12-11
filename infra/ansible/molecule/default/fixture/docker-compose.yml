@@ -1,0 +1,15 @@
+# Molecule fixture: stand-shaped compose (web + app) without Laravel.
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/up"]
+      interval: 2s
+      retries: 15
+  app:
+    image: nginx:1.27-alpine
+    command: ["sh", "-c", "sleep infinity"]

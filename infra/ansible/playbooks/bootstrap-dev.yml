@@ -1,0 +1,12 @@
+---
+# Prepare the DEV server: Docker + Compose. Usage: ansible-playbook playbooks/bootstrap-dev.yml
+- name: Bootstrap dev server
+  hosts: dev
+  gather_facts: true
+  pre_tasks:
+    - name: Refuse anything but dev
+      ansible.builtin.assert:
+        that: env_kind | default('') == 'dev'
+        fail_msg: "Only env_kind=dev hosts are allowed (no production inventory in this repo)"
+  roles:
+    - role: docker-compose

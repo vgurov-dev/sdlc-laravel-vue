@@ -1,0 +1,29 @@
+---
+- name: Check stand directory
+  ansible.builtin.stat:
+    path: "{{ stand_dir }}/current"
+  register: stand_current
+
+- name: Compose down with volumes (removes isolated DB)
+  ansible.builtin.command:
+    argv: [docker, compose, -p, "{{ stand_project }}", down, --volumes, --remove-orphans, --timeout, "20"]
+    chdir: "{{ stand_dir }}/current"
+  when: stand_current.stat.exists
+  changed_when: true
+  failed_when: false
+
+- name: Remove leftovers by project label (if directory is gone)
+  ansible.builtin.shell: |
+    set -euo pipefail
+    ids=$(docker ps -aq --filter "label=com.docker.compose.project={{ stand_project }}")
+    if [ -n "$ids" ]; then docker rm -f $ids; fi
+    docker volume ls -q --filter "label=com.docker.compose.project={{ stand_project }}" | xargs -r docker volume rm
+    docker network ls -q --filter "label=com.docker.compose.project={{ stand_project }}" | xargs -r docker network rm
+  args:
+    executable: /bin/bash
+  changed_when: true
+
+- name: Remove stand directory
+  ansible.builtin.file:
+    path: "{{ stand_dir }}"
+    state: absent

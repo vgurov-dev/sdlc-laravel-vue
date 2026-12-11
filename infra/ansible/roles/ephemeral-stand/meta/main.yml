@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: sdlc-laravel-vue
+  description: "Ephemeral PR stand stand-<id>: isolated compose project, routing, DB seed, healthcheck, teardown"
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: [jammy, noble]
+dependencies:
+  - role: docker-compose

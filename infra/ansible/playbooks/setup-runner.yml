@@ -1,0 +1,8 @@
+---
+# Register the self-hosted runner (labels self-hosted,linux,stand) on the DEV server.
+# Usage: RUNNER_REGISTRATION_TOKEN=... ansible-playbook playbooks/setup-runner.yml
+- name: Setup GitHub Actions runner
+  hosts: dev
+  gather_facts: true
+  roles:
+    - role: github-runner

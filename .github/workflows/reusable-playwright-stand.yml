@@ -1,0 +1,61 @@
+# Reusable (workflow_call): Playwright e2e + UI probes against STAND_URL (stage 3). Never prod.
+# Runs in the official digest-pinned Playwright image; @playwright/test in src must be 1.66.0.
+
+name: Reusable Playwright on stand
+
+on:
+  workflow_call:
+    inputs:
+      stand_url:
+        type: string
+        required: true
+      working_directory:
+        type: string
+        default: src
+      config:
+        description: Playwright config relative to working_directory
+        type: string
+        default: tests/ui-probes/playwright.config.ts
+      screenshots:
+        description: Enable toHaveScreenshot comparisons (UI_PROBES_SCREENSHOTS=1)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    name: Playwright (stand)
+    runs-on: [self-hosted, stand]
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --network host --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Run Playwright
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          APP_URL: ${{ inputs.stand_url }}
+          STAND_URL: ${{ inputs.stand_url }}
+          PW_CONFIG: ${{ inputs.config }}
+          UI_PROBES_SCREENSHOTS: ${{ inputs.screenshots && '1' || '' }}
+          HOME: /root
+        run: |
+          if [ ! -f package.json ] || [ ! -f "${PW_CONFIG}" ]; then echo "::notice::No Playwright config - skipped"; exit 0; fi
+          npm ci
+          npx playwright test --config "${PW_CONFIG}" --reporter=line,html
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-stand
+          path: |
+            ${{ inputs.working_directory }}/playwright-report/
+            ${{ inputs.working_directory }}/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

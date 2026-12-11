@@ -1,0 +1,73 @@
+# Reusable (workflow_call): OWASP ZAP baseline (passive) or API scan against STAND_URL (stage 3).
+# NEVER point this at production: the stand URL is validated to be a stand-* host or the dev
+# server's port range. Image digest-pinned (ghcr.io/zaproxy/zaproxy 2.17.1).
+# Rules tuning: <working_directory>/../.zap/rules.tsv (optional, IGNORE/WARN/FAIL per rule id).
+
+name: Reusable ZAP
+
+on:
+  workflow_call:
+    inputs:
+      stand_url:
+        type: string
+        required: true
+      mode:
+        description: baseline | api
+        type: string
+        default: baseline
+      openapi_path:
+        description: For mode=api - path of the OpenAPI spec on the stand (e.g. /docs/api.json)
+        type: string
+        default: /docs/api.json
+      fail_on_warn:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  zap:
+    name: ZAP ${{ inputs.mode }}
+    runs-on: [self-hosted, stand]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Guard - stand targets only
+        env:
+          STAND_URL: ${{ inputs.stand_url }}
+        run: |
+          if [[ ! "${STAND_URL}" =~ ^https?://(stand-[a-z0-9-]+\.|[0-9.]+:2[0-9]{4}|127\.0\.0\.1:|localhost:) ]]; then
+            echo "Refusing to scan ${STAND_URL}: only stand-<id> hosts or the dev stand port range are allowed"
+            exit 1
+          fi
+
+      - name: Run ZAP
+        env:
+          STAND_URL: ${{ inputs.stand_url }}
+          MODE: ${{ inputs.mode }}
+          OPENAPI_PATH: ${{ inputs.openapi_path }}
+          FAIL_ON_WARN: ${{ inputs.fail_on_warn }}
+        run: |
+          mkdir -p zap && chmod 777 zap
+          rules=()
+          if [ -f .zap/rules.tsv ]; then cp .zap/rules.tsv zap/; rules=(-c rules.tsv); fi
+          warn=(-I); if [ "${FAIL_ON_WARN}" = "true" ]; then warn=(); fi
+          if [ "${MODE}" = "api" ]; then
+            cmd=(zap-api-scan.py -t "${STAND_URL%/}${OPENAPI_PATH}" -f openapi)
+          else
+            cmd=(zap-baseline.py -t "${STAND_URL}")
+          fi
+          docker run --rm --network host -v "${PWD}/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c \
+            "${cmd[@]}" "${rules[@]}" "${warn[@]}" -r zap-report.html -J zap-report.json
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zap-${{ inputs.mode }}
+          path: zap/
+          if-no-files-found: ignore
+          retention-days: 14

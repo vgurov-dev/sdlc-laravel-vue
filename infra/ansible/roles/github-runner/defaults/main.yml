@@ -1,0 +1,11 @@
+---
+runner_user: ghrunner
+runner_home: /opt/actions-runner
+runner_repo_url: ""
+runner_labels: "self-hosted,linux,stand"
+runner_name: "{{ inventory_hostname }}-stand"
+runner_version: "2.330.0"
+runner_sha256: ""
+# Short-lived registration token (Settings → Actions → Runners → New runner, or
+# `gh api -X POST repos/<owner>/<repo>/actions/runners/registration-token`). Never commit it.
+runner_registration_token: "{{ lookup('ansible.builtin.env', 'RUNNER_REGISTRATION_TOKEN') | default(vault_runner_registration_token | default(''), true) }}"

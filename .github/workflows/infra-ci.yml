@@ -1,0 +1,92 @@
+# Infra lint (stage 3): yamllint, ansible-lint, ansible-playbook --syntax-check; optional Molecule.
+# GitHub-hosted only — nothing here connects to any server.
+
+name: Infra CI
+
+on:
+  pull_request:
+    paths: ['infra/**', '.github/workflows/infra-ci.yml', '.yamllint.yml']
+  push:
+    branches: [main, dev]
+    paths: ['infra/**', '.github/workflows/infra-ci.yml', '.yamllint.yml']
+  workflow_dispatch:
+    inputs:
+      molecule:
+        description: Run Molecule (ephemeral-stand on the runner's local Docker)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ansible-lint:
+    name: Ansible lint & syntax
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/ansible
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Install tools (pinned)
+        run: |
+          pip install 'ansible-core==2.18.*' 'ansible-lint==25.*' 'yamllint==1.*'
+          ansible-galaxy collection install -r requirements.yml
+
+      - name: yamllint
+        run: yamllint -c ../../.yamllint.yml .
+
+      - name: ansible-playbook --syntax-check
+        run: |
+          cp inventory/dev.ini.example inventory/dev.ini
+          for pb in playbooks/*.yml; do
+            ansible-playbook --syntax-check -e stand_id=ci-1 "$pb"
+          done
+
+      - name: ansible-lint
+        run: ansible-lint --offline playbooks roles
+
+      - name: Terraform fmt/validate (skeleton)
+        working-directory: infra/terraform
+        run: |
+          if command -v terraform >/dev/null; then
+            terraform fmt -check -recursive
+          else
+            echo "::notice::terraform not on runner image - fmt skipped"
+          fi
+
+  molecule:
+    name: Molecule (ephemeral-stand)
+    if: github.event_name == 'workflow_dispatch' && inputs.molecule
+    needs: ansible-lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/ansible
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Install Molecule
+        run: pip install 'ansible-core==2.18.*' 'molecule==25.*'
+
+      - name: molecule test
+        env:
+          ANSIBLE_ROLES_PATH: ${{ github.workspace }}/infra/ansible/roles
+        run: molecule test

@@ -1,0 +1,29 @@
+# Managed by Ansible (role ephemeral-stand). Stand {{ stand_project }} on the DEV server.
+# Compose project name gives the stand its own default network and named volumes (isolated DB).
+services:
+  {{ stand_web_service }}:
+{% if stand_routing == 'traefik' %}
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "{{ stand_traefik_network }}"
+      traefik.http.routers.{{ stand_project }}.rule: "Host(`{{ stand_project }}.{{ stand_domain }}`)"
+      traefik.http.routers.{{ stand_project }}.entrypoints: websecure
+      traefik.http.routers.{{ stand_project }}.tls: "true"
+      traefik.http.services.{{ stand_project }}.loadbalancer.server.port: "{{ stand_web_port }}"
+    networks: [default, traefik]
+{% else %}
+    ports: !override
+      - "{{ stand_port }}:{{ stand_web_port }}"
+{% endif %}
+  {{ stand_app_service }}:
+    environment:
+      APP_ENV: stand
+      APP_DEBUG: "false"
+      APP_URL: "{{ stand_url }}"
+{% if stand_routing == 'traefik' %}
+
+networks:
+  traefik:
+    external: true
+    name: {{ stand_traefik_network }}
+{% endif %}

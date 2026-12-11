@@ -1,0 +1,21 @@
+---
+# Identity: stand-<stand_id>. CI passes the PR number or a short SHA (only [a-z0-9-]).
+stand_id: ""
+stand_state: present                     # present | absent
+stand_base_dir: /srv/stands
+stand_src: ""                            # path on the dev host with the checked-out repo (runner workspace)
+stand_compose_file: docker-compose.yml   # the project's compose file (relative to stand_src)
+stand_app_service: app                   # service that runs artisan
+stand_web_service: web                   # service exposed to the outside (nginx / app)
+stand_web_port: 80                       # container port of stand_web_service
+stand_routing: port                      # port | traefik
+stand_port_base: 20000
+stand_domain: stands.dev.example.org
+stand_traefik_network: traefik
+stand_migrate: true                       # run `php artisan migrate:fresh` in stand_app_service
+stand_seed_class: StressFixturesSeeder   # empty = migrate only
+stand_health_path: /up                   # Laravel 11+ health route
+stand_health_retries: 60
+stand_health_delay: 5
+stand_ttl_hours: 24
+stand_keep_releases: 2                   # for rollback-stand.yml

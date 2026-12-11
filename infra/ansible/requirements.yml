@@ -1,0 +1,3 @@
+---
+# Only ansible.builtin is used by the roles; keep collections pinned here if you add any.
+collections: []
