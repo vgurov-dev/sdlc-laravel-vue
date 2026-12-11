@@ -1,5 +1,5 @@
-# Reusable (workflow_call): Laravel Pint, PHPStan/Larastan, PHPUnit, composer audit
-# in one job (single `composer install`).
+# Reusable (workflow_call): Laravel Pint, PHPStan/Larastan (level 8 template), PHPUnit + Clover
+# coverage gate (default 75%, scripts/ci/check-coverage.py), composer audit — one job, one `composer install`.
 #
 # Caller example: .github/workflows/ci.yml (job `php-quality`).
 #
@@ -48,10 +48,27 @@ on:
         description: Run PHPStan (config and baseline come from phpstan.neon in working_directory)
         type: boolean
         default: true
+      phpstan_level:
+        description: >-
+          Override PHPStan level (empty = use `level` from phpstan.neon; template default 8).
+          Use a lower value only while migrating a legacy app to level 8 with a baseline.
+        type: string
+        default: ''
       phpstan_memory_limit:
         description: Memory limit passed to PHPStan
         type: string
         default: 2G
+      coverage_min:
+        description: >-
+          Minimum line coverage % (Clover from PHPUnit with pcov). 0 = coverage gate off.
+          When > 0 the job runs `php artisan test --coverage-clover build/coverage/clover.xml`
+          instead of test_command and calls scripts/ci/check-coverage.py.
+        type: number
+        default: 75
+      coverage_diff_min:
+        description: Minimum coverage % of PHP lines changed in the PR (pull_request only). 0 = off.
+        type: number
+        default: 0
       run_composer_audit:
         description: Run composer audit (supply chain)
         type: boolean
@@ -76,6 +93,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: ${{ inputs.coverage_diff_min > 0 && 0 || 1 }}
 
       - name: Detect Laravel app
         id: detect
@@ -94,7 +113,7 @@ jobs:
           php-version: ${{ inputs.php_version }}
           tools: composer
           extensions: ${{ inputs.php_extensions }}
-          coverage: none
+          coverage: ${{ inputs.run_tests && inputs.coverage_min > 0 && 'pcov' || 'none' }}
 
       - name: Cache Composer
         if: steps.detect.outputs.has_app == 'true'
@@ -118,7 +137,11 @@ jobs:
         working-directory: ${{ inputs.working_directory }}
         env:
           PHPSTAN_MEMORY_LIMIT: ${{ inputs.phpstan_memory_limit }}
-        run: vendor/bin/phpstan analyse --memory-limit="${PHPSTAN_MEMORY_LIMIT}" --no-progress
+          PHPSTAN_LEVEL: ${{ inputs.phpstan_level }}
+        run: |
+          args=(analyse --memory-limit="${PHPSTAN_MEMORY_LIMIT}" --no-progress --error-format=github)
+          if [ -n "${PHPSTAN_LEVEL}" ]; then args+=(--level="${PHPSTAN_LEVEL}"); fi
+          vendor/bin/phpstan "${args[@]}"
 
       - name: Prepare environment for tests
         if: steps.detect.outputs.has_app == 'true' && inputs.run_tests
@@ -128,11 +151,40 @@ jobs:
           php artisan key:generate --no-interaction
 
       - name: Tests
-        if: steps.detect.outputs.has_app == 'true' && inputs.run_tests
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_tests && inputs.coverage_min <= 0
         working-directory: ${{ inputs.working_directory }}
         env:
           TEST_COMMAND: ${{ inputs.test_command }}
         run: bash -c "${TEST_COMMAND}"
+
+      - name: Tests with coverage (Clover)
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_tests && inputs.coverage_min > 0
+        working-directory: ${{ inputs.working_directory }}
+        run: |
+          mkdir -p build/coverage
+          php artisan test --compact --coverage-clover build/coverage/clover.xml
+
+      - name: Coverage gate
+        if: steps.detect.outputs.has_app == 'true' && inputs.run_tests && inputs.coverage_min > 0
+        env:
+          COVERAGE_MIN: ${{ inputs.coverage_min }}
+          COVERAGE_DIFF_MIN: ${{ inputs.coverage_diff_min }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          args=("${APP_DIR}/build/coverage/clover.xml" --min "${COVERAGE_MIN}" --summary "${GITHUB_STEP_SUMMARY}")
+          if [ -n "${BASE_REF}" ] && [ "${COVERAGE_DIFF_MIN}" != "0" ]; then
+            args+=(--diff-base "origin/${BASE_REF}" --diff-min "${COVERAGE_DIFF_MIN}" --root "${APP_DIR}")
+          fi
+          python3 scripts/ci/check-coverage.py "${args[@]}"
+
+      - name: Upload coverage report
+        if: always() && steps.detect.outputs.has_app == 'true' && inputs.run_tests && inputs.coverage_min > 0
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-clover
+          path: ${{ inputs.working_directory }}/build/coverage/clover.xml
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Composer audit
         if: steps.detect.outputs.has_app == 'true' && inputs.run_composer_audit

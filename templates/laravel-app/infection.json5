@@ -1,0 +1,25 @@
+// Infection (mutation testing) — reusable-infection.yml.
+// Copy into <app_dir>/ next to composer.json. Requires: composer require --dev infection/infection
+// PR: only changed lines (--git-diff-lines --git-diff-base=origin/<base>); nightly: full run.
+// Thresholds here are the defaults; the workflow passes --min-msi / --min-covered-msi from inputs.
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["app"],
+        "excludes": ["Console/Kernel.php", "Providers", "Http/Middleware"]
+    },
+    "timeout": 20,
+    "threads": "max",
+    "testFramework": "phpunit",
+    "testFrameworkOptions": "--testsuite=Unit,Feature",
+    "logs": {
+        "text": "build/infection/infection.log",
+        "summary": "build/infection/summary.log",
+        "github": true
+    },
+    "mutators": {
+        "@default": true
+    },
+    "minMsi": 60,
+    "minCoveredMsi": 80
+}

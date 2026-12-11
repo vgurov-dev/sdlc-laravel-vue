@@ -1,0 +1,26 @@
+# Nightly heavy gates (stage 2): full Infection run. Kept out of ci.yml so PRs stay fast.
+# All jobs are GitHub-hosted and do not touch any server.
+
+name: Nightly quality
+
+on:
+  schedule:
+    - cron: '23 1 * * *'   # 01:23 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-quality
+  cancel-in-progress: true
+
+jobs:
+  mutation-full:
+    name: Mutation testing (full)
+    uses: ./.github/workflows/reusable-infection.yml
+    with:
+      working_directory: src
+      mode: full
+      min_msi: 60
+      min_covered_msi: 80

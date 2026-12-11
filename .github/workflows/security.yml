@@ -1,6 +1,12 @@
-# Example caller: проверки безопасности без paths-ignore (секреты бывают и в docs/**, *.md, .cursor/**).
-# gitleaks: PR -> только коммиты PR; push/cron -> вся история.
-# Добавляйте сюда дальше: Trivy / OpenGrep / ZAP (см. план этапа 1), не смешивайте с ci.yml.
+# Проверки безопасности без paths-ignore (секреты бывают и в docs/**, *.md, .cursor/**). Не смешивайте с ci.yml.
+#   gitleaks  — секреты: PR -> только коммиты PR; push/cron -> вся история.
+#   opengrep  — SAST (PHP, JS/TS, Dockerfile, YAML/GitHub Actions, bash) по правилам opengrep/opengrep-rules
+#               на закреплённом коммите; находка = красный job, SARIF — артефакт.
+#   trivy     — fs-скан: уязвимые зависимости (composer.lock, package-lock.json) + misconfig
+#               (Dockerfile, Terraform, k8s/helm), HIGH/CRITICAL, --ignore-unfixed.
+# Бинарники ставятся напрямую с проверкой sha256 (как gitleaks). aquasecurity/trivy-action и setup-trivy
+# НЕ используем (инцидент цепочки поставок март 2026, CVE-2026-33634; версии 0.69.4–0.69.6 запрещены).
+# DAST (ZAP) живёт на стенде этапа 3: reusable-zap.yml, только против STAND_URL, никогда не прод.
 
 name: Security
 
@@ -31,3 +37,73 @@ jobs:
     with:
       mode: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
       base_ref: ${{ github.base_ref || 'main' }}
+
+  opengrep:
+    name: SAST (OpenGrep)
+    runs-on: ubuntu-latest
+    env:
+      OPENGREP_VERSION: v2.1.0
+      OPENGREP_SHA256: d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974
+      RULES_COMMIT: f1d2b562b414783763fd02a6ed2736eaed622efa
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install OpenGrep (sha256-verified)
+        run: |
+          curl -fsSL -o /tmp/opengrep "https://github.com/opengrep/opengrep/releases/download/${OPENGREP_VERSION}/opengrep_linux_x86"
+          echo "${OPENGREP_SHA256}  /tmp/opengrep" | sha256sum -c -
+          chmod +x /tmp/opengrep
+          /tmp/opengrep --version
+
+      - name: Fetch rules (pinned commit)
+        run: |
+          git init -q /tmp/rules
+          git -C /tmp/rules fetch -q --depth 1 https://github.com/opengrep/opengrep-rules.git "${RULES_COMMIT}"
+          git -C /tmp/rules checkout -q FETCH_HEAD
+
+      - name: Scan
+        run: |
+          R=/tmp/rules
+          /tmp/opengrep scan --error \
+            --config "$R/php" --config "$R/javascript" --config "$R/typescript" \
+            --config "$R/dockerfile" --config "$R/yaml" --config "$R/bash" \
+            --sarif-output=opengrep.sarif .
+
+      - name: Upload SARIF
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opengrep-sarif
+          path: opengrep.sarif
+          if-no-files-found: ignore
+          retention-days: 14
+
+  trivy:
+    name: Dependencies & IaC (Trivy)
+    runs-on: ubuntu-latest
+    env:
+      TRIVY_VERSION: 0.77.0
+      TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install Trivy (sha256-verified binary, no trivy-action)
+        run: |
+          curl -fsSL -o /tmp/trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  /tmp/trivy.tgz" | sha256sum -c -
+          tar -xzf /tmp/trivy.tgz -C /tmp trivy
+          /tmp/trivy --version
+
+      - name: Cache Trivy DB
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/trivy
+          key: trivy-db-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: trivy-db-${{ runner.os }}-
+
+      - name: Scan (vuln + misconfig, HIGH/CRITICAL)
+        run: |
+          /tmp/trivy fs --scanners vuln,misconfig --severity HIGH,CRITICAL --ignore-unfixed \
+            --skip-dirs node_modules --skip-dirs vendor --exit-code 1 --format table .

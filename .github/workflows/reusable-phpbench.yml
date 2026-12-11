@@ -1,0 +1,96 @@
+# Reusable (workflow_call): PHPBench regression check against the base branch (stage 2).
+#
+# Both runs happen in ONE job on the same runner (GitHub-hosted runners are noisy across jobs):
+#   1) base branch in a git worktree: phpbench run --tag=base --store
+#   2) PR head: phpbench run --ref=base --assert="mode(variant.time.avg) <= mode(baseline.time.avg) +/- N%"
+# If the base branch has no benchmarks yet, only the head run is executed (report, no comparison).
+#
+# Caller layout: <working_directory>/phpbench.json (template: templates/laravel-app/phpbench.json),
+# phpbench/phpbench in require-dev, benches in tests/Benchmark. Otherwise a green no-op.
+#
+# Secrets: none.
+
+name: Reusable PHPBench
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        type: string
+        default: src
+      php_version:
+        type: string
+        default: '8.4'
+      tolerance_percent:
+        description: Allowed slowdown of mode(time.avg) vs base, percent
+        type: number
+        default: 15
+
+permissions:
+  contents: read
+
+jobs:
+  phpbench:
+    name: PHPBench vs base
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_DIR: ${{ inputs.working_directory }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Detect PHPBench config
+        id: detect
+        run: |
+          if [ -f "${APP_DIR}/composer.json" ] && [ -f "${APP_DIR}/phpbench.json" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No ${APP_DIR}/phpbench.json yet - PHPBench skipped"
+          fi
+
+      - name: Setup PHP
+        if: steps.detect.outputs.enabled == 'true'
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ inputs.php_version }}
+          tools: composer
+          coverage: none
+          ini-values: opcache.enable_cli=1
+
+      - name: Benchmark base branch
+        id: base
+        if: steps.detect.outputs.enabled == 'true'
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: |
+          git fetch --no-tags origin "${BASE_REF}"
+          git worktree add /tmp/base "origin/${BASE_REF}"
+          if [ -f "/tmp/base/${APP_DIR}/phpbench.json" ] && [ -d "/tmp/base/${APP_DIR}/tests/Benchmark" ]; then
+            (cd "/tmp/base/${APP_DIR}" && composer install --no-interaction --prefer-dist --quiet \
+              && vendor/bin/phpbench run --tag=base --store --progress=none)
+            mkdir -p "${APP_DIR}/.phpbench"
+            cp -R "/tmp/base/${APP_DIR}/.phpbench/." "${APP_DIR}/.phpbench/"
+            echo "has_base=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Base branch has no benchmarks - head run only"
+            echo "has_base=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Benchmark PR head
+        if: steps.detect.outputs.enabled == 'true'
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          HAS_BASE: ${{ steps.base.outputs.has_base }}
+          TOLERANCE: ${{ inputs.tolerance_percent }}
+        run: |
+          composer install --no-interaction --prefer-dist --quiet
+          if [ "${HAS_BASE}" = "true" ]; then
+            vendor/bin/phpbench run --ref=base --report=aggregate --progress=none \
+              --assert="mode(variant.time.avg) <= mode(baseline.time.avg) +/- ${TOLERANCE}%"
+          else
+            vendor/bin/phpbench run --report=aggregate --progress=none
+          fi

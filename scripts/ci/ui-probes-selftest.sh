@@ -13,7 +13,8 @@ cp "$root/scripts/ci/ui-probes-fixtures/"*.html "$root/scripts/ci/ui-probes-fixt
 if [[ -n "${UI_PROBES_NODE_DIR:-}" ]]; then
   ln -s "$UI_PROBES_NODE_DIR/node_modules" "$work/node_modules"
 else
-  (cd "$work" && npm init -y >/dev/null && npm i -D @playwright/test@1 >/dev/null && npx playwright install chromium >/dev/null)
+  # UI_PROBES_PW_VERSION must match the Playwright Docker image in CI (browsers are preinstalled there).
+  (cd "$work" && npm init -y >/dev/null && npm i -D "@playwright/test@${UI_PROBES_PW_VERSION:-1}" >/dev/null && npx playwright install chromium >/dev/null)
 fi
 
 port="${UI_PROBES_PORT:-4789}"
@@ -24,9 +25,21 @@ export default defineConfig({
   testMatch: /selftest\.spec\.ts$/,
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:${port}' },
-  webServer: { command: 'python3 -m http.server ${port} --bind 127.0.0.1', url: 'http://127.0.0.1:${port}/good.html', reuseExistingServer: false },
+  webServer: { command: 'node static-server.cjs ${port}', url: 'http://127.0.0.1:${port}/good.html', reuseExistingServer: false },
 });
 CFG
+
+# Dependency-free static server (the Playwright image has Node but not necessarily Python).
+cat > "$work/static-server.cjs" <<'JS'
+const http = require('http'); const fs = require('fs'); const path = require('path');
+const port = Number(process.argv[2]);
+http.createServer((req, res) => {
+  const name = path.basename(decodeURIComponent((req.url || '/').split('?')[0])) || 'good.html';
+  const file = path.join(__dirname, name);
+  if (!name.endsWith('.html') || !fs.existsSync(file)) { res.writeHead(404); res.end('not found'); return; }
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); fs.createReadStream(file).pipe(res);
+}).listen(port, '127.0.0.1');
+JS
 
 cd "$work"
 npx playwright test

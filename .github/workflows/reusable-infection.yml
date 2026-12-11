@@ -1,0 +1,111 @@
+# Reusable (workflow_call): Infection mutation testing (stage 2).
+#
+# mode: diff  — PR: mutate only lines changed vs the base branch (--git-diff-lines), fast enough per PR.
+# mode: full  — nightly (nightly-quality.yml): whole `source.directories` from infection.json5.
+# Thresholds: --min-msi (all mutants) and --min-covered-msi (mutants on covered code).
+#
+# Caller layout: <working_directory>/composer.json with infection/infection in require-dev and
+# infection.json5 (template: templates/laravel-app/infection.json5). Without composer.json or
+# infection.json5 the job is a green no-op (bootstrap guard).
+#
+# Secrets: none.
+
+name: Reusable Infection
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        type: string
+        default: src
+      php_version:
+        type: string
+        default: '8.4'
+      mode:
+        description: diff (PR, changed lines) | full (nightly)
+        type: string
+        default: diff
+      min_msi:
+        type: number
+        default: 60
+      min_covered_msi:
+        type: number
+        default: 80
+
+permissions:
+  contents: read
+
+jobs:
+  infection:
+    name: Infection (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_DIR: ${{ inputs.working_directory }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Detect Infection config
+        id: detect
+        run: |
+          if [ -f "${APP_DIR}/composer.json" ] && [ -f "${APP_DIR}/infection.json5" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No ${APP_DIR}/infection.json5 yet - mutation testing skipped"
+          fi
+
+      - name: Setup PHP
+        if: steps.detect.outputs.enabled == 'true'
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ inputs.php_version }}
+          tools: composer
+          coverage: pcov
+
+      - name: Cache Composer
+        if: steps.detect.outputs.enabled == 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-${{ hashFiles(format('{0}/composer.lock', inputs.working_directory)) }}
+
+      - name: Install dependencies and env
+        if: steps.detect.outputs.enabled == 'true'
+        working-directory: ${{ inputs.working_directory }}
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Run Infection
+        if: steps.detect.outputs.enabled == 'true'
+        working-directory: ${{ inputs.working_directory }}
+        env:
+          MODE: ${{ inputs.mode }}
+          MIN_MSI: ${{ inputs.min_msi }}
+          MIN_COVERED_MSI: ${{ inputs.min_covered_msi }}
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: |
+          args=(--threads=max --no-progress --show-mutations --logger-github --min-msi="${MIN_MSI}" --min-covered-msi="${MIN_COVERED_MSI}")
+          if [ "${MODE}" = "diff" ]; then
+            git fetch --no-tags origin "${BASE_REF}"
+            if [ -z "$(git diff --name-only "origin/${BASE_REF}...HEAD" -- '*.php')" ]; then
+              echo "::notice::No PHP changes vs ${BASE_REF} - nothing to mutate"
+              exit 0
+            fi
+            args+=(--git-diff-lines --git-diff-base="origin/${BASE_REF}" --ignore-msi-with-no-mutations)
+          fi
+          vendor/bin/infection "${args[@]}"
+
+      - name: Upload Infection log
+        if: always() && steps.detect.outputs.enabled == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: infection-${{ inputs.mode }}
+          path: ${{ inputs.working_directory }}/build/infection/
+          if-no-files-found: ignore
+          retention-days: 14
