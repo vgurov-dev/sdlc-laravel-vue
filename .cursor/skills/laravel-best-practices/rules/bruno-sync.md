@@ -2,7 +2,7 @@
 
 Canonical poke collection: **`api/bruno/`** at the repository root.
 
-This is the living HTTP request set for developers and auditors. It is not a contract SSOT (contracts stay in `docs/epic/<epic>/plans/contracts-generator/`) and not a test suite (PHPUnit stays in `src/tests/`).
+This is the living HTTP request set for developers and auditors. It is not a contract SSOT (contracts stay in `docs/modules/<module>/contracts/`) and not a test suite (PHPUnit stays in `src/tests/`).
 
 Two artifacts must stay in lockstep:
 
@@ -13,7 +13,7 @@ Two artifacts must stay in lockstep:
 
 ## Planner (always)
 
-`backend-planner` writes a **Bruno** section in every plan (`docs/epic/<epic>/plans/backend-planner/`, template `docs/templates/module/increments/001/brief.md`):
+`backend-planner` writes a **Bruno** section in every plan (`docs/modules/<module>/increments/<NNN>/brief.md`, template `docs/templates/module/increments/001/brief.md`):
 
 - Handles in scope → table of method / path / route / auth / `.bru` action / README action.
 - No HTTP handles → one explicit `n/a` row.
@@ -49,7 +49,7 @@ Guest and auth variants of the same path are one request. Document auth in READM
 
 ## What not to do
 
-- Do not put collections under `docs/epic/<epic>/` — epics archive and the poke set would fragment.
+- Do not put collections under `docs/modules/<module>/` — epics archive and the poke set would fragment.
 - Do not put collections under `src/` — Bruno is not Laravel application code.
 - Do not skip Bruno or the README because PHPUnit already covers the route. Tests prove behavior; Bruno + README are how humans find and poke the handle.
 - Do not invent paths that are not registered in Laravel.

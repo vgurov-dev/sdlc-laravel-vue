@@ -1,6 +1,6 @@
 ---
 name: visual-qa-gate
-description: visual-qa-reviewer procedure after frontend-auditor — ui-probes first (blocking), then screenshot baseline diff, then vision comparison of stand vs mockup per UI-ID as a second opinion. Writes plans/qa-planner/visual-verdict.md. Required on standard/critical UI. A red probe forces reject.
+description: visual-qa-reviewer procedure after frontend-auditor — ui-probes first (blocking), then screenshot baseline diff, then vision comparison of stand vs mockup per UI-ID as a second opinion. Writes docs/modules/<module>/increments/<NNN>/verdicts.yaml. Required on standard/critical UI. A red probe forces reject.
 ---
 
 # Visual QA Gate
@@ -26,10 +26,10 @@ Merged with `design-live-consistency` (V-LIVE) and `mockup-element-sverka`. Orde
 
 For each P0 surface compare pairs **stand screenshot ↔ mock/recipe** keyed by UI-ID:
 
-- Mock pack present (`plans/design-generator/mockups/<vN>/`): inventory every labeled element **before** opening live (classes E-HEAD, E-THEAD, E-ICON, E-FILE, E-META, E-CTA, E-FOCUS, E-MOTION, E-ALT, E-EXTRA); score each `match | drift | miss | extra | n/a-logic-fr | n/a-data` (n/a-data only after naming the fixture tried). Unscored element → `reject`.
+- Mock pack present (`docs/modules/<module>/increments/<NNN>/brief.md`): inventory every labeled element **before** opening live (classes E-HEAD, E-THEAD, E-ICON, E-FILE, E-META, E-CTA, E-FOCUS, E-MOTION, E-ALT, E-EXTRA); score each `match | drift | miss | extra | n/a-logic-fr | n/a-data` (n/a-data only after naming the fixture tried). Unscored element → `reject`.
 - Measure text with `getComputedStyle` (family/size/weight/transform) — Δsize > 2px or different weight/transform = drift.
 - Glyph identity and asset **generation** per mock file (a leftover previous-generation icon, or one SVG reused where crops differ = miss). Full-page mock, not only the fold.
-- Live-only headings/blocks = drift. Chrome follows the mock; **logic follows FR** (`n/a-logic-fr` + line in `plans/design-auditor/fr-vs-mock-conflicts.md`).
+- Live-only headings/blocks = drift. Chrome follows the mock; **logic follows FR** (`n/a-logic-fr` + finding in `verdicts.yaml` + note in `docs/modules/<module>/design.md`).
 - Kit match: new controls are `Ui*`, regions map to recipe KIT-IDs (former V-LIVE rows; tokens are already enforced by TOK lint).
 - Interaction rows that probes cannot see: open destructive dialogs, submit empty forms (must stay), slider crossfade vs instant swap (t = 0/150/300/450 ms), tooltip vs always-visible caption.
 - UX-CR judgment rows on live: UX-CR-01 one primary, -03 same look ≠ same behavior, -04 sibling pattern, -06 CTA slot.

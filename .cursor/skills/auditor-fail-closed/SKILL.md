@@ -18,7 +18,7 @@ All `*-auditor` agents.
 1. Read planner + generator artifacts for the domain.
 2. Verify handoff booleans and `evidence_links`.
 3. Run domain checks from `docs/process/rules.md`.
-4. Write `docs/epic/<epic>/plans/<domain>-auditor/audit-notes.md` per `docs/process/audit-gates.md`.
+4. Write `docs/modules/<module>/increments/<NNN>/verdicts.yaml` per `docs/process/audit-gates.md`.
 5. Emit verdict: `approved`, `rejected`, or `blocked`.
 
 ## Verdict rules
@@ -29,14 +29,14 @@ All `*-auditor` agents.
 | `rejected` | Gaps fixable by generator/planner; list remediation |
 | `blocked` | Missing prerequisites, missing runtime, or unresolved product conflict |
 
-Use only these three values in audit notes and `events.log` (`verdict=…`).
+Use only these three values in verdicts.yaml findings and `events.log` (`verdict=…`).
 
 ## Must
 
-- Before the verdict run `python3 scripts/ci/validate-audit-reports.py --file <audit-notes.md> --stage <domain>`; CI and the `subagentStop` hook reject hollow approvals (no evidence rows, unscored checklist/ID rows, no commands run, unchecked required items).
+- Before the verdict run `python3 scripts/ci/validate-verdicts.py --file docs/modules/<module>/increments/<NNN>/verdicts.yaml`; CI and the `subagentStop` hook reject hollow approvals (no evidence rows, unscored checklist/ID rows, no commands run, unchecked required items).
 - Reference concrete evidence paths on every `approved`.
 - List remediation checklist on every `rejected` or `blocked`.
-- Keep audit notes and handoff YAML consistent.
+- Keep verdicts.yaml findings and handoff YAML consistent.
 - Reperform or independently inspect the highest-risk checks (do not only read the generator's report).
 - Distinguish absence of evidence from evidence of absence.
 
@@ -53,7 +53,7 @@ Use only these three values in audit notes and `events.log` (`verdict=…`).
 
 ## Output
 
-- `docs/epic/<epic>/plans/<domain>-auditor/audit-notes.md`
+- `docs/modules/<module>/increments/<NNN>/verdicts.yaml`
 - Handoff packet to `pipeline-orchestrator`
 
 ## Acceptance (from the upstream framework core policy)

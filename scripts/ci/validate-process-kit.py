@@ -47,19 +47,18 @@ LAYER1_PATHS: tuple[str, ...] = (
     ".cursor/skills/implementation-contract-safety/SKILL.md",
     ".cursor/skills/change-integration/SKILL.md",
     ".cursor/skills/platform-security-baseline/SKILL.md",
-    "scripts/ci/validate-pipeline-auditors.py",
-    "scripts/ci/test_validate_pipeline_auditors.py",
     "scripts/ci/project-profile-lint.py",
     "scripts/ci/test_project_profile_lint.py",
     "scripts/ci/validate-process-kit.py",
     "scripts/ci/test_validate_process_kit.py",
-    "scripts/ci/validate-audit-reports.py",
-    "scripts/ci/test_validate_audit_reports.py",
     "scripts/ci/check-actions-pinned.py",
     "scripts/ci/token-baseline.py",
     "scripts/ci/test_next_wave.py",
     "scripts/ci/test_sdlc_hooks.py",
     ".cursor/scripts/next-wave.py",
+    ".cursor/scripts/pipeline_state.py",
+    "scripts/ci/parse-gate-verdicts.py",
+    "scripts/ci/pr-report-comment-bodies.sh",
     ".cursor/hooks.json",
     ".cursor/hooks/sdlc_hooks.py",
     ".cursor/hooks/config.json",
@@ -75,10 +74,6 @@ LAYER1_PATHS: tuple[str, ...] = (
     "scripts/ci/ui-probes-selftest.sh",
     "templates/laravel-app/tests/ui-probes/probes.ts",
     "templates/laravel-app/tests/ui-probes/ui-probes.spec.ts",
-    "scripts/ci/validate-requirements-coverage.py",
-    "scripts/ci/validate-acceptance.py",
-    "scripts/ci/src-inventory.py",
-    "scripts/ci/test_requirements_acceptance.py",
     "scripts/ci/validate-data-spec.py",
     "scripts/ci/test_validate_data_spec.py",
     "scripts/ci/check-model-routing.py",
@@ -125,7 +120,6 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/process/README.md",
     "docs/kit/quality-gates.md",
     "docs/kit/migration-safety.md",
-    "scripts/ci/fixtures/legacy-audit-notes.md",
     "docs/process/schemas/verdicts.schema.json",
     "scripts/ci/validate-verdicts.py",
     "scripts/ci/test_validate_verdicts.py",
@@ -150,16 +144,12 @@ LAYER1_PATHS: tuple[str, ...] = (
 )
 
 SELF_TESTS: tuple[str, ...] = (
-    "scripts/ci/test_validate_pipeline_auditors.py",
     "scripts/ci/test_project_profile_lint.py",
-    "scripts/ci/test_validate_audit_reports.py",
     "scripts/ci/test_next_wave.py",
     "scripts/ci/test_sdlc_hooks.py",
     "scripts/ci/test_ui_static_lint.py",
-    "scripts/ci/test_requirements_acceptance.py",
     "scripts/ci/test_validate_data_spec.py",
     "scripts/ci/test_check_model_routing.py",
-    "scripts/ci/test_validate_traceability.py",
     "scripts/ci/test_check_coverage.py",
     "scripts/ci/test_validate_verdicts.py",
     "scripts/ci/test_generate_module_docs.py",
@@ -243,9 +233,8 @@ def validate_cursor_integrity(root: Path) -> list[str]:
 
 
 # Kit-owned doc trees: every `docs/<tree>/...` reference in the kit must resolve.
-# Project-only trees (docs/epic/<epic>, docs/modules, docs/arch, docs/platform) are not checked,
-# except the retired kit files docs/epic/{README,INDEX}.md.
-_DOC_REF_RE = re.compile(r"docs/(?:process|templates|kit|testops|infra)/[A-Za-z0-9._/{},*<>$-]*|docs/epic/(?:README|INDEX)\.md")
+# Project-only trees (docs/modules, docs/arch, docs/platform) are not checked.
+_DOC_REF_RE = re.compile(r"docs/(?:process|templates|kit|testops|infra)/[A-Za-z0-9._/{},*<>$-]*")
 _MD_LINK_RE = re.compile(r"\]\((\.{1,2}/[^)#\s]+)")
 _DOC_REF_DIRS = (".cursor", ".github", "docs", "scripts", "templates", "infra")
 _DOC_REF_ROOT_FILES = ("AGENTS.example.md", "README.md", ".gitleaks.toml", "project-profile.example.yaml")

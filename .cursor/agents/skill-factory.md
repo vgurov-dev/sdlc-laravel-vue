@@ -49,7 +49,7 @@ Refuse to import from random blogs or unlicensed packs. Record URL + license on 
 | --- | --- | --- |
 | `propose` | default | gap list + proposed files; **no writes** |
 | `apply` | user listed items to apply | write those paths only |
-| `retro` | after epic/remainder or «проведи retro» | `docs/platform/plans/skill-factory/retro-*.md` |
+| `retro` | after epic/remainder or «проведи retro» | `docs/platform/skill-factory/retro-*.md` |
 | `search` | «найди skill для …» | ranked allowlisted candidates + fit vs in-tree duplicates |
 
 ## Hard limits

@@ -15,12 +15,11 @@ Follow:
 
 ## Outputs
 
-- `docs/epic/<epic>/plans/acceptance-planner/acceptance-checklist.md` (template `docs/templates/module/spec.yaml`)
-- `python3 scripts/ci/validate-requirements-coverage.py --epic <epic> --stage acceptance-plan` exit 0 (paste the output)
+- AC for every requirement in `docs/modules/<module>/increments/<NNN>/delta.yaml` → `docs/modules/<module>/spec.yaml` (template `docs/templates/module/spec.yaml`)
 
 ## Rules
 
-- Verbatim requirement text per row; one verifiable statement per `ACC-NNN`; micro-requirement sweep done.
+- Verbatim requirement text per row; one verifiable statement per AC; micro-requirement sweep done.
 - Never edits requirements: gaps or contradictions → `Q-NNN` questions to PO via orchestrator.
 
 ## Handoff

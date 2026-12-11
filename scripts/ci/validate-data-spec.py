@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """validate-data-spec — требование → концепт данных → поле контракта → колонка БД → копии → тесты (fail-closed).
 
-Data spec эпика: docs/epic/<epic>/traceability/data-spec.yaml (шаблон docs/templates/module/data-spec.yaml,
+Data spec модуля: docs/modules/<module>/data-spec.yaml (шаблон docs/templates/module/data-spec.yaml,
 схема docs/process/schemas/data-spec.schema.json, процесс docs/process/data-spec.md).
 
 Режимы:
   plan   (contracts-auditor) — только документы:
-    DS1  форма: version, epic, concepts[] с id DC-*, fr[], meaning, owner{kind,ref}; kind ∈ column|derived|external
-    DS2  полнота: каждый FR эпика (REQUIREMENTS.md / normative-fr-catalog.md) — в concepts[].fr или в
-         non_data_fr{FR: причина}; концепт ссылается только на существующие FR (без фантомов)
+    DS1  форма: version, module, concepts[] с id DC-*, fr[], meaning, owner{kind,ref}; kind ∈ column|derived|external
+    DS2  полнота: каждое требование модуля (spec.yaml requirements[].id) — в concepts[].fr или в
+         non_data_fr{ID: причина}; концепт ссылается только на существующие ID (без фантомов)
     DS3  один владелец: ref колонки (table.column) владеет ровно один концепт; derived — derived_from на
          существующие концепты и формула/описание; external — source
     DS4  копии (store/ref/sync обязательны): у каждой копии parity_test; если владелец derived или
          owner.generated — refresh_required: true
-    DS5  тесты: tests[] / behavior_test / parity_test существуют в traceability-matrix.yaml (или в коде в impl);
-         у derived обязателен behavior_test
-    DS6  контракт: contract[].file существует (относительно эпика) и упоминает contract[].field
+    DS5  тесты: у концепта есть tests[] или behavior_test; у derived обязателен behavior_test
+    DS6  контракт: contract[].file существует (относительно модуля, обычно contracts/) и упоминает contract[].field
   impl   (backend-auditor, qa) — plan + код:
     DI1  колонка владельца существует: --schema-json (выгрузка information_schema: [{table_name,column_name}])
          или grep миграций src/database/migrations (Schema::create/table('<table>') … '<column>')
@@ -23,25 +22,24 @@ Data spec эпика: docs/epic/<epic>/traceability/data-spec.yaml (шаблон
     DI3  forbid_literals[] не встречаются в src/ вне allow_in[] / файлов владельца
     DI4  обратная проверка: колонки, добавленные миграциями из диффа (--base), принадлежат концепту или
          перечислены в non_data_columns{table.column: причина}
-    DI5  tests/behavior_test/parity_test находятся в матрице или в коде (tests/, src/tests/)
+    DI5  tests/behavior_test/parity_test находятся в коде тестов (tests/, src/tests/)
   merge  (release) — plan + слияние концептов в docs/arch/data-dictionary.yaml:
-    DM1  тот же DC-ID из другого эпика с другим owner.ref — конфликт (если нет supersedes: <DC-ID>)
+    DM1  тот же DC-ID из другого модуля с другим owner.ref — конфликт (если нет supersedes: <DC-ID>)
     DM2  один table.column — один владелец во всём словаре
     --check: не писать, exit 1 если словарь устарел
-  auto   (CI) — impl, если в events.log эпика есть stage_done backend-generator|backend-auditor, иначе plan
+  auto   (CI) — impl, если в increments/*/pipeline/events.log модуля есть stage_done backend-generator|backend-auditor, иначе plan
 
 Usage:
-  python3 scripts/ci/validate-data-spec.py --epic <epic> --mode plan|impl|merge [--base origin/dev]
+  python3 scripts/ci/validate-data-spec.py --module <module> --mode plan|impl|merge [--base origin/dev]
       [--schema-json db-columns.json] [--check] [--root .]
-  python3 scripts/ci/validate-data-spec.py --from-diff origin/dev --mode plan   # эпики с изменённым data-spec
-Нет data-spec.yaml — эпик пропускается (стадия contracts ещё не дошла; обязательность проверяет artifact gate).
+  python3 scripts/ci/validate-data-spec.py --from-diff origin/dev --mode plan   # модули с изменениями в диффе
+Нет data-spec.yaml — модуль пропускается (модуль без данных).
 Exit 0 — ок, 1 — нарушения, 2 — ошибка запуска.
 """
 
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import re
 import subprocess
@@ -51,13 +49,13 @@ from typing import Any
 
 import yaml
 
-SPEC = "traceability/data-spec.yaml"
+SPEC = "data-spec.yaml"
 DICTIONARY = "docs/arch/data-dictionary.yaml"
 DC_RE = re.compile(r"^DC-[A-Z0-9][A-Z0-9-]*$")
 COL_REF_RE = re.compile(r"^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$")
 KINDS = ("column", "derived", "external")
 SYNCS = ("event", "job", "trigger", "on_read")
-TOP_KEYS = {"version", "epic", "module", "non_data_fr", "non_data_columns", "concepts"}  # module — docflow v2
+TOP_KEYS = {"version", "module", "non_data_fr", "non_data_columns", "concepts"}
 CONCEPT_KEYS = {"id", "fr", "meaning", "owner", "contract", "readers", "forbid_literals", "allow_in", "tests",
                 "behavior_test", "supersedes", "copies"}
 OWNER_KEYS = {"kind", "ref", "type", "constraints", "generated", "derived_from", "formula", "source"}
@@ -73,26 +71,14 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def _coverage():
-    name = "vrc_for_data_spec"
-    if name in sys.modules:
-        return sys.modules[name]
-    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name("validate-requirements-coverage.py"))
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def as_list(v: Any) -> list:
     if v is None:
         return []
     return v if isinstance(v, list) else [v]
 
 
-def load_spec(epic_dir: Path) -> dict | None:
-    p = epic_dir / SPEC
+def load_spec(module_dir: Path) -> dict | None:
+    p = module_dir / SPEC
     if not p.is_file():
         return None
     data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
@@ -101,15 +87,13 @@ def load_spec(epic_dir: Path) -> dict | None:
     return data
 
 
-def matrix_test_ids(epic_dir: Path) -> set[str]:
-    ids: set[str] = set()
-    for e in _coverage().load_matrix(epic_dir):
-        for t in as_list(e.get("tests")):
-            if isinstance(t, dict) and t.get("id"):
-                ids.add(str(t["id"]))
-            elif isinstance(t, str):
-                ids.add(t)
-    return ids
+def module_requirements(module_dir: Path) -> set[str]:
+    """ID требований модуля из spec.yaml (requirements[].id)."""
+    p = module_dir / "spec.yaml"
+    if not p.is_file():
+        return set()
+    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    return {str(r["id"]) for r in data.get("requirements") or [] if isinstance(r, dict) and r.get("id")}
 
 
 def concept_tests(c: dict) -> list[tuple[str, str]]:
@@ -122,34 +106,31 @@ def concept_tests(c: dict) -> list[tuple[str, str]]:
     return out
 
 
-def validate_plan(epic_dir: Path, spec: dict, *, tests_in_code: set[str] | None = None) -> list[str]:
+def validate_plan(module_dir: Path, spec: dict, *, tests_in_code: set[str] | None = None) -> list[str]:
     errs: list[str] = []
-    cov = _coverage()
     if spec.get("version") != 1:
         errs.append("DS1: version должен быть 1")
-    if not (spec.get("epic") or spec.get("module")):
-        errs.append("DS1: нет epic (или module для docflow v2)")
+    if not spec.get("module"):
+        errs.append("DS1: нет module")
     for k in sorted(set(spec) - TOP_KEYS):
         errs.append(f"DS1: неизвестный ключ {k} (схема docs/process/schemas/data-spec.schema.json)")
     concepts = spec.get("concepts")
     if not isinstance(concepts, list) or not concepts:
-        errs.append("DS1: concepts[] пуст — эпик без данных не пишет data-spec (стадию отмечают skipped в events.log)")
+        errs.append("DS1: concepts[] пуст — модуль без данных не пишет data-spec")
         concepts = []
-    epic_fr = {r for r in cov.epic_requirements(epic_dir) if r.startswith("FR-")}
+    mod_req = module_requirements(module_dir)
     non_data = spec.get("non_data_fr") or {}
     if not isinstance(non_data, dict):
-        errs.append("DS1: non_data_fr должен быть mapping FR → причина")
+        errs.append("DS1: non_data_fr должен быть mapping ID → причина")
         non_data = {}
     for fr, why in non_data.items():
         if not str(why or "").strip():
             errs.append(f"DS2: non_data_fr.{fr} без причины")
-        if fr not in epic_fr:
-            errs.append(f"DS2: non_data_fr.{fr} — такого FR нет в эпике")
+        if fr not in mod_req:
+            errs.append(f"DS2: non_data_fr.{fr} — такого требования нет в spec.yaml")
     ids: dict[str, dict] = {}
     owners: dict[str, str] = {}
     covered: set[str] = set()
-    mtests = matrix_test_ids(epic_dir)
-    known_tests = mtests | (tests_in_code or set())
     for i, c in enumerate(concepts):
         ctx = f"concepts[{i}]"
         if not isinstance(c, dict):
@@ -168,7 +149,7 @@ def validate_plan(epic_dir: Path, spec: dict, *, tests_in_code: set[str] | None 
         if not frs:
             errs.append(f"DS2: {ctx} без fr[]")
         for f in frs:
-            if f not in epic_fr:
+            if f not in mod_req:
                 errs.append(f"DS2: {ctx} ссылается на несуществующий {f}")
             covered.add(f)
         if not str(c.get("meaning") or "").strip():
@@ -218,16 +199,17 @@ def validate_plan(epic_dir: Path, spec: dict, *, tests_in_code: set[str] | None 
                 errs.append(f"DS4: {cctx} без parity_test — копия без теста паритета расходится молча")
             if (kind == "derived" or owner.get("generated")) and cp.get("refresh_required") is not True:
                 errs.append(f"DS4: {cctx} копия вычисляемого значения — нужен refresh_required: true")
-        for tid, where in concept_tests(c):
-            if tid not in known_tests:
-                errs.append(f"DS5: {ctx}.{where} {tid} нет в traceability-matrix.yaml" + (" и в коде" if tests_in_code is not None else ""))
+        if tests_in_code is not None:
+            for tid, where in concept_tests(c):
+                if tid not in tests_in_code:
+                    errs.append(f"DS5: {ctx}.{where} {tid} не найден в коде тестов")
         if not as_list(c.get("tests")) and not c.get("behavior_test"):
             errs.append(f"DS5: {ctx} без tests/behavior_test")
         for j, ct in enumerate(as_list(c.get("contract"))):
             if not isinstance(ct, dict) or not ct.get("file") or not ct.get("field"):
                 errs.append(f"DS6: {ctx}.contract[{j}] нужны file и field")
                 continue
-            f = epic_dir / str(ct["file"])
+            f = module_dir / str(ct["file"])
             if not f.is_file():
                 errs.append(f"DS6: {ctx}.contract[{j}] файл {ct['file']} не найден")
             elif not re.search(rf"(?<![\w]){re.escape(str(ct['field']))}(?![\w])", f.read_text(encoding="utf-8")):
@@ -237,7 +219,7 @@ def validate_plan(epic_dir: Path, spec: dict, *, tests_in_code: set[str] | None 
             for d in as_list(c["owner"].get("derived_from")):
                 if str(d) not in ids:
                     errs.append(f"DS3: {c.get('id')} derived_from {d} — нет такого концепта")
-    for fr in sorted(epic_fr - covered - set(non_data)):
+    for fr in sorted(mod_req - covered - set(non_data)):
         errs.append(f"DS2: {fr} не покрыт ни концептом, ни non_data_fr")
     return errs
 
@@ -295,13 +277,13 @@ def tests_in_code(root: Path, ids: set[str], src: Path) -> set[str]:
     return found
 
 
-def validate_impl(epic_dir: Path, spec: dict, root: Path, *, src: Path, base: str | None,
+def validate_impl(module_dir: Path, spec: dict, root: Path, *, src: Path, base: str | None,
                   schema_json: Path | None) -> list[str]:
     concepts = [c for c in as_list(spec.get("concepts")) if isinstance(c, dict)]
     wanted = {t for c in concepts for t, _ in concept_tests(c)}
     code_tests = tests_in_code(root, wanted, src)
     errs = [e.replace("DS5", "DI5", 1) if e.startswith("DS5") else e
-            for e in validate_plan(epic_dir, spec, tests_in_code=code_tests)]
+            for e in validate_plan(module_dir, spec, tests_in_code=code_tests)]
     cols = db_columns(root, src, schema_json)
     owned = set()
     for c in concepts:
@@ -350,7 +332,7 @@ def merge(root: Path, spec: dict) -> tuple[dict, list[str]]:
     entries = data.get("concepts") or []
     by_id = {e.get("id"): e for e in entries if isinstance(e, dict)}
     errs: list[str] = []
-    epic = spec.get("epic") or spec.get("module")
+    module = spec.get("module")
     for c in as_list(spec.get("concepts")):
         if not isinstance(c, dict):
             continue
@@ -361,7 +343,7 @@ def merge(root: Path, spec: dict) -> tuple[dict, list[str]]:
             "owner": {k: owner[k] for k in ("kind", "ref", "type", "constraints", "derived_from", "formula", "source", "generated") if k in owner},
             "copies": [{k: cp.get(k) for k in ("store", "ref", "sync", "refresh_required") if k in cp} for cp in as_list(c.get("copies")) if isinstance(cp, dict)],
             "contract_fields": sorted({str(ct.get("field")) for ct in as_list(c.get("contract")) if isinstance(ct, dict) and ct.get("field")}),
-            "epics": [epic],
+            "modules": [module],
         }
         if not entry["copies"]:
             del entry["copies"]
@@ -371,10 +353,10 @@ def merge(root: Path, spec: dict) -> tuple[dict, list[str]]:
         prev = by_id.get(c.get("id"))
         if prev:
             prev_ref = (prev.get("owner") or {}).get("ref")
-            if prev_ref != owner.get("ref") and epic not in prev.get("epics", []):
-                errs.append(f"DM1: {c.get('id')}: owner {owner.get('ref')} ≠ словарь {prev_ref} (эпики {prev.get('epics')}); укажите supersedes или новый ID")
+            if prev_ref != owner.get("ref") and module not in prev.get("modules", []):
+                errs.append(f"DM1: {c.get('id')}: owner {owner.get('ref')} ≠ словарь {prev_ref} (модули {prev.get('modules')}); укажите supersedes или новый ID")
                 continue
-            entry["epics"] = sorted(set(prev.get("epics", [])) | {epic})
+            entry["modules"] = sorted(set(prev.get("modules", [])) | {module})
         by_id[c.get("id")] = entry
     owners: dict[str, str] = {}
     for cid, e in by_id.items():
@@ -394,45 +376,41 @@ def dump_dictionary(data: dict) -> str:
 
 # ---------------------------------------------------------------- cli
 
-def epics_from_diff(base: str, root: Path) -> list[str]:
+def modules_from_diff(base: str, root: Path) -> list[str]:
     out = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], cwd=root, capture_output=True, text=True, check=True).stdout
-    found = set()
-    for line in out.splitlines():
-        m = re.match(r"docs/epic/([^/]+)/", line)
-        if m and m.group(1) not in {"archive", "README.md"}:
-            found.add(m.group(1))
-    return sorted(e for e in found if (root / "docs/epic" / e / SPEC).is_file())
+    found = {m.group(1) for line in out.splitlines() for m in [re.match(r"docs/modules/([^/]+)/", line)] if m}
+    return sorted(m for m in found if (root / "docs/modules" / m / SPEC).is_file())
 
 
 IMPL_EVENT_RE = re.compile(r"\|\s*stage_done\s*\|\s*backend-(generator|auditor)\s*\|")
 
 
-def resolve_mode(epic_dir: Path, mode: str) -> str:
+def resolve_mode(module_dir: Path, mode: str) -> str:
     if mode != "auto":
         return mode
-    ev = epic_dir / "pipeline/events.log"
-    if ev.is_file() and IMPL_EVENT_RE.search(ev.read_text(encoding="utf-8")):
-        return "impl"
+    for ev in sorted(module_dir.glob("increments/*/pipeline/events.log")):
+        if IMPL_EVENT_RE.search(ev.read_text(encoding="utf-8")):
+            return "impl"
     return "plan"
 
 
-def run_epic(root: Path, epic: str, args) -> int:
-    epic_dir = root / "docs/epic" / epic
-    mode = resolve_mode(epic_dir, args.mode)
+def run_module(root: Path, module: str, args) -> int:
+    module_dir = root / "docs/modules" / module
+    mode = resolve_mode(module_dir, args.mode)
     try:
-        spec = load_spec(epic_dir)
+        spec = load_spec(module_dir)
     except (ValueError, yaml.YAMLError) as exc:
-        print(f"data-spec: {epic}: {exc}", file=sys.stderr)
+        print(f"data-spec: {module}: {exc}", file=sys.stderr)
         return 1
     if spec is None:
-        print(f"data-spec: {epic}: нет {SPEC} — пропуск")
+        print(f"data-spec: {module}: нет {SPEC} — пропуск")
         return 0
     if mode == "plan":
-        errs = validate_plan(epic_dir, spec)
+        errs = validate_plan(module_dir, spec)
     elif mode == "impl":
-        errs = validate_impl(epic_dir, spec, root, src=Path(args.src), base=args.base, schema_json=args.schema_json)
+        errs = validate_impl(module_dir, spec, root, src=Path(args.src), base=args.base, schema_json=args.schema_json)
     else:
-        errs = validate_plan(epic_dir, spec)
+        errs = validate_plan(module_dir, spec)
         data, merrs = merge(root, spec)
         errs += merrs
         if not errs:
@@ -445,7 +423,7 @@ def run_epic(root: Path, epic: str, args) -> int:
             else:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
-    print(f"data-spec: {epic} (mode={mode}): {'OK' if not errs else 'FAIL'}")
+    print(f"data-spec: {module} (mode={mode}): {'OK' if not errs else 'FAIL'}")
     for e in errs:
         print(f"  - {e}")
     return 1 if errs else 0
@@ -454,7 +432,7 @@ def run_epic(root: Path, epic: str, args) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--epic")
+    g.add_argument("--module")
     g.add_argument("--from-diff", metavar="BASE")
     ap.add_argument("--mode", choices=("plan", "impl", "merge", "auto"), default="plan")
     ap.add_argument("--base", help="impl: git base для обратной проверки новых колонок (DI4)")
@@ -465,18 +443,18 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     root = args.root.resolve()
     try:
-        epics = [args.epic] if args.epic else epics_from_diff(args.from_diff, root)
+        modules = [args.module] if args.module else modules_from_diff(args.from_diff, root)
     except subprocess.CalledProcessError as exc:
         print(f"data-spec: git diff: {exc}", file=sys.stderr)
         return 2
-    if args.epic and not (root / "docs/epic" / args.epic).is_dir():
-        print(f"data-spec: нет эпика docs/epic/{args.epic}", file=sys.stderr)
+    if args.module and not (root / "docs/modules" / args.module).is_dir():
+        print(f"data-spec: нет модуля docs/modules/{args.module}", file=sys.stderr)
         return 2
-    if not epics:
-        print("data-spec: нет эпиков с data-spec в диффе")
+    if not modules:
+        print("data-spec: нет модулей с data-spec в диффе")
         return 0
     try:
-        return max(run_epic(root, e, args) for e in epics)
+        return max(run_module(root, m, args) for m in modules)
     except RuntimeError as exc:
         print(f"data-spec: {exc}", file=sys.stderr)
         return 2

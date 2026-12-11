@@ -9,7 +9,7 @@ description: Intake recognition mandate. Classifies every incoming intent as wor
 
 ## Triggers
 
-Apply at the start of **every** new piece of work, before scaffolding `docs/epic/<epic>/` and before any requirements work. Also apply when an in-flight epic's scope drifts enough to question its assignment.
+Apply at the start of **every** new piece of work, before scaffolding `docs/modules/<module>/` and before any requirements work. Also apply when an in-flight epic's scope drifts enough to question its assignment.
 
 ## Roles
 
@@ -20,9 +20,9 @@ Apply at the start of **every** new piece of work, before scaffolding `docs/epic
 
 ## Inputs
 
-- Raw intent (request text or `docs/epic/<epic>/inbox/`).
+- Raw intent (request text or `docs/modules/<module>/increments/<NNN>/brief.md`).
 - Module registry `docs/modules/*/spec.yaml` — **mandatory read** (existing modules and their open increments).
-- Charters (`EPIC.md`, when used) or the `REQUIREMENTS.md`/`architecture.md` of every plausible candidate epic.
+- Charters (`EPIC.md`, when used) or the `spec.yaml`/`architecture.md` of every plausible candidate epic.
 
 ## Verdicts
 
@@ -44,7 +44,7 @@ Anti-criteria → `existing_epic`: change request, bugfix, iteration, extension,
 
 - Read the registry and candidate epics before any verdict; record which revision of `INDEX.md` was consulted.
 - List every overlap candidate with an explicit accept/rule-out reason — an empty list requires stating why no candidate exists.
-- Record the verdict in `docs/epic/<epic>/pipeline/recognition.yaml` (fields: verdict `existing_module` | `new_module`, justification, overlap analysis) before requirements open.
+- Record the verdict in `docs/modules/<module>/increments/<NNN>/pipeline/recognition.yaml` (fields: verdict `existing_module` | `new_module`, justification, overlap analysis) before requirements open.
 - For a new module: scaffold `docs/modules/<module>/` from `docs/templates/module/` in the same change.
 - For `existing_epic` on a `retired` epic: stop and route to the owner (re-activation decision); do not create a sibling epic.
 

@@ -10,20 +10,20 @@
 
 | Артефакт | Кто пишет | Кто проверяет |
 | --- | --- | --- |
-| `docs/epic/<epic>/traceability/data-spec.yaml` | contracts-generator | contracts-auditor (`--mode plan`), backend-auditor и qa (`--mode impl`) |
+| `docs/modules/<module>/data-spec.yaml` | contracts-generator | contracts-auditor (`--mode plan`), backend-auditor и qa (`--mode impl`) |
 | `docs/arch/data-dictionary.yaml` | release (`--mode merge`) | CI (`--mode merge --check`) |
 | шаблон `docs/templates/module/data-spec.yaml` | kit | — |
 | схема `docs/process/schemas/data-spec.schema.json` | kit | `test_validate_data_spec.py` сверяет ключи схемы и валидатора |
 
 ## 3. Модель
 
-- **Концепт** `DC-<ENTITY>-<ATTR>` — одно бизнес-значение, ID стабилен между эпиками (ключ словаря).
+- **Концепт** `DC-<ENTITY>-<ATTR>` — одно бизнес-значение, ID стабилен между модулями (ключ словаря).
 - **Владелец** ровно один: `column` (`table.column`, тип, ограничения) | `derived` (`derived_from` + `formula` + `behavior_test`) | `external` (`source`).
-- **Контракт** — файл контракта эпика и имя поля.
+- **Контракт** — файл в `contracts/` модуля и имя поля.
 - **Читатели** — файлы кода, которые читают поле (Resource, DTO, Filament, Vue).
 - **Копии** — денормализация (индекс поиска, кэш, витрина): `store`, `ref`, `sync`, `parity_test`; для вычисляемых владельцев `refresh_required: true`.
-- **Тесты** — ID из `traceability-matrix.yaml` (или найденные в коде тестов в режиме impl).
-- `non_data_fr` — FR без данных, с причиной; `non_data_columns` — служебные колонки, с причиной.
+- **Тесты** — имена/ID тестов; режим impl ищет их в коде тестов (`tests/`, `src/tests/`).
+- `fr[]` — ID требований из `spec.yaml` модуля; `non_data_fr` — требования без данных, с причиной; `non_data_columns` — служебные колонки, с причиной.
 
 ## 4. Где в пайплайне
 
@@ -34,32 +34,32 @@
 | qa | `impl` | qa-auditor: тесты из спеки существуют и зелёные, parity-тесты копий в прогоне |
 | release | `merge` | словарь `docs/arch/data-dictionary.yaml` обновлён и закоммичен |
 
-Эпик без данных (чисто UI/документация) data-spec не пишет; отсутствие файла валидатор пропускает. Эпики, начатые до Stage 1, — `grandfathered` (см. `docs/process/rules.md`).
+Модуль без данных (чисто UI/документация) data-spec не пишет; отсутствие файла валидатор пропускает.
 
 ## 5. Правила валидатора
 
 | Код | Режим | Правило |
 | --- | --- | --- |
-| DS1 | все | форма по схеме: версия, эпик, `DC-*`, `owner.kind`, неизвестные ключи |
-| DS2 | все | каждый FR эпика — в концепте или `non_data_fr`; нет ссылок на несуществующие FR |
+| DS1 | все | форма по схеме: версия, `module`, `DC-*`, `owner.kind`, неизвестные ключи |
+| DS2 | все | каждое требование `spec.yaml` — в концепте или `non_data_fr`; нет ссылок на несуществующие ID |
 | DS3 | все | один `table.column` — один концепт; derived со ссылками на существующие концепты; external с source |
 | DS4 | все | копия: store/ref/sync/parity_test; refresh_required для derived/generated |
-| DS5 | plan | tests/behavior_test/parity_test есть в матрице; derived — с behavior_test |
+| DS5 | все | у концепта есть tests/behavior_test; derived — с behavior_test (impl: тесты найдены в коде) |
 | DS6 | все | файл контракта существует и упоминает поле |
 | DI1 | impl | колонка владельца есть в миграциях (`src/database/migrations`) или в `--schema-json` |
 | DI2 | impl | читатели существуют и упоминают поле |
 | DI3 | impl | `forbid_literals` не встречаются в `src/` вне `allow_in` |
 | DI4 | impl + `--base` | новые колонки из миграций диффа принадлежат концептам или `non_data_columns` |
 | DI5 | impl | тесты есть в матрице или в коде тестов |
-| DM1 | merge | тот же DC-ID из другого эпика с другим владельцем — конфликт (нужен `supersedes`) |
+| DM1 | merge | тот же DC-ID из другого модула с другим владельцем — конфликт (нужен `supersedes`) |
 | DM2 | merge | один `table.column` — один владелец во всём словаре |
 
 Команды:
 
 ```bash
-python3 scripts/ci/validate-data-spec.py --epic <epic> --mode plan
-python3 scripts/ci/validate-data-spec.py --epic <epic> --mode impl --base origin/dev [--schema-json cols.json]
-python3 scripts/ci/validate-data-spec.py --epic <epic> --mode merge [--check]
+python3 scripts/ci/validate-data-spec.py --module <module> --mode plan
+python3 scripts/ci/validate-data-spec.py --module <module> --mode impl --base origin/dev [--schema-json cols.json]
+python3 scripts/ci/validate-data-spec.py --module <module> --mode merge [--check]
 python3 scripts/ci/validate-data-spec.py --from-diff origin/dev --mode plan   # CI
 ```
 
@@ -73,7 +73,7 @@ docker compose exec -T db psql -U app -d app -Atc \
 
 ## 6. Опционально: шаблон теста паритета PG ↔ поисковый индекс
 
-Не обязателен; нужен только эпикам, где у концепта есть копия `store: search-index`. Тест-ID из `copies[].parity_test`.
+Не обязателен; нужен только модулам, где у концепта есть копия `store: search-index`. Тест-ID из `copies[].parity_test`.
 
 ```php
 <?php
@@ -109,4 +109,4 @@ final class OrderIndexParityTest extends TestCase
 
 ## 7. Словарь `docs/arch/data-dictionary.yaml`
 
-Собирается только `--mode merge`; руками не правится. Концепт хранит `owner`, `copies` (без тестов), `contract_fields`, `epics`. Новое значение того же концепта в другом эпике (другой владелец) — новый ID с `supersedes: <старый>`; старый удаляется из словаря при слиянии.
+Собирается только `--mode merge`; руками не правится. Концепт хранит `owner`, `copies` (без тестов), `contract_fields`, `modules`. Новое значение того же концепта в другом модуле (другой владелец) — новый ID с `supersedes: <старый>`; старый удаляется из словаря при слиянии.

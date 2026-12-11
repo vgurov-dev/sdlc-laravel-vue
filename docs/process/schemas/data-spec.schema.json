@@ -1,31 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sdlc-laravel-vue.local/schemas/data-spec.schema.json",
-  "title": "Epic data spec (traceability/data-spec.yaml)",
-  "description": "Requirement → data concept → owner (DB column | derived | external) → contract field → readers → copies → tests. Semantic rules (FR completeness, single owner, parity tests, code checks) are enforced by scripts/ci/validate-data-spec.py.",
+  "title": "Module data spec (docs/modules/<module>/data-spec.yaml)",
+  "description": "Requirement → data concept → owner (DB column | derived | external) → contract field → readers → copies → tests. Semantic rules (requirement completeness, single owner, parity tests, code checks) are enforced by scripts/ci/validate-data-spec.py.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "version",
+    "module",
     "concepts"
   ],
   "properties": {
     "version": {
       "const": 1
     },
-    "epic": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
-    },
     "module": {
       "type": "string",
       "minLength": 1,
-      "description": "docflow v2: module slug (docs/modules/<module>/data-spec.yaml); alias of epic"
+      "description": "module slug (docs/modules/<module>/data-spec.yaml)"
     },
     "non_data_fr": {
       "type": "object",
       "propertyNames": {
-        "pattern": "^FR-\\d+(\\.\\d+)*$"
+        "pattern": "^[A-Z][A-Z0-9]*-REQ-\\d+$"
       },
       "additionalProperties": {
         "type": "string",
@@ -74,7 +71,7 @@
           "minItems": 1,
           "items": {
             "type": "string",
-            "pattern": "^FR-\\d+(\\.\\d+)*$"
+            "pattern": "^[A-Z][A-Z0-9]*-REQ-\\d+$"
           }
         },
         "meaning": {
@@ -268,17 +265,5 @@
         }
       }
     }
-  },
-  "anyOf": [
-    {
-      "required": [
-        "epic"
-      ]
-    },
-    {
-      "required": [
-        "module"
-      ]
-    }
-  ]
+  }
 }

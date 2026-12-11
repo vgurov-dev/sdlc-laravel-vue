@@ -19,4 +19,4 @@ docs/testops/
 2. The smoke pack runs against every merge candidate; red smoke blocks merge. (Playwright smoke is run in the Cursor/agent environment per `docs/process/pipeline.md`; CI runs the static/unit/integration gates.)
 3. Smoke specs are runner-agnostic scenario descriptions; the runner comes from `qa-e2e-smoke` / `qa-automated-tests`.
 4. Rows marked `manual` need a human or browser-agent check — automation alone cannot pass them.
-5. Smoke IDs: `SM-*` (legacy `SMK-*` tolerated); PHPUnit integration IDs `IT-*`; see `docs/process/docflow.md`.
+5. Smoke IDs: `SM-*`; PHPUnit integration IDs `IT-*`; see `docs/process/docflow.md`.

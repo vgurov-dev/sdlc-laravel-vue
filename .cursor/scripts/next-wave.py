@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""next-wave.py — детерминированно вычисляет следующую волну конвейера эпика.
+"""next-wave.py — детерминированно вычисляет следующую волну конвейера инкремента (docflow v2).
 
 Оркестратор не должен решать «что дальше» по памяти. Скрипт читает:
   * docs/process/config.yaml  (domains/order, lanes, order_overrides, hard_gates,
                                orchestrator_optional_roles)
-  * docs/epic/<epic>/pipeline/state.yaml  (lane, status, current_stage, scope_overrides)
-  * docs/epic/<epic>/pipeline/events.log  (stage_enter / stage_done / handoff_rejected / ...)
+  * docs/modules/<module>/increments/<NNN-slug>/pipeline/state.yaml  (lane, status, current_stage, scope_overrides)
+  * docs/modules/<module>/increments/<NNN-slug>/pipeline/events.log   (stage_enter / stage_done / handoff_rejected / ...)
 и печатает: какие роли запускать в следующей волне, какие решения нужны от человека/оркестратора
 (scope), какие гейты не выполнены, дрейф `current_stage`, и готовые строки для events.log.
 
-Парсеры состояния/событий и нормализация вердиктов берутся из scripts/ci/validate-pipeline-auditors.py,
-чтобы CI-валидатор и оркестратор читали события одинаково.
+Парсеры config/state и нормализация вердиктов — .cursor/scripts/pipeline_state.py.
+Вердикты гейтов — increments/<NNN-slug>/verdicts.yaml (scripts/ci/validate-verdicts.py).
 
 Использование:
-  python3 .cursor/scripts/next-wave.py --epic <epic> [--json] [--root <repo>]
+  python3 .cursor/scripts/next-wave.py --increment <module>/<NNN-slug> [--json] [--root <repo>]
   python3 .cursor/scripts/next-wave.py --self-test
 
 Коды возврата: 0 — волна для запуска или эпик завершён; 3 — нет волны (blocked / нужно решение /
@@ -46,8 +46,8 @@ def repo_root() -> Path:
 
 
 def load_validator(root: Path):
-    path = root / "scripts/ci/validate-pipeline-auditors.py"
-    spec = importlib.util.spec_from_file_location("validate_pipeline_auditors_nw", path)
+    path = Path(__file__).resolve().with_name("pipeline_state.py")
+    spec = importlib.util.spec_from_file_location("pipeline_state_nw", path)
     if not spec or not spec.loader:
         raise RuntimeError(f"cannot load {path}")
     mod = importlib.util.module_from_spec(spec)
@@ -177,7 +177,7 @@ def frontend_in_play(lane_map: dict[str, str], progress: dict[str, DomainProgres
 
 def pending_optional_roles(
     config: dict, lane: str, lane_map: dict[str, str], progress: dict[str, DomainProgress],
-    events: list[Event], epic_dir: Path, target_role: str,
+    events: list[Event], inc_dir: Path, target_role: str,
 ) -> list[dict]:
     """Опциональные роли с required_lanes, которые обязаны отработать до `target_role`."""
     out: list[dict] = []
@@ -197,16 +197,8 @@ def pending_optional_roles(
         if any(e.kind == "stage_done" and e.role == rid for e in events):
             continue
         artifact = role.get("artifact", "")
-        rel = re.sub(r"^docs/epic/<epic>/", "", artifact)
-        if rel and (epic_dir / rel).is_file():
-            continue
-        waiver = (config.get("artifact_gates") or {}).get("waiver_event", "artifact_gate_waived")
-        gate_ids = {
-            g.get("artifact") for g in config.get("hard_gates") or []
-            if isinstance(g, dict) and g.get("artifact") and rel and str(g.get("path", "")).endswith(rel.split("/", 1)[-1])
-        }
-        waived = any(e.kind == waiver and e.role in gate_ids for e in events)
-        if waived:
+        waiver = config.get("waiver_event", "artifact_gate_waived")
+        if any(e.kind == waiver and e.role == artifact for e in events):
             continue
         out.append({"role": rid, "skill": role.get("skill"), "artifact": artifact})
     return out
@@ -240,7 +232,7 @@ def early_planner_steps(
 
 @dataclass
 class Plan:
-    epic: str
+    increment: str
     lane: str
     state_status: str
     recorded_stage: str | None
@@ -260,14 +252,22 @@ class Plan:
         return self.__dict__.copy()
 
 
-def compute_plan(root: Path, epic: str, now: datetime | None = None) -> Plan:
+def increment_dir(root: Path, increment: str) -> Path:
+    """`<module>/<NNN-slug>` → docs/modules/<module>/increments/<NNN-slug>."""
+    module, _, inc = increment.partition("/")
+    if not module or not inc or "/" in inc:
+        raise ValueError(f"--increment ожидает `<module>/<NNN-slug>`, получено `{increment}`")
+    return root / "docs/modules" / module / "increments" / inc
+
+
+def compute_plan(root: Path, increment: str, now: datetime | None = None) -> Plan:
     vpa = load_validator(root)
     config = vpa.load_config(root)
-    epic_dir = root / f"docs/epic/{epic}"
-    state_path = epic_dir / "pipeline/state.yaml"
-    events_path = epic_dir / "pipeline/events.log"
+    inc_dir = increment_dir(root, increment)
+    state_path = inc_dir / "pipeline/state.yaml"
+    events_path = inc_dir / "pipeline/events.log"
     if not state_path.is_file():
-        raise FileNotFoundError(f"нет {state_path.relative_to(root)} — эпик не инициализирован (intake)")
+        raise FileNotFoundError(f"нет {state_path.relative_to(root)} — инкремент не инициализирован (intake)")
     state_text = state_path.read_text(encoding="utf-8")
     state = vpa.parse_state(state_text)
     scope = vpa.parse_scope_overrides(state_text)
@@ -276,7 +276,7 @@ def compute_plan(root: Path, epic: str, now: datetime | None = None) -> Plan:
     if lane not in (config.get("lanes") or {}):
         raise ValueError(f"lane `{lane}` отсутствует в config.yaml → lanes")
     events = parse_events(events_path.read_text(encoding="utf-8")) if events_path.is_file() else []
-    plan = Plan(epic=epic, lane=lane, state_status=status, recorded_stage=state.get("current_stage"))
+    plan = Plan(increment=increment, lane=lane, state_status=status, recorded_stage=state.get("current_stage"))
     now = now or datetime.now(timezone.utc)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -359,7 +359,7 @@ def compute_plan(root: Path, epic: str, now: datetime | None = None) -> Plan:
             plan.steps = []
         # артефактные гейты (visual-verdict) перед qa-auditor
         for s in list(plan.steps):
-            opts = pending_optional_roles(config, lane, lane_map, progress, events, epic_dir, s["role"])
+            opts = pending_optional_roles(config, lane, lane_map, progress, events, inc_dir, s["role"])
             if opts:
                 opt = opts[0]
                 plan.steps.remove(s)
@@ -393,15 +393,15 @@ def compute_plan(root: Path, epic: str, now: datetime | None = None) -> Plan:
         return plan
 
     # все группы пройдены
-    done_gate = next((g["epic_done_requires"] for g in (config.get("hard_gates") or []) if "epic_done_requires" in g), None)
+    done_gate = next((g["done_requires"] for g in (config.get("hard_gates") or []) if "done_requires" in g), None)
     plan.status = "done_ready"
     missing: list[str] = []
     if done_gate:
         role = done_gate.get("role")
         if role and role not in {f"{d}-auditor" for d, pr in progress.items() if pr.approved}:
             missing.append(f"{role} verdict=approved")
-    if not (epic_dir / "REPORT.md").is_file():
-        missing.append("REPORT.md")
+    if not (inc_dir / "verdicts.yaml").is_file():
+        missing.append("verdicts.yaml (validate-verdicts.py --release-ready)")
     if missing:
         plan.status = "blocked"
         plan.message = "все стадии approved, но для done не хватает: " + ", ".join(missing)
@@ -439,7 +439,7 @@ def merge_steps(config: dict, lane: str, plan: Plan) -> None:
 
 
 def render(plan: Plan) -> str:
-    lines = [f"# next-wave: epic={plan.epic} lane={plan.lane} status={plan.state_status}",
+    lines = [f"# next-wave: increment={plan.increment} lane={plan.lane} status={plan.state_status}",
              f"result: {plan.status} — {plan.message}"]
     if plan.steps:
         lines.append(f"wave (order {plan.order}), запускать {'параллельно' if len(plan.steps) > 1 else 'одну роль'}:")
@@ -478,7 +478,7 @@ def run_self_test() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--epic", help="slug эпика (docs/epic/<epic>)")
+    ap.add_argument("--increment", help="<module>/<NNN-slug> (docs/modules/<module>/increments/<NNN-slug>)")
     ap.add_argument("--root", help="корень репозитория (по умолчанию — вычисляется от скрипта)")
     ap.add_argument("--json", action="store_true", help="машинный вывод")
     ap.add_argument("--self-test", action="store_true", help="прогнать unit-тесты scripts/ci/test_next_wave.py")
@@ -488,11 +488,11 @@ def main() -> int:
     if yaml is None:
         print("ERROR: нужен PyYAML (pip install pyyaml)", file=sys.stderr)
         return 2
-    if not args.epic:
-        ap.error("--epic обязателен")
+    if not args.increment:
+        ap.error("--increment обязателен")
     root = Path(args.root).resolve() if args.root else repo_root()
     try:
-        plan = compute_plan(root, args.epic)
+        plan = compute_plan(root, args.increment)
     except (FileNotFoundError, ValueError) as exc:
         print(f"next-wave: {exc}", file=sys.stderr)
         return 2

@@ -15,16 +15,16 @@ Follow:
 
 ## Checks
 
-- ACA-01 `validate-requirements-coverage.py --epic <epic> --stage acceptance` exit 0
-- ACA-02 `validate-acceptance.py --epic <epic>` exit 0
-- ACA-03 re-run ≥ 3 P0 rows yourself (all if fewer); commands + results in «Checked»
-- ACA-04 zero P0 `not_verified` / `not_implemented`; `partial` / `disputed` only with PO decision ref
+- ACA-01 `generate-module-docs.py --check --strict` exit 0
+- ACA-02 `validate-verdicts.py --file docs/modules/<module>/increments/<NNN>/verdicts.yaml` exit 0
+- ACA-03 re-run ≥ 3 must-AC yourself (all if fewer); commands + results in `inputs`
+- ACA-04 zero must-AC `not_verified` / `not_implemented`; `partial` / `disputed` only with PO decision ref
 - ACA-05 customer remarks closed or carried with owner + ref
-- «Not checked / Unknowns» filled; any P0 there → not `approved`
+- `not_checked[]` filled; any must-AC there → not `approved`
 
 ## Output
 
-`docs/epic/<epic>/plans/acceptance-auditor/audit-notes.md` per `docs/process/audit-gates.md`
+`docs/modules/<module>/increments/<NNN>/verdicts.yaml` per `docs/process/audit-gates.md`
 
 ## Handoff
 

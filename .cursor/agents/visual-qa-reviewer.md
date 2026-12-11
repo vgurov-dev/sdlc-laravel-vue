@@ -26,7 +26,7 @@ After `frontend-auditor` → `approved`, before `qa-auditor`. Required on `stand
 
 ## Output
 
-`docs/epic/<epic>/plans/qa-planner/visual-verdict.md` (template `docs/templates/module/increments/001/verdicts.yaml`) + screenshots/probe report paths.
+`docs/modules/<module>/increments/<NNN>/verdicts.yaml` (template `docs/templates/module/increments/001/verdicts.yaml`) + screenshots/probe report paths.
 
 ## Handoff
 

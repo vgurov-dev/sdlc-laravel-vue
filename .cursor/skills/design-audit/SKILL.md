@@ -14,11 +14,11 @@ Merged from `design-spec-quality-gate` + `design-consistency-audit`. Live UI che
 ## Workflow (auditor)
 
 1. Artifacts exist at canonical paths (`design-spec` skill). Missing spec or recipe for UI scope → `blocked`.
-2. **DC-AUD-01…06** in `audit-notes.md` (citation budget, tokens, P0 states, responsive, interactions, UC traceability).
+2. **DC-AUD-01…06** in `verdicts.yaml` (citation budget, tokens, P0 states, responsive, interactions, UC traceability).
 3. **Checklist** `.cursor/skills/design-audit/rules/checklist.md` — score each P0 row `pass|fail|n/a + reason`. Collapsed ranges (`V-01…V-10 pass`) are a fail of the section.
 4. **Recipe rows**: every P0 region has UI-ID + RECIPE-ID + KIT-ID + `Ui*` + states + text budget. Stress-state matrix present with fixture names.
 5. **UX-H-01…10 and UX-CR-01…06** on the recipe (`ux-heuristic-audit`).
-6. Cross-check REQUIREMENTS + use-cases (no drift) and approved contracts (no invented props).
+6. Cross-check spec.yaml + use-cases (no drift) and approved contracts (no invented props).
 7. Verdict `approved | rejected | blocked`; gap list only — never patch generator artifacts.
 
 ## Verdict mapping
@@ -32,7 +32,7 @@ Merged from `design-spec-quality-gate` + `design-consistency-audit`. Live UI che
 
 ## Must not
 
-- Approve on REQUIREMENTS prose alone, on happy-path-only specs, or with a concept § instead of recipe rows.
+- Approve on spec.yaml prose alone, on happy-path-only specs, or with a concept § instead of recipe rows.
 - Open a browser to judge pixels (that is `visual-qa-reviewer` after `ui-probes`).
 
 ## Borderline

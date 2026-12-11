@@ -20,9 +20,9 @@ Follow:
 
 Start: `docs/platform/design-system/READ_INDEX.md`.
 
-- frontend execution plan at `plans/frontend-planner/frontend-plan.md` (template: `docs/templates/module/increments/001/brief.md`)
+- frontend execution plan at `docs/modules/<module>/increments/<NNN>/brief.md` (template: `docs/templates/module/increments/001/brief.md`)
 - bound to approved design-spec + **screen-recipe** + contracts
-- missing canonical `plans/design-generator/screen-recipe.md` on UI epic → stop
+- missing canonical `docs/modules/<module>/design.md` on UI epic → stop
 
 ## Handoff
 

@@ -20,9 +20,9 @@ Use when browser-level user journeys must be verified (multi-step UI flows, cros
 Before writing E2E tests, confirm all of the following:
 
 - **`docs/testops/TESTING_STRATEGY.md`** read and followed (TestOps v0.1).
-- **Approved platform packet:** `docs/platform/plans/qa-planner/playwright-visual-gate-approval.md` (visual screenshots on PR).
-- **Approved epic smoke spec** at `docs/testops/smoke-specs/<epic>.md` with **qa-auditor** sign-off (PR comment + doc header).
-- **Approved stack (project):** Playwright — smoke `tests/smoke/<epic>/` (`@layer:smoke`); regression `tests/e2e/<epic>/` (`@layer:e2e-regression`).
+- **Approved platform packet:** `docs/platform/docs/modules/<module>/increments/<NNN>/brief.md` (visual screenshots on PR).
+- **Approved epic smoke spec** at `docs/testops/smoke-specs/<module>.md` with **qa-auditor** sign-off (PR comment + doc header).
+- **Approved stack (project):** Playwright — smoke `tests/smoke/<module>/` (`@layer:smoke`); regression `tests/e2e/<module>/` (`@layer:e2e-regression`).
 - **Execution:** primary run in the **Cursor environment** on the PR branch (`make smoke` / `./scripts/testops/smoke-all.sh` against compose **in that env**). Shared VPS via `SMOKE_BASE_URL` is **optional extra**, never a substitute. Results may go to a local test-report service (e.g. ReportPortal, project `<project>`). **No E2E in GitHub Actions CI.** Attach **QA run evidence** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR — otherwise `qa-auditor` → `blocked`.
 - **Playwright MCP (exploratory):** default **Docker** (`make testops-cursor-ready`, `.cursor/mcp.json` → `:8931`). Host headed mode: `playwright-mcp.sh --host`. Each tester completes **mandatory self-check** in `scripts/dev/playwright-mcp.sh`.
 
@@ -93,7 +93,7 @@ Use when validating that recent changes did not break critical user flows, espec
 - Include at least one scenario for each critical business outcome.
 - Prefer tests with low fixture complexity and high defect-detection value.
 - Reuse existing stable tests before adding new broad suites.
-- CMS-parity KEEP: rich-HTML admin fields painted on public pages get a Playwright `SM-*` row; the PHPUnit parity test (`IT-<EPIC>-CMS-PARITY`) is the CI lock because Playwright is not in GitHub Actions.
+- CMS-parity KEEP: rich-HTML admin fields painted on public pages get a Playwright `SM-*` row; the PHPUnit parity test (`IT-<MODULE>-CMS-PARITY`) is the CI lock because Playwright is not in GitHub Actions.
 - **Testers:** before expanding or signing off smoke, confirm **Playwright MCP self-check** (`scripts/dev/playwright-mcp.sh`) on your workstation when browser exploration is part of the pack review.
 
 ### Acceptable / Unacceptable examples

@@ -17,13 +17,13 @@ Follow:
 
 ## Checks
 
-- `docs/epic/<epic>/pipeline/state.yaml` and `events.log` exist
+- `docs/modules/<module>/increments/<NNN>/pipeline/state.yaml` and `events.log` exist
 - Lane and epic name set
 - Intake planner/generator artifacts present
 
 ## Output
 
-`docs/epic/<epic>/plans/intake-auditor/audit-notes.md` per `docs/process/audit-gates.md`
+`docs/modules/<module>/increments/<NNN>/verdicts.yaml` per `docs/process/audit-gates.md`
 
 ## Handoff
 

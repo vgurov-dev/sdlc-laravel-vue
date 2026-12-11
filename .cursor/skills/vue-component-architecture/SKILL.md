@@ -46,4 +46,4 @@ Use when creating or refactoring Vue pages/components/composables in this reposi
 
 - Page orchestrates; panels own one concern (e.g. `ProfileInformationPanel`, `TwoFactorPanel`); API/polling lives in composables (`useImportStatus`).
 - Mount `Components/UI/*`; no duplicated `inputClass` strings; keep recipe `data-ui` ids on panel roots.
-- Target size: page SFC < 200 lines, child < 150. Larger refactors: document the split in `plans/frontend-planner/` first.
+- Target size: page SFC < 200 lines, child < 150. Larger refactors: document the split in `docs/modules/<module>/increments/<NNN>/brief.md` first.

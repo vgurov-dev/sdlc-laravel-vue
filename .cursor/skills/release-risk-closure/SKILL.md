@@ -25,8 +25,8 @@ Activate when release domain starts and before any final `done` pipeline closure
 
 ## Output contract
 
-- `docs/epic/<epic>/plans/release-*/...`
-- `docs/epic/<epic>/REPORT.md`
+- `docs/modules/<module>/increments/<NNN>/verdicts.yaml` (release check), `docs/modules/<module>/increments/<NNN>/brief.md` § release
+- `docs/modules/<module>/increments/<NNN>/verdicts.yaml`
 - final handoff to `pipeline-orchestrator`.
 
 ## Must

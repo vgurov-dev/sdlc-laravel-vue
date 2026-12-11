@@ -31,8 +31,8 @@ UI work (`src/resources/js/**`, Filament screens, UI requirements) always runs d
 
 `pipeline-orchestrator` is the control plane:
 
-1. Owns `docs/epic/<epic>/pipeline/state.yaml` and append-only `events.log`.
-2. Advances **one wave** at a time via `python3 .cursor/scripts/next-wave.py --epic <epic>`: serial between orders, parallel within an order (`parallel_with`), early planners (`planner_after`).
+1. Owns `increments/<NNN-slug>/pipeline/state.yaml` and append-only `events.log`.
+2. Advances **one wave** at a time via `python3 .cursor/scripts/next-wave.py --increment <module>/<NNN-slug>`: serial between orders, parallel within an order (`parallel_with`), early planners (`planner_after`).
 3. Never opens a stage whose `hard_gates` prerequisite is not `approved` (e.g. design before contracts/frontend, contracts before backend, infrastructure before runtime, acceptance before release).
 4. Works the GitHub `orchestrator` issue queue in chunks; In Progress = issue comment; no issue close without PO yes; daily report covers orchestrator-labeled feature PRs only.
 5. Does not merge while PO eye, red checks or open blockers remain. Waivers need explicit PO ok and an `events.log` line.
@@ -71,8 +71,8 @@ After release `approved`: consolidate the increment delta into the module (`docf
 ```text
 Запускаем pipeline для модуля <module>, инкремент <NNN-slug>.
 Роль: pipeline-orchestrator. Лейн: standard (если не укажу иное).
-Создай/обнови docs/epic/<epic>/pipeline/state.yaml и events.log,
-increments/<NNN-slug>/brief.md + delta.yaml.
+Создай/обнови docs/modules/<module>/increments/<NNN-slug>/pipeline/state.yaml и events.log,
+brief.md + delta.yaml.
 Веди по docs/process/pipeline.md и config.yaml; стоп на approval-gates.
 ```
 

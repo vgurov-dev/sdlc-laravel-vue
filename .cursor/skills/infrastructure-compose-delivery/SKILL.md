@@ -93,7 +93,7 @@ If adding log shipping: coordinate with `observability-platform-gate` — promta
 ## Output contract
 
 - Code changes under `docker/`, `docker-compose*.yml`
-- Plan/evidence: `docs/epic/<epic>/plans/infrastructure-generator/` or `docs/platform/`
+- Plan/evidence: `docs/modules/<module>/increments/<NNN>/brief.md` or `docs/platform/`
 - INF-01/INF-02 evidence in handoff
 
 ## Failure / blocked

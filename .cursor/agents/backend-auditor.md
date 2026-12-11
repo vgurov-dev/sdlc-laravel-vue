@@ -29,14 +29,14 @@ Follow:
 - Compose up; tests run via `docker compose exec app`
 - Work committed and pushed to `origin`
 - Migrations and contract conformance per `backend-db-safety-gate`
-- Security gate SEC-* table in audit notes (`application-security-gate`): policies, negative authz tests, `composer audit`
+- Security gate SEC-* table in verdicts.yaml findings (`application-security-gate`): policies, negative authz tests, `composer audit`
 - Bruno gate (`laravel-best-practices` → `rules/bruno-sync.md`): every new or changed include-list HTTP handle has a matching `.bru` **and** a README row. Named: `docs.route` = Laravel name + method + path. Unnamed (`GET /up`): token `none` + method + path. Invented paths (e.g. `POST /admin/login`) → `rejected`. Unchecked → `blocked`
-- Data spec (when `traceability/data-spec.yaml` exists): `python3 scripts/ci/validate-data-spec.py --epic <epic> --mode impl --base origin/dev` exit 0, else `rejected`
+- Data spec (when `data-spec.yaml` exists): `python3 scripts/ci/validate-data-spec.py --module <module> --mode impl --base origin/dev` exit 0, else `rejected`
 - Unchecked tests or unpushed code → `blocked`
 
 ## Output
 
-`docs/epic/<epic>/plans/backend-auditor/audit-notes.md` per `docs/process/audit-gates.md`
+`docs/modules/<module>/increments/<NNN>/verdicts.yaml` per `docs/process/audit-gates.md`
 
 ## Handoff
 

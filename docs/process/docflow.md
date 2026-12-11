@@ -16,8 +16,8 @@ docs/modules/<module>/
     brief.md         # 20–30 строк: цель, ID, план по доменам, вне скоупа
     delta.yaml       # add/change/remove к spec.yaml / data-spec.yaml
     verdicts.yaml    # вердикты 3 гейтов (validate-verdicts.py)
+    pipeline/        # state.yaml + events.log — состояние оркестратора (next-wave.py --increment <module>/<NNN-slug>)
 
-docs/epic/<epic>/pipeline/{state.yaml, events.log}   # состояние оркестратора (next-wave.py)
 docs/arch/           # архитектура продукта (скелет: docs/templates/arch/)
 docs/testops/        # стратегия тестирования, smoke-спеки
 ```
@@ -43,6 +43,5 @@ docs/testops/        # стратегия тестирования, smoke-спе
 - Входящий запрос (чат, issue) — не SSOT: фиксируется в `spec.yaml` / `brief.md` до планирования.
 - ID требований не перенумеровываются; удалённое требование — `status: removed` в дельте.
 - Один инкремент = одна ветка `feat/**` = один PR в `dev`.
-- Эпики старого формата (`docs/epic/<epic>/plans/…`, `audit-notes.md`) проверяются legacy-валидаторами до закрытия; новые фичи — только этот формат.
 
 См. `docs/process/audit-gates.md`, `docs/process/pipeline.md`, `docs/process/model-routing.md`.

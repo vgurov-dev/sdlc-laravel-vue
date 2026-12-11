@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * TEMPLATE: query-count gate for a list endpoint. Replace the route / model with yours.
- * Traceability: tag with the requirement / NFR test ID from traceability-matrix.yaml.
+ * Traceability: mark with #[Covers('<PREFIX>-AC-NNN')] for the NFR acceptance criterion in spec.yaml.
  *
  * @group perf
  */

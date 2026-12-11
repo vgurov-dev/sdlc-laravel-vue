@@ -47,7 +47,7 @@ Activate the matching skill from the catalog BEFORE working in its domain (Larav
 
 ## Design concept (UI)
 
-Start `docs/platform/design-system/READ_INDEX.md`; SSOT `docs/epic/shared/ux-ui/design-concept.md`; recipes `docs/platform/design-system/recipes/`. Applies to Vue/Inertia and Filament. UI PR: cite RECIPE-ID + KIT-ID; auditors use handbook §7 + `ui-probes`. Rule `.cursor/rules/design-concept-compliance.mdc`.
+Start `docs/platform/design-system/READ_INDEX.md`; SSOT `docs/modules/shared/ux-ui/design-concept.md`; recipes `docs/platform/design-system/recipes/`. Applies to Vue/Inertia and Filament. UI PR: cite RECIPE-ID + KIT-ID; auditors use handbook §7 + `ui-probes`. Rule `.cursor/rules/design-concept-compliance.mdc`.
 
 === boost rules ===
 

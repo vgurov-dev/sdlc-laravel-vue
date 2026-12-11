@@ -19,8 +19,8 @@ Start: `docs/platform/design-system/READ_INDEX.md`.
 
 ## Outputs
 
-- design artifacts under `plans/design-generator/` or mapped design folder
-- **required on UI (canonical):** `plans/design-generator/screen-recipe.md` (template `docs/templates/module/design.md`). Every P0 region carries a UI-ID (rendered as `data-ui`) and a text budget. Include **UX-H + UX-CR self-score** (not a verdict).
+- design artifacts under `docs/modules/<module>/increments/<NNN>/brief.md` or mapped design folder
+- **required on UI (canonical):** `docs/modules/<module>/design.md` (template `docs/templates/module/design.md`). Every P0 region carries a UI-ID (rendered as `data-ui`) and a text budget. Include **UX-H + UX-CR self-score** (not a verdict).
 - **required on figma branch:** `figma-kit-map.md`
 - branch evidence (`figma` links or no-figma rationale)
 - cite `docs/platform/design-system/concept/design-concept.md` § per surface (citation budget: recipe + kit + **one** §); epic output is `design-spec-no-figma.md` (not a copy of concept)

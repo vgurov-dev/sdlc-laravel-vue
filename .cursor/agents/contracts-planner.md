@@ -17,7 +17,7 @@ Follow:
 ## Outputs
 
 - contract decomposition plan across backend/frontend/db surfaces
-- data concepts per FR (owner column / derived / external, copies) — input for `traceability/data-spec.yaml`
+- data concepts per FR (owner column / derived / external, copies) — input for `data-spec.yaml`
 - Inertia UI contracts include UX states, `uiState`, responsive notes from approved design-spec
 
 ## Handoff

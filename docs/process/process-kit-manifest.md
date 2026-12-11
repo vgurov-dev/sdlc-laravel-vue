@@ -10,7 +10,7 @@
 
 | Path | Purpose |
 | --- | --- |
-| `docs/process/config.yaml` | lanes (incl. `bootstrap`), domains, hard_gates (incl. artifact close-gates), artifact_gates.effective_at (kit default = epoch: gates apply from day one) |
+| `docs/process/config.yaml` | lanes (incl. `bootstrap`), domains, hard_gates, lane_modes, audit_gates |
 | `docs/process/pipeline.md`, `rules.md`, `glossary.md`, `docflow.md`, `audit-gates.md`, `README.md` | process SSOT (docflow v2 + 3 gates) |
 | `docs/templates/module/**`, `docs/process/schemas/verdicts.schema.json`, `scripts/ci/validate-verdicts.py` + test | модуль/инкремент + вердикты гейтов |
 | `docs/process/process-kit-manifest.md`, `project-profile-schema.md` | reusability docs |
@@ -20,15 +20,13 @@
 | `.cursor/skills/{epic-recognition,intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from the upstream framework) |
 | `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
 | `.cursor/skills/qa-workflow/` | bootstrap QA (BQA-*) |
-| `scripts/ci/validate-pipeline-auditors.py` + test | process CI gate |
 | `scripts/ci/project-profile-lint.py` + test | profile schema gate |
 | `scripts/ci/validate-process-kit.py` + test | Layer 1 completeness |
-| `scripts/ci/validate-audit-reports.py` + test | гейт против пустых/формальных аудитов |
 | `.cursor/hooks.json`, `.cursor/hooks/{sdlc_hooks.py,config.json}`, `.cursor/sandbox.json` | хуки оркестратора, guard'ы shell/secrets/prod, sandbox (см. `docs/kit/hooks-and-guards.md`) |
-| `.cursor/scripts/next-wave.py` + `scripts/ci/test_next_wave.py` | детерминированный расчёт следующей волны |
+| `.cursor/scripts/{next-wave.py,pipeline_state.py}` + `scripts/ci/test_next_wave.py` | детерминированный расчёт следующей волны инкремента |
+| `scripts/ci/pr-report-comment-bodies.sh`, `scripts/ci/parse-gate-verdicts.py`, `.github/workflows/pr-report-comments.yml` | секции отчёта в PR (вердикты гейтов из `verdicts.yaml`) |
 | `.gitleaks.toml`, `.github/workflows/reusable-gitleaks.yml` | сканирование секретов |
 | `scripts/ci/check-actions-pinned.py`, `scripts/ci/token-baseline.py`, `docs/kit/token-baseline.md`, `docs/process/token-budget.json` | pin actions по SHA; бюджет контекста |
-| `scripts/ci/validate-requirements-coverage.py`, `validate-acceptance.py`, `src-inventory.py` + `test_requirements_acceptance.py`; skill `acceptance-verification` | полнота требований и приёмка (fail-closed) |
 | `scripts/ci/validate-data-spec.py` + test; `docs/process/data-spec.md`, `schemas/data-spec.schema.json`, `docs/templates/module/data-spec.yaml`; skill `data-spec-contract` | требование → данные → контракт → БД → копии → тесты |
 | `scripts/ci/ui-static-lint.py` + test; `scripts/ci/ui-probes-selftest.sh` + fixtures; `templates/laravel-app/tests/ui-probes/`; skill `ui-probes` | детерминированные UI-пробы (токены, заголовки, переполнение, axe) |
 | `scripts/ci/check-model-routing.py` + test; `docs/process/model-routing.{md,yaml}`; rule `model-routing.mdc` | уровень модели по ролям |
@@ -54,14 +52,14 @@
 | `vps-ci-cd-delivery`, `vps-deploy-integration-gate` | `remote.*` (skip vps skills if `remote.model: none`) |
 | `AGENTS.md` (kit ships `AGENTS.example.md` — merge with the Laravel Boost output) | service names from profile |
 
-### Layer 3 — Instance (created by bootstrap epic)
+### Layer 3 — Instance (created by bootstrap increment)
 
 | Artifact | Owner |
 | --- | --- |
 | `docker-compose*.yml`, `docker/` | infrastructure-generator |
 | `.github/workflows/*` | infrastructure-generator (R5 patterns) |
-| `scripts/server/`, `scripts/deploy/` | platform-stands epic |
-| `docs/platform/**`, `docs/testops/**` | follow-on epics |
+| `scripts/server/`, `scripts/deploy/` | platform stands increment |
+| `docs/platform/**`, `docs/testops/**` | follow-on increments |
 | Vue Design System recipes + compiler skills (`docs/platform/design-system/recipes/`, `design-spec`, `ui-probes` route config) | **Layer 3** — instance Vue UI kit. Not Layer 1: greenfield may have no Vue UI. The kit ships the skills, **not** the design system itself. |
 
 ---
@@ -74,9 +72,9 @@
 - [ ] CI: `pipeline-auditors` + `project-profile-lint` only
 - [ ] CI green
 
-### PR-2 — Bootstrap epic: intake → architecture
+### PR-2 — Bootstrap increment: intake → architecture
 
-- [ ] `docs/epic/platform-bootstrap/pipeline/` — `lane: bootstrap`; `docs/modules/platform/spec.yaml`, `docs/arch/`
+- [ ] `docs/modules/platform/increments/001-bootstrap/pipeline/` — `lane: bootstrap`; `docs/modules/platform/spec.yaml`, `docs/arch/`
 - [ ] Auditors: intake, requirements, architecture → `approved`
 
 ### PR-3 — Local stack
@@ -96,9 +94,9 @@
 - [ ] `qa-workflow` BQA-01…06
 - [ ] All `ci.blocking_jobs` in profile green (incl. audit/phpstan when enabled)
 - [ ] `runtime-auditor` after `infrastructure-auditor` (hard_gate)
-- [ ] `platform-bootstrap` → `done`
+- [ ] `platform/001-bootstrap` → `done`
 
-VPS stands → separate epic `platform-stands` (standard lane).
+VPS stands → separate increment `platform/002-stands` (standard lane).
 
 ---
 
@@ -131,10 +129,10 @@ Guard — job stays green no-op until code exists:
 
 ## Transfer done criteria
 
-- [ ] 5 PR checklist complete; `platform-bootstrap` = `done`
+- [ ] 5 PR checklist complete; `platform/001-bootstrap` = `done`
 - [ ] `docker compose up -d` → all `compose.required_up` Up
 - [ ] All profile `ci.blocking_jobs` green
-- [ ] First product epic can start in `standard` lane without waivers
+- [ ] First product increment can start in `standard` lane without waivers
 
 ## Docflow v2 (Layer 1)
 

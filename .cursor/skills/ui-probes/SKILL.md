@@ -18,7 +18,7 @@ Optional screenshot baseline: `UI_PROBES_SCREENSHOTS=1` → `toHaveScreenshot` p
 
 ## Inputs
 
-- Routes × states from `plans/frontend-planner/frontend-plan.md` § UX states (`ui-states`) → `ui-probes.routes.json`.
+- Routes × states from `docs/modules/<module>/increments/<NNN>/brief.md` § UX states (`ui-states`) → `ui-probes.routes.json`.
 - Viewports 390/768/1280/1440; stress fixtures (empty / many / long-text / error) from the seeder named in the design stress matrix (`design-spec`).
 - `data-ui` ids from the screen recipe — selectors and findings key on them.
 

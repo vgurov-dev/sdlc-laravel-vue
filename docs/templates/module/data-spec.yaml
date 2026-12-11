@@ -1,22 +1,22 @@
-# Data spec модуля — docs/modules/<module>/data-spec.yaml (docflow v2; в эпиках v1 — docs/epic/<epic>/traceability/data-spec.yaml c ключом epic)
+# Data spec модуля — docs/modules/<module>/data-spec.yaml (docflow v2).
 # Пишет contracts-generator (skill data-spec-contract), проверяет scripts/ci/validate-data-spec.py:
 #   --mode plan  (contracts-auditor), --mode impl (backend-auditor, qa), --mode merge (release → docs/arch/data-dictionary.yaml).
 # Схема: docs/process/schemas/data-spec.schema.json. Процесс: docs/process/data-spec.md.
-# Цепочка: FR → концепт (DC-*) → владелец (одна колонка БД | derived | external) → поле контракта → читатели → копии → тесты.
+# Цепочка: требование (spec.yaml REQ-ID) → концепт (DC-*) → владелец (одна колонка БД | derived | external) → поле контракта → читатели → копии → тесты.
 version: 1
-module: orders                  # или epic: <slug> для эпиков v1
+module: orders
 
-# FR без данных (чистый UI, навигация, тексты) — явно, с причиной. Каждый FR эпика: либо здесь, либо в concepts[].fr.
-non_data_fr:
-  FR-1.4: "сортировка на клиенте, данные не меняются"
+# Требования без данных (чистый UI, навигация, тексты) — явно, с причиной.
+# Каждое требование spec.yaml: либо здесь, либо в concepts[].fr.
+non_data_fr: {}                 # ORD-REQ-00N: "сортировка на клиенте, данные не меняются"
 
-# Колонки, которые миграции эпика добавляют не ради концепта (служебные) — иначе DI4 падает.
+# Колонки, которые миграции инкремента добавляют не ради концепта (служебные) — иначе DI4 падает.
 non_data_columns:
   orders.legacy_import_id: "технический ключ импорта, в UI/API не уходит"
 
 concepts:
-  - id: DC-ORDER-TOTAL            # DC-<ENTITY>-<ATTR>, стабилен между эпиками (ключ data-dictionary)
-    fr: [FR-1.2]
+  - id: DC-ORDER-TOTAL            # DC-<ENTITY>-<ATTR>, стабилен между модулями (ключ data-dictionary)
+    fr: [ORD-REQ-001]
     meaning: "Итоговая сумма заказа с учётом скидок, без доставки, в рублях"
     owner:
       kind: column                # column | derived | external
@@ -24,14 +24,14 @@ concepts:
       type: decimal(12,2)
       constraints: [not_null, ">= 0"]
       generated: false            # true — значение пишет job/trigger → копиям нужен refresh_required
-    contract:                     # где поле видно снаружи (файлы относительно эпика)
-      - file: plans/contracts-generator/api-orders.md
+    contract:                     # где поле видно снаружи (файлы относительно модуля)
+      - file: contracts/orders.openapi.yaml
         field: total_amount
     readers:                      # код, который читает поле (impl: файл существует и упоминает поле)
       - src/app/Http/Resources/OrderResource.php
     forbid_literals: []           # строки, запрещённые в src/ вне allow_in (магические статусы, формулы)
     allow_in: []
-    tests: [IT-ORD-01]            # ID из traceability-matrix.yaml (или в коде тестов)
+    tests: [IT-ORD-01]            # имя/ID теста; impl-режим ищет его в коде тестов
     copies:                       # денормализация: индекс поиска, кэш, витрина
       - store: search-index       # search-index | cache | table | materialized-view
         ref: orders_index.total
@@ -40,14 +40,14 @@ concepts:
         parity_test: IT-ORD-02    # тест паритета копия ↔ владелец (шаблон PG ↔ индекс: docs/process/data-spec.md §6)
 
   - id: DC-ORDER-STATUS-LABEL
-    fr: [FR-1.3]
+    fr: [ORD-REQ-002]
     meaning: "Подпись статуса для списка заказов"
     owner:
       kind: derived
       derived_from: [DC-ORDER-STATUS]
       formula: "OrderStatus::label() из enum"   # accessor / view / query — где живёт вычисление
     contract:
-      - file: plans/contracts-generator/api-orders.md
+      - file: contracts/orders.openapi.yaml
         field: status_label
     readers: [src/app/Http/Resources/OrderResource.php]
     forbid_literals: ["'Отменён'"]
@@ -56,7 +56,7 @@ concepts:
     tests: []
 
   - id: DC-ORDER-STATUS
-    fr: [FR-1.3]
+    fr: [ORD-REQ-002]
     meaning: "Статус заказа (enum OrderStatus)"
     owner:
       kind: column

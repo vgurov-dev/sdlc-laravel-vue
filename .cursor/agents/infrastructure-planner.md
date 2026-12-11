@@ -19,7 +19,7 @@ Follow:
 
 ## Outputs
 
-- `docs/epic/<epic>/plans/infrastructure-planner/plan-infrastructure.md` (from template)
+- `docs/modules/<module>/increments/<NNN>/brief.md` (from template)
 - Explicit: profiles (default / test / staging), local vs remote scope, rollback
 
 ## Handoff

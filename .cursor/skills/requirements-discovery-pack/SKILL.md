@@ -18,7 +18,7 @@ Apply during intake and requirements work, before architecture approval, wheneve
 
 ## Inputs
 
-- Source material under `docs/epic/<epic>/inbox/`.
+- Source material under `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Existing project profile, including runtime, environments, and declared integrations.
 - Approved or draft use cases and global constraints.
 - Prior architecture, platform, or compliance decisions when reusing a project.
@@ -29,12 +29,12 @@ Core policy owns discovery completeness, provenance, and traceability. Project s
 
 ## Outputs
 
-- `docs/epic/<epic>/CONTEXT.md`.
-- Planner artifacts under `docs/epic/<epic>/plans/requirements-planner/`.
+- `docs/modules/<module>/increments/<NNN>/brief.md`.
+- Planner artifacts under `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Traceability from context items to `UC-*`, `FR-*`, `NFR-*`, or explicit deferrals.
 - Discovery completeness statement in the requirements auditor handoff.
 
-## Required CONTEXT.md sections
+## Required brief.md § context sections
 
 1. **Sources** — authoritative inputs and their freshness.
 2. **External systems** — APIs, data sources, identity providers, payment, messaging, analytics.
@@ -64,9 +64,9 @@ Core policy owns discovery completeness, provenance, and traceability. Project s
 
 - Every external dependency has an owner, interface class, and disposition.
 - Blocking assumptions are resolved or explicitly accepted by the decision owner.
-- Requirements auditor can trace each architecture-driving fact to CONTEXT.md or REQUIREMENTS.md.
+- Requirements auditor can trace each architecture-driving fact to brief.md § context or spec.yaml.
 - Downstream workflow specialization is unlikely to require immediate profile rediscovery.
-- `CONTEXT.md` is non-empty and structurally complete.
+- `brief.md` § context is non-empty and structurally complete.
 
 ## Failure Protocol
 
@@ -74,4 +74,4 @@ Use `blocked` for missing source authority or unresolved blocking decisions. Use
 
 ## Template
 
-`docs/templates/module/spec.yaml` (the discovery baseline goes into the module `spec.yaml` / increment `brief.md`). Pair with `requirements-architecture-management` (UC/BR/FR/NFR) — CONTEXT.md is the discovery baseline, requirements are the normative output.
+`docs/templates/module/spec.yaml` (the discovery baseline goes into the module `spec.yaml` / increment `brief.md`). Pair with `requirements-architecture-management` (UC/BR/FR/NFR) — brief.md § context is the discovery baseline, requirements are the normative output.

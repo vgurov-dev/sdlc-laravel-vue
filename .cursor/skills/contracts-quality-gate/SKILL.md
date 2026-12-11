@@ -26,7 +26,7 @@ Activate during contracts domain execution and whenever contract ambiguity block
 
 ## Output contract
 
-- `docs/epic/<epic>/plans/contracts-generator/*.md`
+- `docs/modules/<module>/contracts/`
 - Handoff packet to backend/frontend planners.
 
 ## Must
@@ -96,7 +96,7 @@ ErrorResponse:
 
 Перед approve `contracts-auditor` сверяет:
 
-- Любая мутация, описанная в контракте, имеет **policy** в `REQUIREMENTS.md` / архитектуре (или явный публичный endpoint с rate limit).
+- Любая мутация, описанная в контракте, имеет **policy** в `spec.yaml` / архитектуре (или явный публичный endpoint с rate limit).
 - Поля, помеченные как «только сервер», **отсутствуют** в Inertia props для гостя (таблица «route → props → роль»).
 
 ### Пример: reject контракта (формулировка)

@@ -61,14 +61,14 @@ class ValidateProcessKitTest(unittest.TestCase):
             (root / "docs/process/rules.md").write_text("x", encoding="utf-8")
             (root / ".cursor/agents").mkdir(parents=True)
             (root / ".cursor/agents/a.md").write_text(
-                "see `docs/process/rules.md`, `docs/process/gone.md`, `docs/epic/INDEX.md`,"
-                " `docs/epic/<epic>/x.md`, `docs/templates/<domain>-<role>/`\n",
+                "see `docs/process/rules.md`, `docs/process/gone.md`, `docs/kit/old.md`,"
+                " `docs/modules/<module>/x.md`, `docs/templates/<domain>-<role>/`\n",
                 encoding="utf-8",
             )
             (root / "docs/process/README.md").write_text("[ok](./rules.md) [bad](./nope.md)\n", encoding="utf-8")
             errors = vpk.validate_doc_refs(root)
             self.assertTrue(any("docs/process/gone.md" in e for e in errors), errors)
-            self.assertTrue(any("docs/epic/INDEX.md" in e for e in errors), errors)
+            self.assertTrue(any("docs/kit/old.md" in e for e in errors), errors)
             self.assertTrue(any("./nope.md" in e for e in errors), errors)
             self.assertFalse(any("rules.md`" in e or "<" in e for e in errors), errors)
             self.assertEqual(len(errors), 3, errors)

@@ -30,9 +30,9 @@ The agent should treat **formatting and linting** as **language-specific**: back
 | PHP/Laravel (controllers, models, requests, routes, jobs, etc.) | `laravel-best-practices` |
 | Authentication / Fortify / 2FA / profile (PHP or related UI) | `fortify-development` |
 | Tailwind classes in Vue/Blade/JSX templates, layout/styling work | `tailwindcss-development` |
-| QA planning, test docs in `docs/epic/<epic>/plans/qa-planner/`, tester questions in REQUIREMENTS | `qa-workflow` |
-| Product requirements structure, `docs/epic/<epic>/` workflows | `requirements-architecture-management` |
-| Laravel feature delivery from `docs/epic/<epic>/plans/backend-generator/`, `docs/epic/<epic>/plans/contracts-generator/`, `docs/epic/<epic>/plans/qa-planner/` + REQUIREMENTS | `laravel-backend-delivery` |
+| QA planning, test docs in `docs/modules/<module>/increments/<NNN>/brief.md`, tester questions in spec.yaml | `qa-workflow` |
+| Product requirements structure, `docs/modules/<module>/` workflows | `requirements-architecture-management` |
+| Laravel feature delivery from `docs/modules/<module>/increments/<NNN>/brief.md`, `docs/modules/<module>/contracts/`, `docs/modules/<module>/increments/<NNN>/brief.md` + spec.yaml | `laravel-backend-delivery` |
 
 If multiple rows apply, load **all** matching skills before declaring work complete.
 

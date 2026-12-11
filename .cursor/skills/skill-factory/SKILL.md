@@ -8,7 +8,7 @@ description: Meta-skill for creating, patching, and retiring Cursor skills and o
 ## Role and responsibility
 
 - Role: `skill-factory` (on-demand; not a pipeline domain).
-- Scope: `.cursor/skills/`, `.cursor/agents/`, `docs/process/rules.md`, `docs/process/config.yaml` (optional roles only), `AGENTS.md` Skills Activation, `docs/templates/`, `docs/platform/plans/skill-factory/`.
+- Scope: `.cursor/skills/`, `.cursor/agents/`, `docs/process/rules.md`, `docs/process/config.yaml` (optional roles only), `AGENTS.md` Skills Activation, `docs/templates/`, `docs/platform/skill-factory/`.
 - Primary quality goals: no duplicate skills, fail-closed gates stay fail-closed, user approval before writes.
 
 ## When to activate
@@ -28,7 +28,7 @@ description: Meta-skill for creating, patching, and retiring Cursor skills and o
 ## Approval protocol
 
 1. **Inventory** existing skills/agents and `docs/process/rules.md` skill map.
-2. **Propose** in chat and/or `docs/platform/plans/skill-factory/proposal-<topic>.md`: paths, why, duplicates, risks.
+2. **Propose** in chat and/or `docs/platform/skill-factory/proposal-<topic>.md`: paths, why, duplicates, risks.
 3. **Wait** for user selection (which items to apply).
 4. **Write** only selected paths. Commit those paths. Do not mix with unrelated product code.
 
@@ -64,7 +64,7 @@ When adapting an allowlisted skill: **port patterns**, do not paste verbatim if 
 | Skill map | `docs/process/rules.md` |
 | Optional dispatch | `docs/process/config.yaml` → `orchestrator_optional_roles` |
 | Activation blurb | `AGENTS.md` → Skills Activation |
-| Retro | `docs/platform/plans/skill-factory/retro-<epic>-<YYYY-MM-DD>.md` (what failed, which skill/rule changes, evidence) |
+| Retro | `docs/platform/skill-factory/retro-<module>-<YYYY-MM-DD>.md` (what failed, which skill/rule changes, evidence) |
 
 ## Retro after a cycle
 

@@ -18,13 +18,13 @@ Merged from `vue-ux-states-checklist` + `frontend-contract-regression`.
 | partial | if contract | skeleton or previous results | partial payload |
 | long text | yes | wraps or truncates per recipe text budget, no overlap | stress seeder (long strings, 60-char unbroken token) |
 
-The same matrix (× viewports 390/768/1280/1440) is what `ui-probes` executes — keep the route/state list in `plans/frontend-planner/frontend-plan.md` § UX states as the probe input.
+The same matrix (× viewports 390/768/1280/1440) is what `ui-probes` executes — keep the route/state list in `docs/modules/<module>/increments/<NNN>/brief.md` § UX states as the probe input.
 
 ## Contract rules
 
-1. Props, payload fields and route params map to approved contracts (`plans/contracts-generator/`). Undocumented field use → escalate, never silent fallback.
+1. Props, payload fields and route params map to approved contracts (`docs/modules/<module>/contracts/`). Undocumented field use → escalate, never silent fallback.
 2. Optional fields are not assumed present; render the empty/partial path.
-3. Admin-managed public copy: admin field → painted Vue verified by a parity test (`IT-<EPIC>-CMS-PARITY`), not by prop-only tests.
+3. Admin-managed public copy: admin field → painted Vue verified by a parity test (`IT-<MODULE>-CMS-PARITY`), not by prop-only tests.
 4. Temporary fallback only with expiry/removal note.
 
 ## Roles

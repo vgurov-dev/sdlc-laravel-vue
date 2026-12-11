@@ -19,7 +19,7 @@ Follow:
 
 ## Outputs
 
-- backend execution plan at `docs/epic/<epic>/plans/backend-planner/` (template: `docs/templates/module/increments/001/brief.md`)
+- backend execution plan at `docs/modules/<module>/increments/<NNN>/brief.md` (template: `docs/templates/module/increments/001/brief.md`)
 - bound to approved contracts
 
 ## Bruno (mandatory in every plan)

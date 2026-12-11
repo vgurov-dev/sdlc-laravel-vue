@@ -4,7 +4,7 @@
 # pr-report-comment-bodies.sh — Генерирует markdown-тела секций для PR-комментариев.
 #
 # Description:
-#   Читает events.log (via parse-auditor-matrix.py), git diff base..head,
+#   Читает verdicts.yaml инкремента (via parse-gate-verdicts.py), git diff base..head,
 #   composer/npm audit, и пишет .tmp-pr-report/section-*.md. Workflow
 #   затем постит их как отдельные PR-комментарии (метка-маркером каждый).
 #   Запускается из .github/workflows/pr-report-comments.yml.
@@ -16,7 +16,7 @@
 #   BASE_SHA       — обязат. — git SHA базового ref
 #   HEAD_SHA       — обязат. — git SHA head ref
 #   OUTPUT_DIR     — default: .tmp-pr-report (relative; без '..')
-#   FEATURE_SLUG   — optional — имя фичи; иначе выводится из ветки
+#   FEATURE_INCREMENT — optional — <module>/<NNN-slug>; иначе выводится из диффа (docs/modules/*/increments/*)
 #   WORKSPACE_ROOT — optional — путь к репо
 #   APP_DIR        — default: src — каталог Laravel/Vue приложения (для секций про tests/)
 #
@@ -27,7 +27,7 @@
 #   docs/process/pipeline.md (§ PO eye and merge)
 #
 # Notes:
-#   Зависит от scripts/ci/parse-auditor-matrix.py. OUTPUT_DIR валидируется
+#   Зависит от scripts/ci/parse-gate-verdicts.py. OUTPUT_DIR валидируется
 #   на относительность и отсутствие '..' (R12 — защита от path traversal).
 #
 set -euo pipefail
@@ -55,26 +55,25 @@ mkdir -p "$OUT"
 CHANGED_ALL="${OUT}/changed-all.txt"
 git diff --name-only "${BASE_SHA}" "${HEAD_SHA}" > "${CHANGED_ALL}" || true
 
-# --- §1 auditors (from docs/epic/<epic>/pipeline/events.log via parse-auditor-matrix.py) ---
+# --- §1 gate verdicts (docs/modules/<module>/increments/<NNN>/verdicts.yaml via parse-gate-verdicts.py) ---
 ROOT="${WORKSPACE_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
-SLUG="${FEATURE_SLUG:-}"
-if [[ -z "${SLUG}" ]]; then
-  SLUG=$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}" 2>/dev/null | grep -oE '^docs/epic/[^/]+' | head -1 | cut -d/ -f3 || true)
+INC="${FEATURE_INCREMENT:-}"
+if [[ -z "${INC}" ]]; then
+  INC=$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}" 2>/dev/null | grep -oE '^docs/modules/[^/]+/increments/[^/]+' | head -1 | cut -d/ -f3,5 || true)
 fi
-# R12: reject FEATURE_SLUG values that contain anything except a safe feature
-# name charset. PR branch names like 'feature/../../etc/passwd' would otherwise
-# build a path outside docs/epic/.
-if [[ -n "$SLUG" ]] && ! [[ "$SLUG" =~ ^[A-Za-z0-9._-]+$ ]]; then
-  echo "FEATURE_SLUG rejected (unsafe characters): '$SLUG'" >&2
-  SLUG=""
+# R12: reject increment ids outside a safe charset (`<module>/<NNN-slug>`), so a crafted
+# branch/env value cannot build a path outside docs/modules/.
+if [[ -n "$INC" ]] && ! [[ "$INC" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+  echo "FEATURE_INCREMENT rejected (unsafe characters): '$INC'" >&2
+  INC=""
 fi
-if [[ -n "${SLUG}" ]] && [[ -f "${ROOT}/scripts/ci/parse-auditor-matrix.py" ]]; then
-  python3 "${ROOT}/scripts/ci/parse-auditor-matrix.py" "${ROOT}/docs/epic/${SLUG}/pipeline/events.log" > "${OUT}/section-auditors.md"
-elif [[ -f "${ROOT}/scripts/ci/parse-auditor-matrix.py" ]]; then
-  python3 "${ROOT}/scripts/ci/parse-auditor-matrix.py" --missing-slug > "${OUT}/section-auditors.md"
-else
-  echo "parse-auditor-matrix.py not found" >&2
+if [[ ! -f "${ROOT}/scripts/ci/parse-gate-verdicts.py" ]]; then
+  echo "parse-gate-verdicts.py not found" >&2
   exit 1
+elif [[ -n "${INC}" ]]; then
+  python3 "${ROOT}/scripts/ci/parse-gate-verdicts.py" "${ROOT}/docs/modules/${INC%%/*}/increments/${INC#*/}/verdicts.yaml" > "${OUT}/section-auditors.md"
+else
+  python3 "${ROOT}/scripts/ci/parse-gate-verdicts.py" --missing > "${OUT}/section-auditors.md"
 fi
 
 # --- §2 PHP / Vue ---

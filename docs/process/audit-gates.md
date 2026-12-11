@@ -31,7 +31,4 @@ rejected → approved), действует последняя по гейту.
 Релиз: `python3 scripts/ci/validate-verdicts.py --release-ready --file …/verdicts.yaml --sha "$(git rev-parse HEAD)"` —
 все гейты лейна approved, code/acceptance — на релизимом коммите. Деплой — только dev/stand.
 
-## Совместимость
-
-Эпики в `docs/epic/<epic>/` со старыми `audit-notes.md` продолжают валидироваться `validate-audit-reports.py`.
-Новые инкременты ведутся в docflow v2 (`docs/process/docflow.md`).
+Структура модуля и инкремента: `docs/process/docflow.md`.

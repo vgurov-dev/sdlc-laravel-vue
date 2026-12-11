@@ -15,9 +15,8 @@ Follow:
 
 ## Outputs
 
-- `docs/epic/<epic>/plans/acceptance-generator/acceptance-report.md` (template `docs/templates/module/increments/001/verdicts.yaml`)
-- `docs/epic/<epic>/plans/acceptance-generator/customer-remarks-registry.md` when PO/QA remarks exist
-- `python3 scripts/ci/validate-acceptance.py --epic <epic>` exit 0
+- evidence per AC (status + link) in `docs/modules/<module>/increments/<NNN>/brief.md` § acceptance; remarks `REM-NNN` when PO/QA remarks exist
+- `python3 scripts/ci/generate-module-docs.py --check --strict` exit 0
 - Known problems section: everything you saw but could not fix or verify (hidden = process incident)
 
 ## Must not

@@ -1,4 +1,4 @@
 # Data dictionary — собирается scripts/ci/validate-data-spec.py --mode merge. Руками не править.
-# Источник: docs/epic/<epic>/traceability/data-spec.yaml каждого эпика. Процесс: docs/process/data-spec.md.
+# Источник: docs/modules/<module>/data-spec.yaml каждого эпика. Процесс: docs/process/data-spec.md.
 version: 1
 concepts: []

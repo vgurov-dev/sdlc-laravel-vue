@@ -4,7 +4,7 @@
 | --- | --- |
 | Статус | proposed \| accepted \| superseded by ADR-NNNN \| deprecated |
 | Дата | <YYYY-MM-DD> |
-| Эпик | `<epic>` (`plans/architecture-generator/architecture.md`) |
+| Инкремент | `<module>/<NNN>` (`docs/modules/<module>/increments/<NNN>/brief.md`) |
 | Требования | FR-… / NFR-… |
 | Авторы | architecture-generator; ревью — architecture-auditor |
 

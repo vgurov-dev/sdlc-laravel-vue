@@ -29,7 +29,7 @@ Core policy owns secure access, secret handling, environment isolation, and repr
 
 ## Outputs
 
-- Platform baseline section in `docs/epic/<epic>/plans/infrastructure-generator/platform.md`.
+- Platform baseline section in `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Staging access, secrets, TLS, logging, and isolation evidence.
 - CI blocking-check verification evidence.
 - Non-production deploy, health, and smoke evidence when staging is in scope.

@@ -52,13 +52,13 @@ AGENTS.example.md              шаблон AGENTS.md (Laravel Boost + Skills Ac
 
 ### 1. Конвейер агентов (Cursor)
 
-Каждая фича — **инкремент** модуля `docs/modules/<module>/increments/<NNN>/` (`docs/process/docflow.md`); состояние конвейера — `docs/epic/<epic>/pipeline/`. Стадии (домены) задаются в `docs/process/config.yaml`:
+Каждая фича — **инкремент** модуля `docs/modules/<module>/increments/<NNN>/` (`docs/process/docflow.md`); состояние конвейера — `increments/<NNN>/pipeline/` (id инкремента `<module>/<NNN>`). Стадии (домены) задаются в `docs/process/config.yaml`:
 
 `intake → requirements → architecture → design → contracts → backend / frontend → qa → runtime → acceptance → release`, плюс `infrastructure` (порядок 6). `acceptance-planner` стартует рано — сразу после одобрения requirements.
 
 - На каждую стадию — **триада** агентов `.cursor/agents/<domain>-<role>.md`:
   **planner** (секция в `brief.md`) → **generator** (реализация/артефакты) → **auditor** (чек-лист одного из 3 гейтов → `verdicts.yaml`).
-- **`pipeline-orchestrator`** ведёт состояние эпика (`pipeline/state.yaml`, `events.log`), выбирает **lane** (`fast` / `standard` / `critical` / `bootstrap`) и запускает стадии по очереди. Auditor работает fail-closed (`skills/auditor-fail-closed`): нет доказательств — нет `approved`.
+- **`pipeline-orchestrator`** ведёт состояние инкремента (`pipeline/state.yaml`, `events.log`), выбирает **lane** (`fast` / `standard` / `critical` / `bootstrap`) и запускает стадии по очереди. Auditor работает fail-closed (`skills/auditor-fail-closed`): нет доказательств — нет `approved`.
 - **Rules** (`.cursor/rules`) — всегда-включённые/по глобам ограничения: запуск PHP/Node только через `docker compose`, deploy-local-first, долговечные shell-скрипты, коммиты документов только после согласования и т.д.
 - **Skills** (`.cursor/skills`) — детальные чек-листы стадий (backend/frontend delivery, QA-gates, security, design-consistency, infra/compose/CI, vps-*). Агенты подключают их по списку `skills` в своём `.cursor/agents/<role>.md`.
 - Документы модуля и инкремента — по шаблонам `docs/templates/module/`; evidence — CI artifacts, не файлы в репо.
@@ -72,12 +72,11 @@ CI проверяет то, что агенты обязаны были сдел
 | `actionlint` | синтаксис workflows | actionlint |
 | `php-quality` | Pint, PHPStan, PHPUnit, `composer audit` | `reusable-php-quality.yml` |
 | `frontend-quality` | ESLint, Vite build, тесты | `reusable-frontend-quality.yml` |
-| `pipeline-auditors` (только PR) | вердикты auditor'ов, матрицы, traceability, полнота требований, приёмка, data spec, UI-линт добавленных строк по диффу к базовой ветке | `scripts/ci/validate-pipeline-auditors.py`, `validate-traceability.py`, `validate-requirements-coverage.py`, `validate-acceptance.py`, `validate-data-spec.py`, `ui-static-lint.py` |
+| `pipeline-auditors` (только PR) | `verdicts.yaml` 3 гейтов, traceability `spec.yaml` ↔ `#[Implements]`/`#[Covers]`, data spec, UI-линт добавленных строк по диффу к базовой ветке | `scripts/ci/validate-verdicts.py`, `generate-module-docs.py --check`, `validate-data-spec.py`, `ui-static-lint.py` |
 | `process-kit` | полнота Layer 1 + self-tests валидаторов, `model:` агентов по `model-routing.yaml` | `scripts/ci/validate-process-kit.py --run-self-tests` |
 | `project-profile-lint` | схема `project-profile.yaml` (no-op без файла) | `scripts/ci/project-profile-lint.py` |
 | `compose-config` | `docker compose config` для `docker-compose*.yml` (no-op без файлов) | — |
 | `shell-lint` | shellcheck для `scripts/` и `.cursor/scripts/` | `scripts/ci/lint-shell-scripts.sh` |
-| `pipeline-auditors` (шаг) | содержание отчётов аудиторов: нет approved без доказательств | `scripts/ci/validate-audit-reports.py` |
 | `process-kit` (шаги) | actions закреплены по SHA; бюджет токенов (warning); self-tests хуков и `next-wave.py` | `check-actions-pinned.py`, `token-baseline.py --check` |
 | `security` (`security.yml`) | секреты в PR/истории | `reusable-gitleaks.yml`, `.gitleaks.toml` |
 | `visual-screenshots` (опц.) | визуальные базлайны; включается `vars.ENABLE_VISUAL_SCREENSHOTS=true` | `scripts/ci/check-visual-baselines-present.sh` |
@@ -89,7 +88,7 @@ CI проверяет то, что агенты обязаны были сдел
 ### 3. Сквозная связка
 
 ```
-ТЗ/запрос → Cursor: orchestrator → triad по стадиям → артефакты в docs/epic/<epic>/
+ТЗ/запрос → Cursor: orchestrator → triad по стадиям → docs/modules/<module>/increments/<NNN>/
          → PR в <integration-branch> → CI: качество кода + валидаторы процесса
          → pr-report-comments: отчёт закрытия → ревью человека (PO eye) → merge
 ```
@@ -113,7 +112,7 @@ Handoff разработчику после merge traceability: `docs/process/pi
 5. **CI** — в `.github/workflows/ci.yml` поправьте `working_directory` (по умолчанию `src`), версии PHP/Node, список веток; те же ветки — в `pr-report-comments.yml` (`APP_DIR` там же). Включите branch protection и required checks (`PHP quality`, `Frontend quality`, `pipeline-auditors`, `process-kit` …) для интегр. ветки.
 6. **Интеграционная ветка.** Кит по умолчанию предполагает `dev` как интеграционную (+ `main` как релизную). Если у вас иначе — замените `dev` в `ci.yml`, `pr-report-comments.yml`, `rules/deploy-local-first.mdc`, `rules/shell-scripts-durable.mdc` и в шаблонах.
 7. **Cursor.** Проверьте `.cursor/environment.json` (имя, порты) и `.cursor/scripts/*` (`APP_DIR`, compose). MCP: Laravel Boost через `scripts/dev/laravel-boost-mcp.sh`, Playwright MCP на `localhost:8931` — запуск `scripts/dev/playwright-mcp.sh` (headless, только 127.0.0.1, версия закреплена).
-8. **Стартовый эпик.** Создайте `docs/epic/platform-bootstrap/pipeline/state.yaml` с `lane: bootstrap` и модуль `docs/modules/platform/` из `docs/templates/module/` (см. `docs/process/process-kit-manifest.md` — «First 5 PRs»).
+8. **Стартовый инкремент.** Создайте `docs/modules/platform/increments/001-bootstrap/pipeline/state.yaml` с `lane: bootstrap` и модуль `docs/modules/platform/` из `docs/templates/module/` (см. `docs/process/process-kit-manifest.md` — «First 5 PRs»).
 9. Локальная проверка: `python3 scripts/ci/validate-process-kit.py --run-self-tests`, `actionlint`, `bash scripts/ci/lint-shell-scripts.sh`.
 
 ### Ожидаемый layout
@@ -123,8 +122,8 @@ Handoff разработчику после merge traceability: `docs/process/pi
   src/                      # Laravel + Vue/Inertia (composer.json, package.json, vite.config.*, tests/)
   docker-compose.yml        # сервисы app, node, nginx, db ... (имена — в project-profile.yaml)
   project-profile.yaml
-  docs/epic/<epic>/         # артефакты эпиков
-  tests/smoke/<epic>/       # Playwright smoke (если используются)
+  docs/modules/<module>/    # SSOT модуля + increments/<NNN>/
+  tests/smoke/<module>/      # Playwright smoke (если используются)
 ```
 
 Раздельный backend/frontend: `working_directory: backend` / `frontend` (пример закомментирован в `ci.yml`), `stack.app_dir` в профиле и `APP_DIR` в скриптах — согласовать.
@@ -163,7 +162,7 @@ Handoff разработчику после merge traceability: `docs/process/pi
 
 **Скопировано как есть (Layer 1 — ядро):** структура триад и orchestrator; `docs/process/*` (кроме проектных примеров); валидаторы `scripts/ci/*.py` и их тесты; общие навыки (`auditor-fail-closed`, `triad-agent-governance`, `planner-scope-guardrails`, `laravel-best-practices`, `vue-*`, `tailwindcss-development`, `fortify-development`, `qa-*`, `contracts-quality-gate` и др.); правила `docs-commit-after-agreement`, `frontend-cache-clear`, `tailwind-canonical-classes`; `mcp.json`.
 
-**Обобщено (Layer 2 — параметризовано через `project-profile.yaml`):** имена compose-сервисов/контейнеров, `APP_DIR`, интеграционная ветка, remote/VPS-параметры, QA-пути; `ensure-docker.sh`/`install.sh`/`start.sh`/`prepare-env.sh` (минимальный `.env`-шаблон без реальных значений); `reusable-*.yml` (входы вместо хардкода); `ci.yml` (пример-вызов, guarded-job'ы); `pr-report-comments.yml`; pre-commit обёртки; навыки qa/infra/vps/design/frontend (проектные термины заменены плейсхолдерами); `AGENTS.example.md`; правило поиска `search-index-full-rebuild.mdc` (общая версия вместо правила под конкретный движок); `artifact_gates.effective_at` = эпоха (гейты действуют с первого дня).
+**Обобщено (Layer 2 — параметризовано через `project-profile.yaml`):** имена compose-сервисов/контейнеров, `APP_DIR`, интеграционная ветка, remote/VPS-параметры, QA-пути; `ensure-docker.sh`/`install.sh`/`start.sh`/`prepare-env.sh` (минимальный `.env`-шаблон без реальных значений); `reusable-*.yml` (входы вместо хардкода); `ci.yml` (пример-вызов, guarded-job'ы); `pr-report-comments.yml`; pre-commit обёртки; навыки qa/infra/vps/design/frontend (проектные термины заменены плейсхолдерами); `AGENTS.example.md`; правило поиска `search-index-full-rebuild.mdc` (общая версия вместо правила под конкретный движок).
 
 **Намеренно не включено (специфика исходного проекта):** деплой/релиз/мониторинг/sshd/sops-скрипты и их тесты, проверки nginx security headers и SOPS-секретов, job'ы legacy-ETL, дрейф дизайн-токенов конкретной админки, правила по конкретной таблице админки и по конкретному поисковому движку, заметки/история роллаута, номера PR и даты из истории проекта, Layer 3 (дизайн-система, compose-файлы, `docs/platform/**`, `docs/testops/**`), реальные `project-profile.yaml` и `AGENTS.md` (вместо них — `*.example.*`), `APP_KEY`/проектные env в `phpunit.xml`.
 
@@ -194,7 +193,7 @@ Upstream stack-agnostic фреймворк (v0.6.0): абстрактные «co
 
 **Слито в существующие скиллы:** `auditor-fail-closed` (acceptance + failure protocol), `qa-automated-tests`, `qa-nfr-checks`, `qa-e2e-smoke`, `qa-workflow` (production-parity: БД как в проде, `uiState=error`, QA run evidence), `release-risk-closure` (immutable risk + отдельное решение владельца), `triad-agent-governance` (приоритет core-политики над проектными скиллами). У the upstream framework более абстрактные версии `contracts-quality-gate`, `planner-scope-guardrails`, `runtime-evidence-pack`, `ux-heuristic-audit`, `visual-qa-gate`, `mockup-element-sverka` (в Stage 1 слит в `design-audit`), `requirements-management`, `pipeline-architecture-governance`, `architecture-decision-engine`, `pre-commit-quality-gates`, `ui-*` — в ките оставлены более подробные Laravel/Vue-версии (по размеру и содержанию они богаче; новых политик в абстрактных версиях не найдено сверх уже слитого).
 
-**Намеренно не перенесено:** `automation/` (upstream CLI) (CLI на 2500 строк: init/generate/sync/check) и `skillfactory/` — это инструментарий другой архитектуры (вендоринг + генерация скиллов + adapters), дублирует валидаторы кита; `adapters/` (Claude/Opencode); `schemas/` `state/event/manifest/lock/installation-state/project-profile` (привязаны к CLI и модели client/deployment-инстансов); `modules/traceability` (упрощённая матрица — в ките более полная реализация (`generate-module-docs.py` по атрибутам `#[Implements]`/`#[Covers]`; `validate-traceability.py` для legacy-эпиков)); `UPGRADE.md` и миграционные заметки (специфика миграции). Доменная модель the upstream framework (`client`/`deployment`/`workflow`/`final_audit` как волны и instance-state) в `config.yaml` кита **не** вносилась — это потребовало бы переписать валидаторы; идеи доступны как опциональные модули.
+**Намеренно не перенесено:** `automation/` (upstream CLI) (CLI на 2500 строк: init/generate/sync/check) и `skillfactory/` — это инструментарий другой архитектуры (вендоринг + генерация скиллов + adapters), дублирует валидаторы кита; `adapters/` (Claude/Opencode); `schemas/` `state/event/manifest/lock/installation-state/project-profile` (привязаны к CLI и модели client/deployment-инстансов); `modules/traceability` (упрощённая матрица — в ките более полная реализация (`generate-module-docs.py` по атрибутам `#[Implements]`/`#[Covers]`)); `UPGRADE.md` и миграционные заметки (специфика миграции). Доменная модель the upstream framework (`client`/`deployment`/`workflow`/`final_audit` как волны и instance-state) в `config.yaml` кита **не** вносилась — это потребовало бы переписать валидаторы; идеи доступны как опциональные модули.
 
 ---
 
@@ -202,9 +201,9 @@ Upstream stack-agnostic фреймворк (v0.6.0): абстрактные «co
 
 Дисциплину агентов дополняют проверки, которые не зависят от «памяти» модели. Подробно: [`docs/kit/hooks-and-guards.md`](docs/kit/hooks-and-guards.md).
 
-- **Хуки Cursor** (`.cursor/hooks.json` → `.cursor/hooks/sdlc_hooks.py`) работают в локальном Cursor **и в cloud agents** (там запускаются только command-хуки проекта; `sessionStart/sessionEnd`, MCP- и prompt-хуки недоступны и не используются). Якорь роли «ты оркестратор — делегируй, не пиши код» вставляется через `postToolUse.additional_context` (контракт Cursor не даёт делать это в `beforeSubmitPrompt`/`subagentStart`): на первом вызове хода, после `preCompact` и каждые 25 вызовов. `stop` требует, чтобы `state.yaml` и `events.log` эпика были обновлены в этом ходе, иначе автоматически уходит follow-up; `subagentStop` не принимает пустой отчёт аудитора; `beforeShellExecution`/`beforeReadFile` блокируют опасные команды, секреты, prod-хосты и push в защищённые ветки (агенты работают только с dev).
-- **`.cursor/scripts/next-wave.py --epic <epic>`** — следующая волна из `config.yaml` + `state.yaml` + `events.log` (lane, порядок, `parallel_with`, hard-gates, ремедиация после `rejected`, решения по scope, дрейф `current_stage`).
-- **`scripts/ci/validate-audit-reports.py`** — `approved` без конкретных доказательств, с неоценёнными строками чек-листа, без выполненных команд или с «нулём findings без checklist» — ошибка CI.
+- **Хуки Cursor** (`.cursor/hooks.json` → `.cursor/hooks/sdlc_hooks.py`) работают в локальном Cursor **и в cloud agents** (там запускаются только command-хуки проекта; `sessionStart/sessionEnd`, MCP- и prompt-хуки недоступны и не используются). Якорь роли «ты оркестратор — делегируй, не пиши код» вставляется через `postToolUse.additional_context` (контракт Cursor не даёт делать это в `beforeSubmitPrompt`/`subagentStart`): на первом вызове хода, после `preCompact` и каждые 25 вызовов. `stop` требует, чтобы `state.yaml` и `events.log` инкремента были обновлены в этом ходе, иначе автоматически уходит follow-up; `subagentStop` требует валидный `verdicts.yaml` от аудитора; `beforeShellExecution`/`beforeReadFile` блокируют опасные команды, секреты, prod-хосты и push в защищённые ветки (агенты работают только с dev).
+- **`.cursor/scripts/next-wave.py --increment <module>/<NNN>`** — следующая волна из `config.yaml` + `state.yaml` + `events.log` (lane, порядок, `parallel_with`, hard-gates, ремедиация после `rejected`, решения по scope, дрейф `current_stage`).
+- **`scripts/ci/validate-verdicts.py`** — вердикты гейтов в `verdicts.yaml` (V1–V8); `--release-ready` — детерминированный релиз-гейт.
 - **gitleaks** (`security.yml`, `.gitleaks.toml`, pre-commit-хук), **pin actions по SHA** (`check-actions-pinned.py`, Dependabot), **`.cursor/sandbox.json`** (для cloud agents egress настраивается в дашборде — см. документ), **бюджет токенов** ([`docs/kit/token-baseline.md`](docs/kit/token-baseline.md), `scripts/ci/token-baseline.py`).
 
 ## Валидация кита

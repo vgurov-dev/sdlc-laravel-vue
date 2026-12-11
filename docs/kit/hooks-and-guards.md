@@ -11,7 +11,7 @@
 | `.cursor/hooks/config.json` | настройки: режимы, защищённые ветки, секреты, prod-хосты, тексты якорей |
 | `.cursor/hooks/state/` | состояние беседы и `hooks.log` (в `.gitignore`) |
 | `.cursor/scripts/next-wave.py` | детерминированный расчёт следующей волны |
-| `scripts/ci/validate-audit-reports.py` | проверка содержания отчётов аудиторов (A1–A10) |
+| `scripts/ci/validate-verdicts.py` | машинные вердикты гейтов `verdicts.yaml` (V1–V8, `--release-ready`) |
 | `.cursor/sandbox.json` | sandbox терминала (локальный Cursor / CLI) |
 
 > `.cursor/*.json` и `.cursor/**/*.json` защищены Cursor от записи из песочницы агента — агент не может «подкрутить» `hooks.json` и `config.json` под себя. Менять их должен человек.
@@ -40,7 +40,7 @@
 
 * **`postToolUse.additional_context`** — единственный документированный способ вставить текст в разговор. Якорь вводится: на первом вызове инструмента каждого хода; после `preCompact` (пометка → следующий вызов); затем каждые `remind_every_tool_calls` (25) вызовов. Для субагентов — отдельный короткий якорь (fail-closed правила аудитора).
 * **`stop` / `subagentStop` → `followup_message`** — это «мягкая блокировка»: агенту автоматически уходит новое сообщение с требованием доделать. Ограничено `loop_limit: 2` в `hooks.json` и `max_followups` в `config.json`, чтобы не зациклиться.
-* Определение «это оркестратор»: промпт хода совпал с `orchestrator.prompt_regex` (слова «orchestrator/оркестратор/pipeline/epic/эпик/волна…») либо приложен `pipeline-orchestrator.md`. Режим «липкий» на всю беседу. Выключить на один ход: добавить в промпт `[sdlc:direct]`.
+* Определение «это оркестратор»: промпт хода совпал с `orchestrator.prompt_regex` (слова «orchestrator/оркестратор/pipeline/increment/инкремент/волна…») либо приложен `pipeline-orchestrator.md`. Режим «липкий» на всю беседу. Выключить на один ход: добавить в промпт `[sdlc:direct]`.
 * Различение оркестратора и субагента: хуки инструментов не сообщают, чей это вызов. Эвристика: пока между `subagentStart` и `subagentStop` есть активные субагенты (или `conversation_id` не совпадает с основным) — вызов считается субагентским. **Это допущение не проверено на реальном cloud agent** — поэтому `write_guard` по умолчанию `warn`, а не `deny`. Проверьте `.cursor/hooks/state/hooks.log` после первого реального прогона и переключите на `deny` в `config.json`.
 * Запись через shell (`sed -i`, `tee`, `>`) guard записи оркестратора не видит — только файловые инструменты.
 
@@ -48,11 +48,11 @@
 
 **Якорь оркестратора** (в `config.json → anchors`): ты — control plane, не пишешь код/тесты/планы, делегируешь волны, берёшь следующую волну из `next-wave.py`, после каждой волны обновляешь `state.yaml` + `events.log`, auditor-gate не проходишь автоматически.
 
-**Guard записи** (`preToolUse`, матчер по инструментам записи): если оркестратор пишет вне `allowed_write_globs` (`docs/epic/*/pipeline/*`) в `guarded_globs` (код, тесты, `plans/`, workflows…) — `warn`: текст-замечание придёт в следующем `postToolUse`; `deny`: запись отклоняется с `agent_message`.
+**Guard записи** (`preToolUse`, матчер по инструментам записи): если оркестратор пишет вне `allowed_write_globs` (`docs/modules/*/increments/*/pipeline/*`) в `guarded_globs` (код, тесты, `docs/modules/*`, workflows…) — `warn`: текст-замечание придёт в следующем `postToolUse`; `deny`: запись отклоняется с `agent_message`.
 
-**`stop`**: если в ходе запускались субагенты или правились артефакты эпика, для затронутого эпика должны быть свежие `pipeline/state.yaml` **и** `pipeline/events.log` (mtime ≥ начало хода). Иначе агенту автоматически отправляется follow-up с точным списком недостающего и подсказкой `next-wave.py`. Режимы `stop.mode`: `followup` (по умолчанию), `warn` (только лог), `off`.
+**`stop`**: если в ходе запускались субагенты или правились артефакты инкремента, для затронутого инкремента должны быть свежие `pipeline/state.yaml` **и** `pipeline/events.log` (mtime ≥ начало хода). Иначе агенту автоматически отправляется follow-up с точным списком недостающего и подсказкой `next-wave.py`. Режимы `stop.mode`: `followup` (по умолчанию), `warn` (только лог), `off`.
 
-**`subagentStop` для аудиторов**: после завершения `<domain>-auditor` проверяется, что записан `plans/<domain>-auditor/audit-notes.md`, и он проходит `validate-audit-reports.py`. Иначе — follow-up «доработай или верни blocked». Режимы `subagent.audit_check`: `followup` / `warn` / `off`.
+**`subagentStop` для аудиторов**: после завершения `<domain>-auditor` проверяется, что записан `docs/modules/<module>/increments/<NNN>/verdicts.yaml`, и запись гейта проходит `validate-verdicts.py --file`. Иначе — follow-up «доработай или верни blocked». Режимы `subagent.audit_check`: `followup` / `warn` / `off`.
 
 **`beforeShellExecution`** (`failClosed: true`) блокирует:
 
@@ -71,16 +71,16 @@
 ## 3. `next-wave.py`
 
 ```bash
-python3 .cursor/scripts/next-wave.py --epic <epic>          # человекочитаемо
-python3 .cursor/scripts/next-wave.py --epic <epic> --json   # для скриптов
+python3 .cursor/scripts/next-wave.py --increment <module>/<NNN>          # человекочитаемо
+python3 .cursor/scripts/next-wave.py --increment <module>/<NNN> --json   # для скриптов
 python3 .cursor/scripts/next-wave.py --self-test
 ```
 
-Читает `config.yaml` (порядок доменов, lane-матрица, `order_overrides`, `hard_gates`, `orchestrator_optional_roles`), `state.yaml` (lane, `scope_overrides`, `current_stage`) и `events.log`. Выдаёт: роли следующей волны (параллельно для `parallel_with`), действие (`run` / `continue` / `remediate` после `rejected` / `re-audit`), заблокированные домены, **решения по scope** (`scope`/`optional` в матрице lane не угадываются — нужно явно `scope_overrides.<domain>: required|skipped`), невыполненные hard-gates, дрейф `current_stage`, обязательный `visual-qa-reviewer` перед `qa-auditor`, условия завершения (`release-auditor approved` + `REPORT.md`) и готовые строки `stage_enter` для `events.log`. Код возврата: `0` — есть волна/эпик готов, `3` — волны нет (blocked/нужно решение/гейт), `2` — ошибка.
+Читает `config.yaml` (порядок доменов, lane-матрица, `order_overrides`, `hard_gates`, `orchestrator_optional_roles`), `state.yaml` (lane, `scope_overrides`, `current_stage`) и `events.log`. Выдаёт: роли следующей волны (параллельно для `parallel_with`), действие (`run` / `continue` / `remediate` после `rejected` / `re-audit`), заблокированные домены, **решения по scope** (`scope`/`optional` в матрице lane не угадываются — нужно явно `scope_overrides.<domain>: required|skipped`), невыполненные hard-gates, дрейф `current_stage`, обязательный `visual-qa-reviewer` перед `qa-auditor`, условия завершения (`release-auditor approved` + `verdicts.yaml` по `done_requires`) и готовые строки `stage_enter` для `events.log`. Код возврата: `0` — есть волна/инкремент готов, `3` — волны нет (blocked/нужно решение/гейт), `2` — ошибка.
 
-## 4. `validate-audit-reports.py`
+## 4. `validate-verdicts.py`
 
-Правила A1–A10 описаны в docstring скрипта. Коротко: `approved` без путей к артефактам, с невыполненными пунктами `[ ]` без `n/a`, без оценки обязательных ID-строк роли (`SEC-*`, `INF-*`, `UIP-01…04` у frontend, `UX-H`/`UX-CR-01…06` у design, `QAE-*`, `ACA-01…05` у acceptance), без выполненных команд (для backend/frontend/qa/runtime/infrastructure/acceptance), с `fail` в таблицах, с `output_complete: false` или пустыми `evidence_links` — ошибка. «Ноль findings без checklist» — ошибка. A10: у `approved` обязателен раздел «Not checked / Unknowns» (строки или явное `none — …`), P0 в нём запрещает `approved`. `rejected|blocked` обязаны иметь реальные findings и Remediation. Вердикт в notes обязан совпадать с `events.log`. Историю до `artifact_gates.effective_at` не трогает. Подключён в `ci.yml` (job `pipeline-auditors`) и в хук `subagentStop`.
+Правила V1–V8 описаны в docstring скрипта: схема записи гейта, допустимые вердикты, findings с `where/what/fix`, inputs только из T0/diff/brief/delta, visual для UI-инкремента. `--release-ready` — все гейты лейна approved на релизимом SHA.
 
 ## 5. Секреты: gitleaks
 
@@ -104,7 +104,7 @@ python3 .cursor/scripts/next-wave.py --self-test
 
 ## 9. Как проверить в реальном cloud agent (однократно)
 
-1. Запустить cloud agent на ветке с этими файлами, промпт «запусти pipeline-orchestrator для эпика X».
+1. Запустить cloud agent на ветке с этими файлами, промпт «запусти pipeline-orchestrator для инкремента orders/001-x».
 2. После хода открыть `.cursor/hooks/state/hooks.log` (в облаке — в VM; попросить агента выполнить `cat` этого файла).
 3. Убедиться: якорь пришёл (агент упоминает next-wave), `stop`-follow-up приходит при неподнятом `state.yaml`, `cat .env` блокируется.
 4. При подтверждении различения ролей — `orchestrator.write_guard: "deny"`.

@@ -22,7 +22,7 @@ Follow:
 
 ## Outputs
 
-- `docs/epic/<epic>/plans/architecture-generator/architecture.md`
+- `docs/modules/<module>/increments/<NNN>/brief.md`
 - architecture decision sections with:
   - problem frame and constraints
   - solution options and final decision

@@ -43,7 +43,7 @@ DEFAULTS: dict[str, Any] = {
         "direct_marker": "[sdlc:direct]",
         "write_guard": "warn",
         "remind_every_tool_calls": 25,
-        "allowed_write_globs": ["docs/epic/*/pipeline/*"],
+        "allowed_write_globs": ["docs/modules/*/increments/*/pipeline/*"],
         "guarded_globs": ["src/*", "app/*", "tests/*", "*.php", "*.vue"],
     },
     "stop": {"mode": "followup", "max_followups": 2},
@@ -64,9 +64,9 @@ DEFAULTS: dict[str, Any] = {
 }
 
 EDIT_PATH_KEYS = ("path", "file_path", "target_file", "filePath", "notebook_path")
-EPIC_PATH_RE = re.compile(r"docs/epic/([A-Za-z0-9][A-Za-z0-9._-]*)/")
-EPIC_TEXT_RE = re.compile(r"(?i)\bepic\b[\s:=`'\"]+([a-z0-9][a-z0-9._-]{2,})")
-NON_EPIC = {"archive", "shared"}
+# Increment id = `<module>/<NNN-slug>` → docs/modules/<module>/increments/<NNN-slug>/
+INC_PATH_RE = re.compile(r"docs/modules/([A-Za-z0-9][A-Za-z0-9._-]*)/increments/([A-Za-z0-9][A-Za-z0-9._-]*)/")
+INC_TEXT_RE = re.compile(r"(?i)\bincrement\b[\s:=`'\"]+([a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*)")
 READERS = {
     "cat", "less", "more", "head", "tail", "grep", "egrep", "fgrep", "rg", "ag", "sed", "awk", "gawk", "cut",
     "sort", "uniq", "tr", "xxd", "od", "hexdump", "strings", "base64", "bat", "nl", "tac",
@@ -131,7 +131,7 @@ class Session:
     FIELDS: dict[str, Any] = {
         "conversation_id": "", "orchestrator": False, "direct_turn": False, "turn_start": 0.0,
         "generation_id": "", "tool_calls": 0, "last_anchor_call": 0, "anchor_pending": False,
-        "active_subagents": [], "dispatched": [], "edited": [], "epics": [], "violations": [],
+        "active_subagents": [], "dispatched": [], "edited": [], "increments": [], "violations": [],
         "pending_violation": "", "followups": 0,
     }
 
@@ -195,9 +195,14 @@ def rel(path: str) -> str:
         return str(p)
 
 
-def epics_in(text: str) -> list[str]:
-    found = EPIC_PATH_RE.findall(text or "") + EPIC_TEXT_RE.findall(text or "")
-    return [e for e in dict.fromkeys(found) if e not in NON_EPIC and "." not in e.rstrip(".")[-1:]]
+def increments_in(text: str) -> list[str]:
+    found = [f"{m}/{i}" for m, i in INC_PATH_RE.findall(text or "")] + INC_TEXT_RE.findall(text or "")
+    return [e.rstrip(".") for e in dict.fromkeys(found)]
+
+
+def inc_dir(inc: str) -> Path:
+    module, _, slug = inc.partition("/")
+    return ROOT / "docs/modules" / module / "increments" / slug
 
 
 def glob_any(path: str, globs: list[str]) -> bool:
@@ -217,7 +222,7 @@ def h_before_submit(p: dict, cfg: dict) -> dict:
     s.set(
         conversation_id=conv, generation_id=p.get("generation_id", ""), turn_start=time.time(),
         direct_turn=direct, tool_calls=0, last_anchor_call=0, active_subagents=[], dispatched=[],
-        edited=[], epics=epics_in(prompt), violations=[], pending_violation="", followups=0,
+        edited=[], increments=increments_in(prompt), violations=[], pending_violation="", followups=0,
     )
     if triggered and not direct:
         s.set(orchestrator=True)
@@ -270,7 +275,7 @@ def h_subagent_start(p: dict, cfg: dict) -> dict:
         s.set(
             active_subagents=s.active_subagents + [p.get("subagent_id", "?")],
             dispatched=s.dispatched + [{"type": p.get("subagent_type", ""), "task": task}],
-            epics=list(dict.fromkeys(s.epics + epics_in(task))),
+            increments=list(dict.fromkeys(s.increments + increments_in(task))),
         )
         s.save()
     return {"permission": "allow"}
@@ -279,18 +284,19 @@ def h_subagent_start(p: dict, cfg: dict) -> dict:
 AUDITOR_RE = re.compile(r"\b([a-z][a-z0-9]+)-auditor\b")
 
 
-def run_audit_validator(notes: Path, stage: str) -> list[str]:
-    script = ROOT / "scripts/ci/validate-audit-reports.py"
+def run_verdicts_validator(verdicts: Path) -> list[str]:
+    script = ROOT / "scripts/ci/validate-verdicts.py"
     if not script.is_file():
         return []
     try:
-        r = subprocess.run([sys.executable, str(script), "--file", str(notes), "--stage", stage],
+        r = subprocess.run([sys.executable, str(script), "--file", str(verdicts)],
                            capture_output=True, text=True, timeout=20, cwd=ROOT, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return []
     if r.returncode == 0:
         return []
-    return [ln.strip()[2:] for ln in r.stderr.splitlines() if ln.strip().startswith("- ")][:12]
+    out = (r.stdout or "") + (r.stderr or "")
+    return [ln.strip()[2:] for ln in out.splitlines() if ln.strip().startswith("- ")][:12]
 
 
 def h_subagent_stop(p: dict, cfg: dict) -> dict:
@@ -300,7 +306,7 @@ def h_subagent_stop(p: dict, cfg: dict) -> dict:
         if act:
             act.pop()
         files = [rel(f) for f in p.get("modified_files") or []]
-        s.set(active_subagents=act, epics=list(dict.fromkeys(s.epics + [e for f in files for e in epics_in(f)])),
+        s.set(active_subagents=act, increments=list(dict.fromkeys(s.increments + [e for f in files for e in increments_in(f)])),
               edited=list(dict.fromkeys(s.edited + files)))
         s.save()
     mode = cfg["subagent"].get("audit_check", "followup")
@@ -313,17 +319,18 @@ def h_subagent_stop(p: dict, cfg: dict) -> dict:
     if stage in ("visual",):
         return {}
     files = [rel(f) for f in p.get("modified_files") or []]
-    notes = [f for f in files if f.endswith(f"plans/{stage}-auditor/audit-notes.md")]
+    verdicts = [f for f in files if f.endswith("/verdicts.yaml") and INC_PATH_RE.search(f)]
     problems: list[str] = []
-    if not notes:
-        problems.append(f"audit-notes.md не записан (ожидается docs/epic/<epic>/plans/{stage}-auditor/audit-notes.md — legacy-формат v1; для docflow v2 вердикт пишется в verdicts.yaml, см. docs/process/audit-gates.md)")
+    if not verdicts:
+        problems.append("verdicts.yaml не записан (ожидается docs/modules/<module>/increments/<NNN-slug>/verdicts.yaml, "
+                        "см. docs/process/audit-gates.md)")
     else:
-        problems = run_audit_validator(ROOT / notes[0], stage)
+        problems = run_verdicts_validator(ROOT / verdicts[0])
     if not problems:
         return {}
-    msg = (f"SDLC fail-closed: отчёт `{stage}-auditor` не принят — " + "; ".join(problems)
-           + ". Доработай audit-notes.md (конкретные доказательства: пути, команды, оценка каждой строки чек-листа) "
-             "или верни verdict=blocked с Remediation. Нет доказательств — нет approved.")
+    msg = (f"SDLC fail-closed: вердикт `{stage}-auditor` не принят — " + "; ".join(problems)
+           + ". Доработай запись в verdicts.yaml (findings с where/what/fix, inputs, checklists) "
+             "или верни verdict=blocked. Нет доказательств — нет approved.")
     log("subagentStop", mode, msg)
     if mode != "followup" or int(p.get("loop_count", 0)) >= int(cfg["subagent"].get("max_followups", 2)):
         return {}
@@ -366,7 +373,7 @@ def h_after_edit(p: dict, cfg: dict) -> dict:
     s, _ = Session.main_for(p.get("conversation_id", ""))
     if s and p.get("file_path"):
         f = rel(p["file_path"])
-        s.set(edited=list(dict.fromkeys(s.edited + [f])), epics=list(dict.fromkeys(s.epics + epics_in(f))))
+        s.set(edited=list(dict.fromkeys(s.edited + [f])), increments=list(dict.fromkeys(s.increments + increments_in(f))))
         s.save()
     return {}
 
@@ -664,29 +671,29 @@ def h_stop(p: dict, cfg: dict) -> dict:
     mode = cfg["stop"].get("mode", "followup")
     if not s or mode == "off" or not s.orchestrator or s.direct_turn or p.get("status") != "completed":
         return {}
-    pipeline_edits = [f for f in s.edited if EPIC_PATH_RE.search(f) and "/pipeline/" not in f]
+    pipeline_edits = [f for f in s.edited if INC_PATH_RE.search(f) and "/pipeline/" not in f]
     if not s.dispatched and not pipeline_edits:
         return {}
     since = s.turn_start - 1.0
-    epics = [e for e in s.epics if (ROOT / f"docs/epic/{e}").is_dir()]
-    if not epics:
-        epics = sorted({m.group(1) for f in (ROOT / "docs/epic").glob("*/pipeline/state.yaml")
-                        for m in [EPIC_PATH_RE.search(rel(str(f)))] if m and mtime(f) >= since})
+    incs = [e for e in s.increments if inc_dir(e).is_dir()]
+    if not incs:
+        incs = sorted({f"{m.group(1)}/{m.group(2)}" for f in (ROOT / "docs/modules").glob("*/increments/*/pipeline/state.yaml")
+                       for m in [INC_PATH_RE.search(rel(str(f)))] if m and mtime(f) >= since})
     problems: list[str] = []
-    if not epics:
-        problems.append("в этом ходе запускались субагенты/правились артефакты эпика, но не определён эпик и ни один pipeline/state.yaml не обновлён")
-    for e in epics:
-        base = ROOT / f"docs/epic/{e}/pipeline"
+    if not incs:
+        problems.append("в этом ходе запускались субагенты/правились артефакты инкремента, но инкремент не определён и ни один pipeline/state.yaml не обновлён")
+    for e in incs:
+        base = inc_dir(e) / "pipeline"
         if not (base / "state.yaml").is_file():
             continue
         miss = [n for n in ("state.yaml", "events.log") if mtime(base / n) < since]
         if miss:
-            problems.append(f"эпик `{e}`: не обновлено {', '.join(miss)}")
+            problems.append(f"инкремент `{e}`: не обновлено {', '.join(miss)}")
     if not problems:
         return {}
     msg = ("SDLC stop-check: " + "; ".join(problems) + ". Оркестратор обязан после волны обновить "
-           "docs/epic/<epic>/pipeline/state.yaml (current_stage, updated_at) и дописать events.log "
-           "(`python3 .cursor/scripts/next-wave.py --epic <epic>` подскажет следующую роль и строки событий). Сделай это сейчас.")
+           "docs/modules/<module>/increments/<NNN-slug>/pipeline/state.yaml (current_stage, updated_at) и дописать events.log "
+           "(`python3 .cursor/scripts/next-wave.py --increment <module>/<NNN-slug>` подскажет следующую роль и строки событий). Сделай это сейчас.")
     log("stop", mode, msg)
     if mode != "followup" or int(p.get("loop_count", 0)) >= int(cfg["stop"].get("max_followups", 2)):
         return {}

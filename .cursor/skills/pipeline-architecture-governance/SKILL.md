@@ -23,16 +23,16 @@ Read before action:
 
 1. `docs/process/config.yaml`
 2. `docs/process/pipeline.md`
-3. `docs/epic/<epic>/pipeline/state.yaml` (if exists)
-4. `docs/epic/<epic>/pipeline/events.log` (if exists)
+3. `docs/modules/<module>/increments/<NNN>/pipeline/state.yaml` (if exists)
+4. `docs/modules/<module>/increments/<NNN>/pipeline/events.log` (if exists)
 
 ## Orchestration Checklist
 
-1. Confirm epic slug `<epic>` (folder `docs/epic/<epic>/`).
+1. Confirm increment `<module>/<NNN-slug>` (folder `docs/modules/<module>/increments/<NNN-slug>/`).
 2. Confirm or select lane (`standard` default).
 3. Ensure pipeline files exist:
-   - `docs/epic/<epic>/pipeline/state.yaml`
-   - `docs/epic/<epic>/pipeline/events.log`
+   - `docs/modules/<module>/increments/<NNN>/pipeline/state.yaml`
+   - `docs/modules/<module>/increments/<NNN>/pipeline/events.log`
 4. Write `stage_enter` event.
 5. Execute **one dispatch wave** at a time (see `pipeline.md` → Dispatch waves). Within **order 7**, backend and frontend may share a wave when `parallel_with` applies. QA is **order 8**.
 6. Validate handoff:
@@ -42,7 +42,7 @@ Read before action:
 8. Respect `hard_gates` and lane `required`/`optional` from `config.yaml` (auditor verdicts are mandatory on all lanes).
 9. **UI scope on fast lane:** if PR/epic touches `src/resources/js/**` or traceability UI P0 rows, set `scope_overrides.design: required` and run design triad before contracts/frontend.
 10. **Optional roles:** never treat `skill-factory` as a wave. Dispatch `visual-qa-reviewer` after frontend-auditor on UI; **required** on `standard`/`critical`.
-11. On completion, ensure `REPORT.md` and set `done` only after **PO eye** (user-visible admin/public UI) and with no open blockers from that review. Do not close GitHub issues without explicit PO yes.
+11. On completion, ensure `verdicts.yaml` (release) and set `done` only after **PO eye** (user-visible admin/public UI) and with no open blockers from that review. Do not close GitHub issues without explicit PO yes.
 12. **GitHub queue:** work issues labeled `orchestrator` in **chunks**. Daily report on orchestrator-labeled **feature PRs** only. In Progress = comment on the issue (no Status field).
 13. **QA reporting:** triad reports to orchestrator. PO-found defects → QA then Dev. Waivers (frontend skip / Filament skip / SM-not-blocking) need explicit PO ok to leave increment DoD.
 
