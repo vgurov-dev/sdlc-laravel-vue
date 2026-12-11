@@ -1,0 +1,271 @@
+---
+- name: Refuse anything but dev
+  ansible.builtin.assert:
+    that: env_kind | default('') == 'dev'
+    fail_msg: "server-hardening runs on env_kind=dev hosts only"
+    quiet: true
+
+- name: Validate SSH settings
+  ansible.builtin.assert:
+    that:
+      - ssh_port | int > 0
+      - ssh_port | int < 65536
+      - deploy_user in ssh_allow_users
+    fail_msg: "ssh_port must be 1-65535 and deploy_user must be in ssh_allow_users (otherwise nobody can log in)"
+    quiet: true
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: [sudo, openssh-server, ufw, fail2ban, python3-systemd, unattended-upgrades]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+
+# --- deploy user -------------------------------------------------------------------------------------
+- name: Create deploy user
+  ansible.builtin.user:
+    name: "{{ deploy_user }}"
+    shell: "{{ deploy_user_shell }}"
+    create_home: true
+    state: present
+  become: true
+
+- name: Sudoers drop-in for deploy user
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ deploy_user }}"
+    content: "{{ deploy_user }} ALL=(ALL) {{ 'NOPASSWD: ' if deploy_sudo_nopasswd else '' }}ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
+  become: true
+
+- name: Install deploy SSH public keys
+  ansible.posix.authorized_key:
+    user: "{{ deploy_user }}"
+    key: "{{ deploy_ssh_authorized_keys | join('\n') }}"
+    exclusive: "{{ deploy_ssh_keys_exclusive }}"
+    state: present
+  become: true
+  when: deploy_ssh_authorized_keys | length > 0
+
+# --- anti-lockout: never disable root/password login without a working key for deploy_user ------------
+- name: Read deploy authorized_keys
+  ansible.builtin.stat:
+    path: "/home/{{ deploy_user }}/.ssh/authorized_keys"
+  register: deploy_authorized_keys
+  become: true
+
+- name: Anti-lockout guard (deploy user has an SSH key)
+  ansible.builtin.assert:
+    that: >-
+      deploy_ssh_authorized_keys | length > 0 or
+      (deploy_authorized_keys.stat.exists and deploy_authorized_keys.stat.size | int > 0)
+    fail_msg: >-
+      Refusing to harden SSH: /home/{{ deploy_user }}/.ssh/authorized_keys is missing or empty and
+      deploy_ssh_authorized_keys is empty. Add a public key first, or you lose access to the server.
+    quiet: true
+
+# --- firewall: open the new SSH port before sshd moves to it ------------------------------------------
+- name: UFW allow SSH port
+  community.general.ufw:
+    rule: allow
+    port: "{{ ssh_port | string }}"
+    proto: tcp
+    comment: ssh
+  become: true
+  when: ufw_enabled
+
+- name: UFW keep the current connection port open until Ansible reconnects on ssh_port
+  community.general.ufw:
+    rule: allow
+    port: "{{ ansible_port | default(22) | string }}"
+    proto: tcp
+    comment: ssh-bootstrap
+  become: true
+  when: ufw_enabled and (ansible_port | default(22) | int) != (ssh_port | int)
+
+- name: UFW close port 22 once Ansible connects on the custom ssh_port
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+    delete: true
+  become: true
+  when: ufw_enabled and (ssh_port | int) != 22 and (ansible_port | default(22) | int) == (ssh_port | int)
+
+- name: UFW allow HTTP/HTTPS
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: ["80", "443"]
+  become: true
+  when: ufw_enabled and ufw_allow_http
+
+- name: UFW allow stand ports (port routing)
+  community.general.ufw:
+    rule: allow
+    port: "{{ stand_port_base }}:{{ stand_port_base | int + 999 }}"
+    proto: tcp
+    comment: stands
+  become: true
+  when: ufw_enabled and ufw_allow_stand_ports and stand_routing == 'port'
+
+- name: UFW extra rules
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port | string }}"
+    proto: "{{ item.proto | default('tcp') }}"
+    comment: "{{ item.comment | default(omit) }}"
+  loop: "{{ ufw_extra_rules }}"
+  become: true
+  when: ufw_enabled
+
+- name: UFW default policies
+  community.general.ufw:
+    direction: "{{ item.direction }}"
+    default: "{{ item.policy }}"
+  loop:
+    - {direction: incoming, policy: deny}
+    - {direction: outgoing, policy: allow}
+  become: true
+  when: ufw_enabled
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
+  become: true
+  when: ufw_enabled
+
+# --- SSH daemon ----------------------------------------------------------------------------------------
+- name: Privilege separation directory (needed by sshd -t)
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Detect socket-activated sshd
+  ansible.builtin.command: systemctl is-active {{ ssh_service_name }}.socket  # noqa: command-instead-of-module (read-only probe; the unit may not exist)
+  register: ssh_socket_state
+  changed_when: false
+  failed_when: false
+  become: true
+
+- name: Remember sshd activation mode
+  ansible.builtin.set_fact:
+    ssh_socket_active: "{{ ssh_socket_state.stdout | trim == 'active' }}"
+
+- name: SSH hardening drop-in
+  ansible.builtin.template:
+    src: sshd-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: sshd -t -f %s
+  become: true
+  notify: sshd config changed
+
+- name: Full sshd configuration is valid
+  ansible.builtin.command: sshd -t
+  changed_when: false
+  become: true
+
+- name: Drop-in directory for ssh.socket
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ ssh_service_name }}.socket.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  when: ssh_socket_active
+
+- name: Make ssh.socket listen on ssh_port
+  ansible.builtin.template:
+    src: ssh-socket-override.conf.j2
+    dest: "/etc/systemd/system/{{ ssh_service_name }}.socket.d/override.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: ssh_socket_active
+  notify: sshd config changed
+
+# --- fail2ban ------------------------------------------------------------------------------------------
+- name: Configure fail2ban sshd jail
+  ansible.builtin.template:
+    src: fail2ban-sshd.local.j2
+    dest: /etc/fail2ban/jail.d/sshd.local
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: fail2ban_enabled
+  notify: Restart fail2ban
+
+- name: Enable fail2ban service
+  ansible.builtin.systemd:
+    name: fail2ban
+    enabled: "{{ fail2ban_enabled }}"
+    state: "{{ 'started' if fail2ban_enabled else 'stopped' }}"
+  become: true
+
+# --- OS hygiene ----------------------------------------------------------------------------------------
+- name: Unattended security upgrades
+  ansible.builtin.template:
+    src: 20auto-upgrades.j2
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: unattended_upgrades_enabled
+
+- name: Timezone
+  community.general.timezone:
+    name: "{{ server_timezone }}"
+  become: true
+
+- name: Swap file
+  when: server_swap_mb | int > 0
+  become: true
+  block:
+    - name: Create and format swap file
+      ansible.builtin.shell: >-
+        set -e;
+        fallocate -l {{ server_swap_mb | int }}M {{ server_swap_file }};
+        chmod 0600 {{ server_swap_file }};
+        mkswap {{ server_swap_file }}
+      args:
+        creates: "{{ server_swap_file }}"
+        executable: /bin/bash
+
+    - name: Swap file permissions
+      ansible.builtin.file:
+        path: "{{ server_swap_file }}"
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Active swap devices
+      ansible.builtin.command: swapon --show=NAME --noheadings
+      register: swap_active
+      changed_when: false
+
+    - name: Enable swap file
+      ansible.builtin.command: swapon {{ server_swap_file }}
+      when: server_swap_file not in swap_active.stdout_lines
+      changed_when: true
+
+    - name: Swap file in fstab
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        regexp: '^{{ server_swap_file }}\s'
+        line: "{{ server_swap_file }} none swap sw 0 0"
+        mode: "0644"

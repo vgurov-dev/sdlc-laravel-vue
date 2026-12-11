@@ -1,0 +1,16 @@
+# {{ ansible_managed }}
+# Loaded first from sshd_config.d (the first value of a keyword wins in sshd), so cloud-init
+# drop-ins such as 50-cloud-init.conf cannot re-enable password login.
+Port {{ ssh_port }}
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+MaxAuthTries {{ ssh_max_auth_tries }}
+LoginGraceTime {{ ssh_login_grace_time }}
+ClientAliveInterval {{ ssh_client_alive_interval }}
+ClientAliveCountMax {{ ssh_client_alive_count_max }}
+X11Forwarding {{ 'yes' if ssh_x11_forwarding else 'no' }}
+AllowUsers {{ ssh_allow_users | join(' ') }}

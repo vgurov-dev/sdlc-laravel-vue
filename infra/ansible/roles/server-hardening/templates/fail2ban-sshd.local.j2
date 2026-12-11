@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+[sshd]
+enabled = true
+port = {{ ssh_port }}
+backend = systemd
+maxretry = {{ fail2ban_maxretry }}
+findtime = {{ fail2ban_findtime }}
+bantime = {{ fail2ban_bantime }}
+ignoreip = {{ fail2ban_ignoreip | join(' ') }}

@@ -1,0 +1,40 @@
+---
+# Deploy user: SSH login for Ansible and humans; passwordless sudo for `become`.
+deploy_user: deploy
+deploy_user_shell: /bin/bash
+deploy_sudo_nopasswd: true
+# Public keys (strings) installed into ~deploy/.ssh/authorized_keys. Empty list is allowed only when the
+# file already exists and is non-empty (anti-lockout guard).
+deploy_ssh_authorized_keys: []
+deploy_ssh_keys_exclusive: false        # true: authorized_keys contains exactly the listed keys
+
+# SSH daemon
+ssh_port: 22                            # set a custom port in group_vars (e.g. 2211)
+ssh_allow_users: ["{{ deploy_user }}"]
+ssh_max_auth_tries: 3
+ssh_login_grace_time: 30
+ssh_client_alive_interval: 300
+ssh_client_alive_count_max: 2
+ssh_x11_forwarding: false
+ssh_service_name: ssh                   # Ubuntu unit name (ssh.service / ssh.socket)
+
+# Firewall (UFW)
+ufw_enabled: true
+ufw_allow_http: true                    # 80/tcp, 443/tcp
+ufw_allow_stand_ports: true             # stand_routing == 'port': stand_port_base .. stand_port_base+999
+ufw_extra_rules: []                     # [{port: "8080", proto: tcp, comment: "..."}]
+stand_routing: port
+stand_port_base: 20000
+
+# fail2ban (sshd jail)
+fail2ban_enabled: true
+fail2ban_maxretry: 5
+fail2ban_findtime: 10m
+fail2ban_bantime: 1h
+fail2ban_ignoreip: ["127.0.0.1/8", "::1"]
+
+# OS hygiene
+unattended_upgrades_enabled: true
+server_timezone: UTC
+server_swap_mb: 0                       # > 0: create /swapfile of that size (idempotent)
+server_swap_file: /swapfile
