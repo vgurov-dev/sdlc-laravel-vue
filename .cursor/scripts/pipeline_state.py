@@ -8,10 +8,8 @@ Gate verdicts live in increments/<NNN-slug>/verdicts.yaml (scripts/ci/validate-v
 """
 from __future__ import annotations
 
-import argparse
 import re
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -25,7 +23,6 @@ VERDICT_ALIASES = {
     "approve": "approved",
     "fail": "rejected",
     "reject": "rejected",
-    # Informal auditor tokens used in events.log; keep CI from failing on aliases.
     "approved_out_of_scope": "approved",
     "approved_for_po_review": "approved",
     "n_a": "approved",
@@ -51,7 +48,7 @@ STATUS_ALIASES = {
     "idle": "planned",
     "closed": "archived",
 }
-# scope_overrides keys that are DoD flags, not auditor stages.
+# scope_overrides keys that are DoD flags, not pipeline stages.
 SCOPE_FLAG_KEYS = frozenset({"browser_smoke", "qa_plan", "visual_qa", "browser_smoke_waiver"})
 VERDICT = re.compile(r"verdict=(\S+)")
 
@@ -78,7 +75,7 @@ def load_config(root: Path) -> dict:
 
 def parse_state(text: str) -> dict[str, str]:
     out: dict[str, str] = {}
-    for key in ("epic", "lane", "status", "current_stage"):
+    for key in ("increment", "lane", "status", "current_stage"):
         m = re.search(rf"^{key}:\s*(.+)$", text, re.MULTILINE)
         if m:
             out[key] = m.group(1).strip().strip('"').strip("'")
@@ -86,7 +83,7 @@ def parse_state(text: str) -> dict[str, str]:
 
 
 def parse_scope_overrides(text: str) -> dict[str, str]:
-    """Read optional scope_overrides block from state.yaml (orchestrator per-epic)."""
+    """Read optional scope_overrides block from state.yaml (orchestrator per increment)."""
     out: dict[str, str] = {}
     in_block = False
     for line in text.splitlines():
@@ -100,32 +97,3 @@ def parse_scope_overrides(text: str) -> dict[str, str]:
             if m:
                 out[m.group(1)] = m.group(2)
     return out
-
-
-
-def hard_gates_for_lane(config: dict, lane: str) -> list[dict]:
-    """Return ordering gates applicable to lane (global + lane-scoped)."""
-    gates: list[dict] = []
-    for gate in config.get("hard_gates") or []:
-        if not isinstance(gate, dict) or "before" not in gate:
-            continue
-        if "done_requires" in gate:
-            continue
-        gate_lane = gate.get("lane")
-        gate_lanes = gate.get("lanes")
-        if gate_lane is not None and gate_lane != lane:
-            continue
-        if isinstance(gate_lanes, list) and lane not in gate_lanes:
-            continue
-        gates.append(gate)
-    return gates
-
-
-def hard_gate_applies(gate: dict, lane_map: dict[str, str]) -> bool:
-    """Skip gates when epic/lane marks a stage skipped (e.g. bootstrap design, JSON-only feeds)."""
-    unless = gate.get("unless_stage_skipped")
-    if unless and lane_map.get(unless) == "skipped":
-        return False
-    return True
-
-

@@ -1,6 +1,6 @@
 ---
 name: contracts-quality-gate
-description: Contracts triad skill enforcing unambiguous API/DB/Inertia contracts with required/optional/nullability semantics and downstream implementability checks.
+description: Contracts skill enforcing unambiguous API/DB/Inertia contracts with required/optional/nullability semantics and downstream implementability checks.
 ---
 
 # Contracts Quality Gate
@@ -11,9 +11,9 @@ Activate during contracts domain execution and whenever contract ambiguity block
 
 ## Target roles
 
-- `contracts-planner`
-- `contracts-generator`
-- `contracts-auditor`
+- `architect`
+- `architect`
+- `spec-gate`
 
 ## Workflow
 
@@ -22,12 +22,12 @@ Activate during contracts domain execution and whenever contract ambiguity block
 3. Encode invariants (validation, transitions, relationship constraints).
 4. For Inertia UI: include `uiState`, per-region UX states, responsive notes from approved `design-spec-no-figma.md`.
 5. Verify downstream implementability for backend/frontend/qa.
-5. Produce auditor handoff verdict (`approved` | `rejected` | `blocked`).
+5. Produce gate handoff verdict (`approved` | `rejected` | `blocked`).
 
 ## Output contract
 
 - `docs/modules/<module>/contracts/`
-- Handoff packet to backend/frontend planners.
+- Handoff packet to backend/`frontend-dev`.
 
 ## Must
 
@@ -81,31 +81,31 @@ Activate during contracts domain execution and whenever contract ambiguity block
 
 ### Пример: ошибки API (единое поведение)
 
-```yaml
+`yaml
 # Фрагмент соглашения об ошибках (в markdown контракта)
 ErrorResponse:
   properties:
     message: { type: string, description: "Безопасное для UI сообщение" }
     code: { type: string, enum: [VALIDATION, FORBIDDEN, NOT_FOUND, RATE_LIMIT] }
   required: [message, code]
-```
+`
 
 Запрещено: отдавать в проде stack trace или внутренние пути в `message`.
 
 ### Пример: проверка против архитектуры
 
-Перед approve `contracts-auditor` сверяет:
+Перед approve `spec-gate` сверяет:
 
 - Любая мутация, описанная в контракте, имеет **policy** в `spec.yaml` / архитектуре (или явный публичный endpoint с rate limit).
 - Поля, помеченные как «только сервер», **отсутствуют** в Inertia props для гостя (таблица «route → props → роль»).
 
 ### Пример: reject контракта (формулировка)
 
-```markdown
+`markdown
 ## Verdict: rejected
 - **CON-003:** Для `POST /api/v1/exports` не указано поведение при 429; фронт не сможет реализовать retry без договорённости.
 - **SEC-001:** В ответе предлагается `internal_job_id` — не описано, может ли его видеть клиент; при публичном API это утечка внутренней схемы.
-```
+`
 
 ## Пример: трассировка на требования
 
@@ -113,4 +113,4 @@ ErrorResponse:
 
 `Traces: FR-004, FR-009, NFR-002 | UC-003`
 
-Так `qa-planner` и `backend-auditor` проверяют покрытие без угадываний.
+Так `qa-author` и `code-gate` проверяют покрытие без угадываний.

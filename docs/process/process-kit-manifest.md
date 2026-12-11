@@ -10,14 +10,14 @@
 
 | Path | Purpose |
 | --- | --- |
-| `docs/process/config.yaml` | lanes (incl. `bootstrap`), domains, hard_gates, lane_modes, audit_gates |
+| `docs/process/config.yaml` | stages, lanes (incl. `bootstrap`), optional_roles, audit_gates |
 | `docs/process/pipeline.md`, `rules.md`, `glossary.md`, `docflow.md`, `audit-gates.md`, `README.md` | process SSOT (docflow v2 + 3 gates) |
 | `docs/templates/module/**`, `docs/process/schemas/verdicts.schema.json`, `scripts/ci/validate-verdicts.py` + test | модуль/инкремент + вердикты гейтов |
 | `docs/process/process-kit-manifest.md`, `project-profile-schema.md` | reusability docs |
 | `docs/testops/` | TestOps templates (strategy, merge/isolation, smoke-spec template) |
-| `.cursor/agents/*.md` | triad agents + orchestrator + optional (`skill-factory`, `visual-qa-reviewer`) |
-| `.cursor/skills/auditor-fail-closed/`, `triad-agent-governance/`, `planner-scope-guardrails/`, `git-branch-handoff-preflight/` | core skills |
-| `.cursor/skills/{epic-recognition,intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from the upstream framework) |
+| `.cursor/agents/*.md` | 13 agents: 7 authors + 3 gates + orchestrator + `visual-qa-reviewer`, `skill-factory` |
+| `.cursor/skills/auditor-fail-closed/`, `git-branch-handoff-preflight/` | core skills |
+| `.cursor/skills/{intake-bootstrap,requirements-discovery-pack,architecture-threat-boundaries,architecture-nfr-profile,implementation-contract-safety,change-integration,platform-security-baseline}/` | abstract policy skills (from the upstream framework) |
 | `.cursor/skills/skill-factory/` | meta-skill for process kit evolution (on-demand) |
 | `.cursor/skills/qa-workflow/` | bootstrap QA (BQA-*) |
 | `scripts/ci/project-profile-lint.py` + test | profile schema gate |
@@ -56,8 +56,8 @@
 
 | Artifact | Owner |
 | --- | --- |
-| `docker-compose*.yml`, `docker/` | infrastructure-generator |
-| `.github/workflows/*` | infrastructure-generator (R5 patterns) |
+| `docker-compose*.yml`, `docker/` | infra-author |
+| `.github/workflows/*` | infra-author (R5 patterns) |
 | `scripts/server/`, `scripts/deploy/` | platform stands increment |
 | `docs/platform/**`, `docs/testops/**` | follow-on increments |
 | Vue Design System recipes + compiler skills (`docs/platform/design-system/recipes/`, `design-spec`, `ui-probes` route config) | **Layer 3** — instance Vue UI kit. Not Layer 1: greenfield may have no Vue UI. The kit ships the skills, **not** the design system itself. |
@@ -75,14 +75,14 @@
 ### PR-2 — Bootstrap increment: intake → architecture
 
 - [ ] `docs/modules/platform/increments/001-bootstrap/pipeline/` — `lane: bootstrap`; `docs/modules/platform/spec.yaml`, `docs/arch/`
-- [ ] Auditors: intake, requirements, architecture → `approved`
+- [ ] Gates: intake, requirements, architecture → `approved`
 
 ### PR-3 — Local stack
 
 - [ ] `docker-compose.yml` + `docker/`
 - [ ] Profile: fill `compose.*`
 - [ ] CI stack jobs with **guards** (R5 below)
-- [ ] `infrastructure-auditor` → `approved`
+- [ ] `code-gate` → `approved`
 
 ### PR-4 — App skeleton (if backend in scope)
 
@@ -93,7 +93,7 @@
 
 - [ ] `qa-workflow` BQA-01…06
 - [ ] All `ci.blocking_jobs` in profile green (incl. audit/phpstan when enabled)
-- [ ] `runtime-auditor` after `infrastructure-auditor` (hard_gate)
+- [ ] `acceptance-gate` after `code-gate` (hard_gate)
 - [ ] `platform/001-bootstrap` → `done`
 
 VPS stands → separate increment `platform/002-stands` (standard lane).
@@ -104,7 +104,7 @@ VPS stands → separate increment `platform/002-stands` (standard lane).
 
 Guard — job stays green no-op until code exists:
 
-```yaml
+`yaml
 - id: detect
   run: echo "has_php=$([ -f src/composer.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 - if: steps.detect.outputs.has_php == 'true'
@@ -112,7 +112,7 @@ Guard — job stays green no-op until code exists:
   # ...
 - if: steps.detect.outputs.has_php != 'true'
   run: echo "No PHP app yet — skipping (bootstrap phase)"
-```
+`
 
 **Gate rollout order** (each = small PR):
 

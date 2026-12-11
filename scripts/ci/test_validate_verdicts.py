@@ -32,7 +32,7 @@ def entry(gate: str, verdict: str = "approved", **kw) -> dict:
 FINDING = {"id": "F-1", "severity": "P1", "req": "ORD-REQ-1", "where": "app/X.php:1", "what": "w", "fix": "f"}
 
 
-def doc(*entries: dict, lane: str = "full", ui: bool = False) -> dict:
+def doc(*entries: dict, lane: str = "standard", ui: bool = False) -> dict:
     return {"version": 1, "increment": "001-x", "lane": lane, "ui": ui, "gates": list(entries)}
 
 
@@ -54,7 +54,7 @@ class ValidateVerdictsTest(unittest.TestCase):
     def test_header_rules(self) -> None:
         self.assertRule({"version": 2, "lane": "x", "gates": []}, "V1 version")
         self.assertRule({"version": 1, "lane": "x", "gates": [entry("code")]}, "V1 lane")
-        self.assertRule({"version": 1, "lane": "full", "gates": []}, "V1 gates")
+        self.assertRule({"version": 1, "lane": "standard", "gates": []}, "V1 gates")
         self.assertRule([], "V1 корень")
 
     def test_gate_verdict_sha(self) -> None:

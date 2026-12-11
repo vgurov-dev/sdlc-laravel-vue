@@ -11,9 +11,9 @@ Apply during backend and frontend implementation, review, refactor, or integrati
 
 ## Roles
 
-- **Implementation planner:** identifies contract surfaces, compatibility obligations, and verification points.
-- **Implementation generator:** implements only approved semantics and records any contract gap as a blocker.
-- **Implementation auditor:** detects drift, silent extensions, and unauthorized behavior.
+- **Implementation plan (author):** identifies contract surfaces, compatibility obligations, and verification points.
+- **Implementation (author):** implements only approved semantics and records any contract gap as a blocker.
+- **`code-gate`:** detects drift, silent extensions, and unauthorized behavior.
 - **Contracts owner:** resolves ambiguities; implementation must not guess.
 
 ## Inputs
@@ -32,7 +32,7 @@ Core policy owns semantic fidelity, nullability discipline, authorization alignm
 - Implementation artifacts under `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Contract trace references in code change evidence.
 - Explicit gap list when approved contracts are insufficient.
-- Auditor verdict and handoff with drift findings when applicable.
+- Gate verdict and handoff with drift findings when applicable.
 
 ## Must
 
@@ -56,14 +56,14 @@ Core policy owns semantic fidelity, nullability discipline, authorization alignm
 - Negative and authorization paths behave as contracted.
 - No undocumented public behavior was introduced.
 - Residual contract questions are escalated, not hidden in code comments only.
-- Auditor can reproduce conclusions from evidence links and contract references.
+- Gate can reproduce conclusions from evidence links and contract references.
 
 ## Failure Protocol
 
-Use `blocked` when contracts are missing, contradictory, or not approved for the current scope. Use `rejected` for drift, invented behavior, or incomplete negative-path coverage. Stop downstream QA sign-off until contract safety is restored or contracts are amended through the contracts triad.
+Use `blocked` when contracts are missing, contradictory, or not approved for the current scope. Use `rejected` for drift, invented behavior, or incomplete negative-path coverage. Stop downstream QA sign-off until contract safety is restored or contracts are amended through the contracts stage.
 
 ## Laravel + Vue mapping
 
 - Contract surfaces: routes + FormRequest rules, API Resources / DTOs, Inertia page props (`HandleInertiaRequests` shared props too), policy/gate abilities, validation error shapes, queue/event payloads.
 - Backend: `laravel-backend-delivery`, `laravel-best-practices`, `backend-db-safety-gate`. Frontend: `vue-inertia-contract-safety`, `ui-states`.
-- Contract gaps go to `contracts-planner`/`requirements-planner`; never patch the contract inside the implementation PR.
+- Contract gaps go to `architect`/`spec-author`; never patch the contract inside the implementation PR.

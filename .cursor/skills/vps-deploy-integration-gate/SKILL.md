@@ -40,18 +40,18 @@ Run on server as **`remote.deploy_user`** from **`remote.app_path`** unless note
 
 Set shell var for checks (substitute paths from profile):
 
-```bash
+`bash
 # test:
 COMPOSE=( -f <compose.file> -f <compose.overrides.test> )
 # staging:
 COMPOSE=( -f <compose.file> -f <compose.overrides.staging> )
-```
+`
 
 ### 2. Container state
 
-```bash
+`bash
 docker compose "${COMPOSE[@]}" ps -a
-```
+`
 
 **Pass:** `compose.app_service`, `compose.http_service`, `compose.db_service`, `queue-worker` are **Up**. `inertia-ssr` Up if SSR enabled in env. `portainer` Up if in profile.
 
@@ -59,40 +59,40 @@ docker compose "${COMPOSE[@]}" ps -a
 
 ### 3. Application health
 
-```bash
+`bash
 curl -sfI "http://localhost<qa.health_endpoint>" | head -n 1
 curl -sfI "http://<PUBLIC_IP><qa.health_endpoint>" | head -n 1
-```
+`
 
 **Staging profile:** use `remote.health_url.staging` scheme/host; add `-k` only for self-signed IP cert.
 
-```bash
+`bash
 curl -sfkI "https://localhost<qa.health_endpoint>" | head -n 1
 curl -sfkI "https://<PUBLIC_IP><qa.health_endpoint>" | head -n 1
-```
+`
 
 Expect `HTTP/1.1 200` or valid redirect chain ending in 200 for `/`.
 
 If deploy script log exists:
 
-```bash
+`bash
 tail -50 src/storage/logs/deploy-test.log   # test only
-```
+`
 
 ### 4. Laravel sanity (via compose exec)
 
-```bash
+`bash
 docker compose "${COMPOSE[@]}" exec <compose.app_service> php artisan migrate:status --no-interaction
 docker compose "${COMPOSE[@]}" exec <compose.app_service> php artisan about --only=environment,cache,drivers
-```
+`
 
 **Pass:** migrations applied, no obvious misconfig (`APP_ENV`, `APP_DEBUG` match intended profile).
 
 ### 5. Queue worker alive
 
-```bash
+`bash
 docker compose "${COMPOSE[@]}" logs --tail=30 queue-worker
-```
+`
 
 **Pass:** worker running without crash loop.
 
@@ -152,11 +152,11 @@ Minimum fields: profile, SHA, `docker compose ps` snippet, curl status line, tim
 
 ## Escalation commands
 
-```bash
+`bash
 docker compose "${COMPOSE[@]}" logs --tail=200 nginx app
 docker compose "${COMPOSE[@]}" exec app php artisan optimize:clear --no-interaction
 # Re-run deploy after fix:
 bash ./scripts/deploy/deploy.sh test dev
 # or
 bash ./scripts/deploy/deploy.sh staging main
-```
+`

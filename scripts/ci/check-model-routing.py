@@ -8,7 +8,7 @@ Cursor принимает `model: inherit` или ID модели (опцион�
 поэтому тиры (reasoning/coding/fast/local) разворачиваются в значения здесь, а не в агентах.
 
 v2 также проверяет: ровно 4 тира, lanes (gates ⊆ {spec, code, acceptance}), gates (tier существует,
-каждый чек-лист — домен, у которого есть агент `<домен>-auditor`; visual — существующий агент).
+каждый чек-лист — секция `## Checklist: <домен>` в теле агента гейта; visual — существующий агент).
 """
 
 from __future__ import annotations
@@ -41,9 +41,10 @@ REQUIRED_TIERS = ("reasoning", "coding", "fast", "local")
 GATES = ("spec", "code", "acceptance")
 
 
-def check_schema(cfg: dict, agents: set[str]) -> list[str]:
-    """v2-схема: тиры, лейны, гейты."""
+def check_schema(cfg: dict, agents: set[str], bodies: dict[str, str] | None = None) -> list[str]:
+    """v2-схема: тиры, лейны, гейты (агент гейта + его чек-листы)."""
     errs: list[str] = []
+    bodies = bodies or {}
     if cfg.get("version") != 2:
         errs.append("version: ожидается 2")
     tiers = cfg.get("tiers") or {}
@@ -58,9 +59,13 @@ def check_schema(cfg: dict, agents: set[str]) -> list[str]:
         spec = spec or {}
         if spec.get("tier") not in tiers:
             errs.append(f"gate {g}: неизвестный tier «{spec.get('tier')}»")
+        agent = spec.get("agent")
+        if agent not in agents:
+            errs.append(f"gate {g}: агент «{agent}» не найден в .cursor/agents/")
+        body = bodies.get(agent, "")
         for c in spec.get("checklists") or []:
-            if f"{c}-auditor" not in agents:
-                errs.append(f"gate {g}: чек-лист «{c}» без агента .cursor/agents/{c}-auditor.md")
+            if agent in agents and f"## Checklist: {c}" not in body:
+                errs.append(f"gate {g}: в .cursor/agents/{agent}.md нет секции «## Checklist: {c}»")
         if spec.get("visual") and spec["visual"] not in agents:
             errs.append(f"gate {g}: visual-агент «{spec['visual']}» не найден")
         if not spec.get("checklists"):
@@ -79,8 +84,6 @@ def check_schema(cfg: dict, agents: set[str]) -> list[str]:
             errs.append(f"lane {name}: gates должны быть непустым подмножеством {', '.join(GATES)}")
         if "code" not in (lane.get("gates") or []):
             errs.append(f"lane {name}: гейт code обязателен (независимый аудит кода)")
-        if not isinstance(lane.get("merge_planner_generator", False), bool):
-            errs.append(f"lane {name}: merge_planner_generator должен быть bool")
     return errs
 
 
@@ -103,7 +106,7 @@ def check(root: Path, apply: bool = False) -> list[str]:
     cfg = yaml.safe_load((root / "docs/process/model-routing.yaml").read_text(encoding="utf-8")) or {}
     want, errs = expected(cfg)
     agents = {p.stem: p for p in sorted((root / ".cursor/agents").glob("*.md"))}
-    errs += check_schema(cfg, set(agents))
+    errs += check_schema(cfg, set(agents), {n: p.read_text(encoding="utf-8") for n, p in agents.items()})
     for role in sorted(set(want) - set(agents)):
         errs.append(f"{role}: роль в model-routing.yaml, но нет .cursor/agents/{role}.md")
     for name, path in agents.items():

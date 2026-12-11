@@ -11,9 +11,9 @@ Apply when architecture work starts, sensitive data is introduced, trust boundar
 
 ## Roles
 
-- **Architecture planner:** inventories assets, actors, trust zones, and disqualifying security constraints for option evaluation.
-- **Architecture generator:** documents boundaries, data flows, threat classes, and security-driven rejections in the architecture artifact.
-- **Architecture auditor:** verifies that every viable option respects mandatory boundaries and that rejected options cite concrete violations.
+- **`architect`:** inventories assets, actors, trust zones, and disqualifying security constraints for option evaluation.
+- **`architect`:** documents boundaries, data flows, threat classes, and security-driven rejections in the architecture artifact.
+- **`spec-gate`:** verifies that every viable option respects mandatory boundaries and that rejected options cite concrete violations.
 - **Security owner:** approves residual risk and exceptions outside mandatory controls.
 
 ## Inputs

@@ -1,6 +1,6 @@
 ---
 name: ui-probes
-description: Deterministic UI checks that replace subjective visual review — token/heading static lint (ui-static-lint.py) and Playwright DOM probes (headings, clipped/spilled text, page scroll, overlaps, links, focus rings, row heights, CTA wrap, chewed tables) plus axe-core over routes × states × viewports. Blocking for frontend-auditor (UIP-01…04) and the first step of visual-qa-gate.
+description: Deterministic UI checks that replace subjective visual review — token/heading static lint (ui-static-lint.py) and Playwright DOM probes (headings, clipped/spilled text, page scroll, overlaps, links, focus rings, row heights, CTA wrap, chewed tables) plus axe-core over routes × states × viewports. Blocking for code-gate (UIP-01…04) and the first step of visual-qa-gate.
 ---
 
 # UI Probes
@@ -30,8 +30,8 @@ Optional screenshot baseline: `UI_PROBES_SCREENSHOTS=1` → `toHaveScreenshot` p
 
 | Role | Rows |
 | --- | --- |
-| `frontend-generator` | runs both layers before handoff; attaches `ui-probes-report.json` |
-| `frontend-auditor` | UIP-01 static lint exit 0 · UIP-02 heading rules green · UIP-03 live probes report all-empty for every route×state×viewport · UIP-04 state matrix covered (`ui-states`) |
+| `frontend-dev` | runs both layers before handoff; attaches `ui-probes-report.json` |
+| `code-gate` | UIP-01 static lint exit 0 · UIP-02 heading rules green · UIP-03 live probes report all-empty for every route×state×viewport · UIP-04 state matrix covered (`ui-states`) |
 | `visual-qa-reviewer` | re-runs live probes on the release candidate; red → verdict `reject` without further review |
 | CI | static layer on every PR touching `src/resources/**`; live layer in the visual job when the stand is available |
 

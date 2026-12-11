@@ -45,15 +45,15 @@ Triggers: `docker-compose.yml`, `docker-compose.test.yml`, `docker-compose.stagi
 1. **Planner scope** — which profile(s), which services, rollback plan.
 2. **Edit** compose/nginx/Dockerfile with minimal diff.
 3. **Validate config** (repo root):
-   ```bash
+   `bash
    docker compose config
    docker compose -f docker-compose.yml -f docker-compose.test.yml config
    docker compose -f docker-compose.yml -f docker-compose.production.yml -f docker-compose.staging.yml config
    docker compose -f docker-compose.yml -f docker-compose.production.yml config
-   ```
+   `
 4. **Bring up** affected profile and run `docker-compose-runtime-preflight`.
 5. **Smoke** — HTTP through nginx, service-specific health (see profile table).
-6. Record evidence for `infrastructure-auditor` (INF-01, INF-02).
+6. Record evidence for `code-gate` (INF-01, INF-02).
 
 ## Nginx (in this skill — no separate nginx skill until edge complexity grows)
 
@@ -84,7 +84,7 @@ Configs: `docker/nginx/default.conf`, `test.conf`, `staging.conf`, `production.c
 - [ ] Join the project network (see `docker-compose.yml`) unless an isolated reason is documented
 - [ ] Env vars in `.env.example` / `.env.test.example` — not secrets in compose
 - [ ] `docker compose config` clean for all affected profiles
-- [ ] Auditor can reproduce `docker compose ps` service list from plan
+- [ ] Gate can reproduce `docker compose ps` service list from plan
 
 ## Observability hooks
 

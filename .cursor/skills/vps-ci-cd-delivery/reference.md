@@ -16,13 +16,13 @@ Deploy runs on the VPS via `git pull`. The server needs a read-only Deploy Key:
 
 From **`remote.app_path`** as **`remote.deploy_user`**:
 
-```bash
+`bash
 # Test profile
 docker compose -f <compose.file> -f <compose.overrides.test> ps -a
 
 # Staging profile (production stack + staging overlay)
 docker compose -f <compose.file> -f docker-compose.production.yml -f <compose.overrides.staging> ps -a
-```
+`
 
 ## Service URLs (IP-based)
 
@@ -49,7 +49,7 @@ See `docs/platform/manuals/StagingSecurityHardening.md`.
 
 ## Rollback (manual)
 
-```bash
+`bash
 ssh -p <remote.ssh_port> <remote.deploy_user>@<IP>
 cd <remote.app_path>
 git log --oneline -5
@@ -58,7 +58,7 @@ git checkout <KNOWN_GOOD_SHA>
 bash ./scripts/deploy/deploy.sh test dev
 # Staging profile:
 bash ./scripts/deploy/deploy.sh staging v1.0.0
-```
+`
 
 Record SHA and reason in deploy notes.
 
@@ -70,9 +70,9 @@ and the scheduled job. No S3, no client-side encrypt. Do not add `~/bin/backup-d
 
 After merge to `dev` (one command, user crontab of `deploy`, daily `17 3 * * *`):
 
-```bash
+`bash
 cd <remote.app_path> && git pull origin dev && bash scripts/deploy/backup-db.sh --install
-```
+`
 
 Dump now: `bash scripts/deploy/backup-db.sh`  
 Remove schedule: `bash scripts/deploy/backup-db.sh --uninstall`  

@@ -1,10 +1,10 @@
 # Example caller workflow for a Laravel (backend) + Vue (frontend) repository.
 #
 # Purpose: quality gate for PRs and pushes to the integration branches
-#   (PHP + frontend linters/tests, workflow lint, process auditors, profile lint, compose config).
+#   (PHP + frontend linters/tests, workflow lint, gate verdicts, profile lint, compose config).
 # Triggers: pull_request -> main/dev/feat/** (stacked PRs); push -> main/dev.
 # Secrets: none. Deploy is NOT part of this workflow (see vps-* skills if you deploy to a VPS).
-# Spec: docs/process/pipeline.md (auditor matrix), docs/process/process-kit-manifest.md (R5 CI patterns).
+# Spec: docs/process/pipeline.md (gates), docs/process/process-kit-manifest.md (R5 CI patterns).
 #
 # HOW TO ADAPT
 #   1. Layout. By default the Laravel app (and its Vue/Inertia frontend) lives in `src/`.

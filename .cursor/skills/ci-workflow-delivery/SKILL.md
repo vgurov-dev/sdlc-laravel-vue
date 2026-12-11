@@ -25,7 +25,7 @@ Triggers: `.github/workflows/ci.yml`, `pr-report-comments.yml`, new workflow fil
 | `.github/workflows/reusable-frontend-quality.yml` | ESLint + Vite build |
 | `.pre-commit-config.yaml` | Local: Pint, PHPStan, ESLint, actionlint (`scripts/pre-commit/`) |
 | `scripts/deploy/deploy.sh` | Test/staging deploy on VPS (manual SSH session) |
-| `docs/process/pipeline.md` § PR to dev | auditor matrix CI |
+| `docs/process/pipeline.md` § PR to dev | gate matrix CI |
 
 ## Applicability formula
 
@@ -43,7 +43,7 @@ Triggers: `.github/workflows/ci.yml`, `pr-report-comments.yml`, new workflow fil
 | **Concurrency** | `ci-${{ github.workflow }}-${{ github.ref }}`, cancel in-progress |
 | **Permissions** | `contents: read` default; elevate only when needed |
 | **Blocking vs advisory** | Jobs listed in **`ci.blocking_jobs`** = blocking; **`ci.advisory_jobs`** = advisory |
-| **PR-only jobs** | `if: github.event_name == 'pull_request'` for epic auditor validation |
+| **PR-only jobs** | `if: github.event_name == 'pull_request'` for epic gate validation |
 | **Secrets in `if`** | **Forbidden** — map to job `env` or use `vars` |
 | **Reusable workflows** | Prefer `reusable-php-quality` / `reusable-frontend-quality` — avoid duplicate composer installs |
 
@@ -73,7 +73,7 @@ Triggers: `.github/workflows/ci.yml`, `pr-report-comments.yml`, new workflow fil
 - `paths-ignore` on `ci.yml` for docs-only changes
 - Push to `dev` and `main` run the same quality jobs as PRs (without pipeline-auditors on push)
 
-## Auditor evidence (INF-03, INF-04)
+## Gate evidence (INF-03, INF-04)
 
 | Check | Command / source |
 | --- | --- |

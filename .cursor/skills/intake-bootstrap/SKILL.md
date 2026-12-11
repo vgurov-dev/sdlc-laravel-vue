@@ -13,9 +13,9 @@ Apply at project onboarding, at every epic start, and whenever intake must confi
 
 ## Roles
 
-- **Intake planner:** defines bootstrap scope, profile gaps, lane selection (`fast` / `standard` / `critical` / `bootstrap`).
-- **Intake generator:** verifies kit installation and profile, scaffolds the epic.
-- **Intake auditor:** rejects start when profile commands, mandatory sections, or bootstrap prerequisites fail.
+- **`spec-author`:** defines bootstrap scope, profile gaps, lane selection (`fast` / `standard` / `critical` / `bootstrap`).
+- **`spec-author`:** verifies kit installation and profile, scaffolds the epic.
+- **`spec-gate`:** rejects start when profile commands, mandatory sections, or bootstrap prerequisites fail.
 - **Process owner (human):** approves onboarding completion and platform-bootstrap sequencing.
 
 ## Inputs
@@ -27,7 +27,6 @@ Apply at project onboarding, at every epic start, and whenever intake must confi
 
 ## Outputs
 
-- Recognition verdict (`epic-recognition`).
 - Epic scaffold `docs/modules/<module>/` with `pipeline/state.yaml` and `pipeline/events.log`, plus `docs/modules/<module>/` from `docs/templates/module/`.
 - Intake plan under `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Handoff to requirements with explicit lane and bootstrap status.

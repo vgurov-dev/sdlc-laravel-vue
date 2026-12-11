@@ -4,7 +4,7 @@
 
 ## Структура
 
-```
+`
 docs/modules/<module>/
   spec.yaml          # требования + AC (<PREFIX>-REQ-NNN, <PREFIX>-AC-NNN) — источник правды
   data-spec.yaml     # концепт → колонка → контракт → тесты (validate-data-spec.py; docs/process/data-spec.md)
@@ -20,13 +20,13 @@ docs/modules/<module>/
 
 docs/arch/           # архитектура продукта (скелет: docs/templates/arch/)
 docs/testops/        # стратегия тестирования, smoke-спеки
-```
+`
 
 Шаблоны: `docs/templates/module/`. Evidence (логи тестов, скриншоты, отчёты T0) — **CI artifacts**, не коммитятся.
 
 ## Жизненный цикл инкремента
 
-1. **Открыть:** `brief.md` + `delta.yaml` (planner; в fast-лейне planner+generator — один проход).
+1. **Открыть:** `brief.md` + `delta.yaml` (author; в fast-лейне author — один проход).
 2. **Spec-гейт** (full): чек-листы intake…contracts по brief + delta → `verdicts.yaml`.
 3. **Код:** `#[Implements('ID')]` в коде, `#[Covers('ID')]` в тестах (`app/Support/Attributes`).
 4. **Code-гейт:** `git diff` + вывод T0 → `verdicts.yaml`.

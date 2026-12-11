@@ -11,7 +11,7 @@ description: >-
 ## When to use
 
 - **Exploratory** verification when automation is insufficient to reproduce a bug.
-- **`qa-planner` / `qa-generator` / `qa-auditor`** triage — **not** a substitute for matrix rows.
+- **`qa-author` / `code-gate`** triage — **not** a substitute for matrix rows.
 - Routes and AC from **`docs/modules/<module>/`** only — do not invent URLs.
 
 ## What this skill is **not**
@@ -36,6 +36,6 @@ description: >-
 - Short log in PR comment or `verdicts.yaml` (date, URL, outcome).
 - Exploratory PASS does **not** satisfy P0 matrix or TestOps sign-off.
 
-## QA auditor
+## `code-gate`
 
 **Do not** require manual MS-* execution. **Do** require matrix automation or waiver. MCP notes are supplementary only.

@@ -6,7 +6,7 @@ There are two valid approaches — choose one and apply it consistently across t
 
 **Co-location on the exception class** — keeps behavior alongside the exception definition, easier to find:
 
-```php
+`php
 class InvalidOrderException extends Exception
 {
     public function report(): void { /* custom reporting */ }
@@ -16,18 +16,18 @@ class InvalidOrderException extends Exception
         return response()->view('errors.invalid-order', status: 422);
     }
 }
-```
+`
 
 **Centralized in `bootstrap/app.php`** — all exception handling in one place, easier to see the full picture:
 
-```php
+`php
 ->withExceptions(function (Exceptions $exceptions) {
     $exceptions->report(function (InvalidOrderException $e) { /* ... */ });
     $exceptions->render(function (InvalidOrderException $e, Request $request) {
         return response()->view('errors.invalid-order', status: 422);
     });
 })
-```
+`
 
 Check the existing codebase and follow whichever pattern is already established.
 
@@ -35,9 +35,9 @@ Check the existing codebase and follow whichever pattern is already established.
 
 More discoverable than listing classes in `dontReport()`.
 
-```php
+`php
 class PodcastProcessingException extends Exception implements ShouldntReport {}
-```
+`
 
 ## Throttle High-Volume Exceptions
 
@@ -51,17 +51,17 @@ Prevents the same exception instance from being logged multiple times when `repo
 
 Laravel auto-detects `Accept: application/json` but API clients may not set it. Explicitly declare JSON rendering for API routes.
 
-```php
+`php
 $exceptions->shouldRenderJsonWhen(function (Request $request, Throwable $e) {
     return $request->is('api/*') || $request->expectsJson();
 });
-```
+`
 
 ## Add Context to Exception Classes
 
 Attach structured data to exceptions at the source via a `context()` method — Laravel includes it automatically in the log entry.
 
-```php
+`php
 class InvalidOrderException extends Exception
 {
     public function context(): array
@@ -69,4 +69,4 @@ class InvalidOrderException extends Exception
         return ['order_id' => $this->orderId];
     }
 }
-```
+`

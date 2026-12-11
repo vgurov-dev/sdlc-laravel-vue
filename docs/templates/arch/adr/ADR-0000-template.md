@@ -6,7 +6,7 @@
 | Дата | <YYYY-MM-DD> |
 | Инкремент | `<module>/<NNN>` (`docs/modules/<module>/increments/<NNN>/brief.md`) |
 | Требования | FR-… / NFR-… |
-| Авторы | architecture-generator; ревью — architecture-auditor |
+| Авторы | architect; ревью — spec-gate |
 
 ## Контекст
 

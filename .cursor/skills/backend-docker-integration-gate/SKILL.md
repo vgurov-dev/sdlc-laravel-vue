@@ -5,7 +5,7 @@ description: Mandatory final integration gate for Laravel backend work in Docker
 
 # Backend Docker Integration Gate
 
-**Prerequisite:** `.cursor/skills/docker-compose-runtime-preflight/SKILL.md` — stack must be up before integration evidence counts; auditors and generators must not skip this.
+**Prerequisite:** `.cursor/skills/docker-compose-runtime-preflight/SKILL.md` — stack must be up before integration evidence counts; gates and author must not skip this.
 
 ## When to use this skill
 

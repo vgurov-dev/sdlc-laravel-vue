@@ -23,7 +23,7 @@
 | Событие | В cloud agents | Что делаем |
 | --- | --- | --- |
 | `beforeSubmitPrompt` | да | запоминаем ход, определяем «режим оркестратора» |
-| `subagentStart` / `subagentStop` | да | учёт активных субагентов; проверка отчёта аудитора при завершении |
+| `subagentStart` / `subagentStop` | да | учёт активных субагентов; проверка `verdicts.yaml` гейта при завершении |
 | `preToolUse` / `postToolUse` | да | guard записи оркестратора; **вставка якоря роли** |
 | `afterFileEdit` | да | учёт изменённых файлов хода |
 | `preCompact` | да | помечаем, что якорь нужно ввести заново |
@@ -46,13 +46,13 @@
 
 ## 2. Что делает каждый хук
 
-**Якорь оркестратора** (в `config.json → anchors`): ты — control plane, не пишешь код/тесты/планы, делегируешь волны, берёшь следующую волну из `next-wave.py`, после каждой волны обновляешь `state.yaml` + `events.log`, auditor-gate не проходишь автоматически.
+**Якорь оркестратора** (в `config.json → anchors`): ты — control plane, не пишешь код/тесты/планы, делегируешь волны, берёшь следующую волну из `next-wave.py`, после каждой волны обновляешь `state.yaml` + `events.log`, гейты (spec-gate, code-gate, acceptance-gate) не проходишь автоматически.
 
 **Guard записи** (`preToolUse`, матчер по инструментам записи): если оркестратор пишет вне `allowed_write_globs` (`docs/modules/*/increments/*/pipeline/*`) в `guarded_globs` (код, тесты, `docs/modules/*`, workflows…) — `warn`: текст-замечание придёт в следующем `postToolUse`; `deny`: запись отклоняется с `agent_message`.
 
 **`stop`**: если в ходе запускались субагенты или правились артефакты инкремента, для затронутого инкремента должны быть свежие `pipeline/state.yaml` **и** `pipeline/events.log` (mtime ≥ начало хода). Иначе агенту автоматически отправляется follow-up с точным списком недостающего и подсказкой `next-wave.py`. Режимы `stop.mode`: `followup` (по умолчанию), `warn` (только лог), `off`.
 
-**`subagentStop` для аудиторов**: после завершения `<domain>-auditor` проверяется, что записан `docs/modules/<module>/increments/<NNN>/verdicts.yaml`, и запись гейта проходит `validate-verdicts.py --file`. Иначе — follow-up «доработай или верни blocked». Режимы `subagent.audit_check`: `followup` / `warn` / `off`.
+**`subagentStop` для гейтов**: после завершения гейта (`spec-gate` / `code-gate` / `acceptance-gate`) проверяется, что записан `docs/modules/<module>/increments/<NNN>/verdicts.yaml`, и запись гейта проходит `validate-verdicts.py --file`. Иначе — follow-up «доработай или верни blocked». Режимы `subagent.audit_check`: `followup` / `warn` / `off`.
 
 **`beforeShellExecution`** (`failClosed: true`) блокирует:
 
@@ -70,13 +70,13 @@
 
 ## 3. `next-wave.py`
 
-```bash
+`bash
 python3 .cursor/scripts/next-wave.py --increment <module>/<NNN>          # человекочитаемо
 python3 .cursor/scripts/next-wave.py --increment <module>/<NNN> --json   # для скриптов
 python3 .cursor/scripts/next-wave.py --self-test
-```
+`
 
-Читает `config.yaml` (порядок доменов, lane-матрица, `order_overrides`, `hard_gates`, `orchestrator_optional_roles`), `state.yaml` (lane, `scope_overrides`, `current_stage`) и `events.log`. Выдаёт: роли следующей волны (параллельно для `parallel_with`), действие (`run` / `continue` / `remediate` после `rejected` / `re-audit`), заблокированные домены, **решения по scope** (`scope`/`optional` в матрице lane не угадываются — нужно явно `scope_overrides.<domain>: required|skipped`), невыполненные hard-gates, дрейф `current_stage`, обязательный `visual-qa-reviewer` перед `qa-auditor`, условия завершения (`release-auditor approved` + `verdicts.yaml` по `done_requires`) и готовые строки `stage_enter` для `events.log`. Код возврата: `0` — есть волна/инкремент готов, `3` — волны нет (blocked/нужно решение/гейт), `2` — ошибка.
+Читает `config.yaml` (`stages` и порядок, lane-матрица, `optional_roles`, `done_requires`), `state.yaml` (lane, `scope_overrides`, `current_stage`) и `events.log`. Выдаёт: роли следующей волны (параллельно для `parallel_with`), действие (`run` / `continue` / `remediate` после `rejected` / `re-audit`), заблокированные стадии, **решения по scope** (`scope`/`optional` в матрице lane не угадываются — нужно явно `scope_overrides.<stage>: required|skipped`), возврат работы авторам после `rejected` гейта, дрейф `current_stage`, обязательный `visual-qa-reviewer` перед `acceptance-gate`, условия завершения (все стадии лейна + `verdicts.yaml` по `done_requires`) и готовые строки `stage_enter` для `events.log`. Код возврата: `0` — есть волна/инкремент готов, `3` — волны нет (blocked/нужно решение/гейт), `2` — ошибка.
 
 ## 4. `validate-verdicts.py`
 

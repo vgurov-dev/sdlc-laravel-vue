@@ -10,7 +10,7 @@ Skills describe **patterns**; the profile holds **instance values**. New project
 
 ## Schema
 
-```yaml
+`yaml
 # --- identity ---
 project: <slug>                  # kebab-case
 description: <one line>
@@ -66,7 +66,7 @@ qa:
   testops: none | reportportal
   smoke_dir: tests/smoke
   health_endpoint: /up
-```
+`
 
 ---
 
@@ -75,7 +75,7 @@ qa:
 1. Read profile first step. Missing file → fail closed (copy template from kit).
 2. No instance constants in `SKILL.md` (container names, ports such as the SSH port, …) — cite profile keys.
 3. `stack.backend: none` → laravel skills n/a; `remote.model: none` → vps skills n/a.
-4. Profile changes via **infrastructure triad** (platform contract).
+4. Profile changes via **infrastructure stage** (platform contract).
 
 ---
 

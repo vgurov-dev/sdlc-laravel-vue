@@ -8,18 +8,18 @@
 
 | Tier | Значение по умолчанию | Кто | Почему |
 | --- | --- | --- | --- |
-| `reasoning` | `inherit` | `pipeline-orchestrator`, все 12 `*-auditor` (= чек-листы гейтов), `architecture-planner/generator`, `requirements-planner`, `contracts-planner`, `visual-qa-reviewer` (18) | fail-closed вердикты, архитектура, декомпозиция требований и контрактов |
-| `coding` | `composer-2.5` | `requirements-generator`, `contracts-generator`, `design-*`, `infrastructure-*`, `backend-*`, `frontend-*`, `qa-planner/generator`, `skill-factory` (13) | код и структурированные спеки по готовому брифу; ошибки ловят T0 и Code-гейт |
-| `fast` | `composer-2.5` | `intake-*`, `runtime-*`, `acceptance-planner/generator`, `release-planner/generator` (8) | механика без продуктовых решений; заменить на более дешёвую модель, когда появится |
-| `local` | `deepseek-local` | никто по умолчанию | кастомная модель (Settings → Models, OpenAI-compatible URL); пилот — `qa-generator` (фикстуры) |
+| `reasoning` | `inherit` | `pipeline-orchestrator`, `spec-author`, `architect`, `spec-gate`, `code-gate`, `acceptance-gate`, `visual-qa-reviewer` (7) | fail-closed вердикты, архитектура, декомпозиция требований и контрактов |
+| `coding` | `composer-2.5` | `design-author`, `infra-author`, `backend-dev`, `frontend-dev`, `qa-author`, `skill-factory` (6) | код и структурированные спеки по готовому брифу; ошибки ловят T0 и Code-гейт |
+| `fast` | `composer-2.5` | никто по умолчанию | механика без продуктовых решений; заменить на более дешёвую модель, когда появится |
+| `local` | `deepseek-local` | никто по умолчанию | кастомная модель (Settings → Models, OpenAI-compatible URL); пилот — `qa-author` (фикстуры) |
 
 ## Лейны и гейты
 
-- `lanes.full` — гейты Spec → Code → Acceptance; `lanes.fast` — только Code, planner+generator одного домена склеиваются (`merge_planner_generator: true`, см. `next-wave.py` → `mode=planner+generator`). Code-гейт всегда независим.
-- `gates.<gate>.checklists` — домены, чьи `*-auditor` правила прогоняются пачкой в одном LLM-вызове tier `reasoning`. Подробно: `docs/process/audit-gates.md`.
-- `check-model-routing.py` валидирует: `version: 2`, ровно 4 тира, `default_tier`, гейты (tier, существующие `*-auditor`, чек-лист в одном гейте), лейны (gates ⊆ {spec, code, acceptance}, code обязателен).
+- `lanes.<lane>.gates` — какие гейты обязательны: `fast` — только Code; `standard` / `critical` — Spec → Code → Acceptance; `bootstrap` — Spec → Code. Стадии лейна — `docs/process/config.yaml` → `lanes`.
+- `gates.<gate>` — `agent` (`spec-gate` / `code-gate` / `acceptance-gate`) и `checklists`: каждый чек-лист — секция `## Checklist: <name>` в теле агента, прогоняется в одном LLM-вызове tier `reasoning`. Подробно: `docs/process/audit-gates.md`.
+- `check-model-routing.py` валидирует: `version: 2`, ровно 4 тира, `default_tier`, гейты (tier, агент существует, у агента есть секция каждого чек-листа, чек-лист в одном гейте), лейны (gates ⊆ {spec, code, acceptance}, code обязателен).
 
-`inherit` = модель родительской сессии. Запускайте оркестратор на сильной reasoning-модели — гейты и архитектура получат её же, генераторы уйдут на `coding`/`fast`.
+`inherit` = модель родительской сессии. Запускайте оркестратор на сильной reasoning-модели — гейты и архитектура получат её же, авторы кода уйдут на `coding`.
 
 ## Синтаксис Cursor
 

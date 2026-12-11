@@ -5,7 +5,7 @@ Data spec модуля: docs/modules/<module>/data-spec.yaml (шаблон docs/
 схема docs/process/schemas/data-spec.schema.json, процесс docs/process/data-spec.md).
 
 Режимы:
-  plan   (contracts-auditor) — только документы:
+  plan   (spec-gate) — только документы:
     DS1  форма: version, module, concepts[] с id DC-*, fr[], meaning, owner{kind,ref}; kind ∈ column|derived|external
     DS2  полнота: каждое требование модуля (spec.yaml requirements[].id) — в concepts[].fr или в
          non_data_fr{ID: причина}; концепт ссылается только на существующие ID (без фантомов)
@@ -15,7 +15,7 @@ Data spec модуля: docs/modules/<module>/data-spec.yaml (шаблон docs/
          owner.generated — refresh_required: true
     DS5  тесты: у концепта есть tests[] или behavior_test; у derived обязателен behavior_test
     DS6  контракт: contract[].file существует (относительно модуля, обычно contracts/) и упоминает contract[].field
-  impl   (backend-auditor, qa) — plan + код:
+  impl   (code-gate, qa) — plan + код:
     DI1  колонка владельца существует: --schema-json (выгрузка information_schema: [{table_name,column_name}])
          или grep миграций src/database/migrations (Schema::create/table('<table>') … '<column>')
     DI2  readers[] существуют и упоминают поле (имя колонки или contract field)
@@ -27,7 +27,7 @@ Data spec модуля: docs/modules/<module>/data-spec.yaml (шаблон docs/
     DM1  тот же DC-ID из другого модуля с другим owner.ref — конфликт (если нет supersedes: <DC-ID>)
     DM2  один table.column — один владелец во всём словаре
     --check: не писать, exit 1 если словарь устарел
-  auto   (CI) — impl, если в increments/*/pipeline/events.log модуля есть stage_done backend-generator|backend-auditor, иначе plan
+  auto   (CI) — impl, если в increments/*/pipeline/events.log модуля есть stage_done backend-dev|code-gate, иначе plan
 
 Usage:
   python3 scripts/ci/validate-data-spec.py --module <module> --mode plan|impl|merge [--base origin/dev]
@@ -382,7 +382,7 @@ def modules_from_diff(base: str, root: Path) -> list[str]:
     return sorted(m for m in found if (root / "docs/modules" / m / SPEC).is_file())
 
 
-IMPL_EVENT_RE = re.compile(r"\|\s*stage_done\s*\|\s*backend-(generator|auditor)\s*\|")
+IMPL_EVENT_RE = re.compile(r"\|\s*stage_done\s*\|\s*(backend-dev|code-gate)\s*\|")
 
 
 def resolve_mode(module_dir: Path, mode: str) -> str:

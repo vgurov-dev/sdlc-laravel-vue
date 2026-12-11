@@ -24,7 +24,7 @@ Chat, issues and stakeholder messages are **inputs**, not SSOT, until reflected 
 3. Write `delta.yaml`: each new/changed requirement with `id`, `title`, `priority` (`must|should|could`) and ≥1 testable AC (Given / When / Then). Removed requirement → `remove` with reason; IDs are **never** renumbered or reused.
 4. Every `must` requirement has AC that a test can `#[Covers]`; every AC is observable (HTTP status, DB state, UI text, event).
 5. NFR (performance, security, availability) with measurable targets go to `spec.yaml` `nfr[]` and feed `qa-nfr-checks`.
-6. Contract-affecting changes: list the touched `contracts/` files in `brief.md`; contracts-generator owns the edits.
+6. Contract-affecting changes: list the touched `contracts/` files in `brief.md`; architect owns the edits.
 7. On close the delta is consolidated into `spec.yaml` (docflow lifecycle).
 
 ## Open questions: Сценарий — Ситуация — Проблема
@@ -37,9 +37,9 @@ Write every open question (chat, `brief.md` § Open questions) with three blocks
 | **Ситуация** | Neutral facts: actor, screen/request, flow step, data. No solution |
 | **Проблема** | What stays ambiguous, mutually exclusive options (2–3 «Варианты»), risk of guessing. Mark **блокирует** when it stops the Spec gate |
 
-```markdown
+`markdown
 - [ ] **Q-0XX** **Сценарий:** ORD-REQ-003. **Ситуация:** … **Проблема:** …
-```
+`
 
 After the answer: `- [x]` + «Решение: …», then update `delta.yaml` / `spec.yaml`. Never substitute the problem with a ready solution.
 
@@ -52,7 +52,7 @@ After the answer: `- [x]` + «Решение: …», then update `delta.yaml` / 
 - **ADR:** architecture-relevant decisions (new dependency, data ownership, sync vs async) → `decisions.md` entry referenced from `brief.md`.
 - **Frontend:** UI requirements reference screens / UI-IDs in `design.md`; pixel details belong to design, not to requirements.
 
-## Auditor checklist (Spec gate — requirements)
+## Gate checklist (Spec gate — requirements)
 
 - Every input item in `brief.md` maps to a requirement, an explicit out-of-scope line, or an open question.
 - `delta.yaml` IDs are unique, prefixed with the module `id_prefix`, none renumbered.

@@ -1,6 +1,6 @@
 ---
 name: design-spec
-description: Design planner/generator delivery — epic design spec (regions, states, responsive, interactions) plus the canonical screen recipe (UI-ID, RECIPE-ID, KIT-ID, Ui* primitive) and the stress-state matrix that ui-probes later executes. Use when producing or consuming docs/modules/<module>/increments/<NNN>/brief.md
+description: `design-author`/author delivery — epic design spec (regions, states, responsive, interactions) plus the canonical screen recipe (UI-ID, RECIPE-ID, KIT-ID, Ui* primitive) and the stress-state matrix that ui-probes later executes. Use when producing or consuming docs/modules/<module>/increments/<NNN>/brief.md
 ---
 
 # Design Spec (spec + screen recipe)
@@ -9,8 +9,8 @@ Merged from `design-system-delivery` + `design-screen-recipe`. One skill, one ca
 
 ## Roles
 
-- Writes: `design-planner` (plan, branch, stress matrix), `design-generator` (spec + recipe + mockups).
-- Reads: `frontend-planner`, `frontend-generator`, `frontend-auditor`, `visual-qa-reviewer`, `qa-planner`.
+- Writes: `design-author` (plan, branch, stress matrix), `design-author` (spec + recipe + mockups).
+- Reads: `frontend-dev`, `code-gate`, `visual-qa-reviewer`, `qa-author`.
 - Not this skill: verdicts (`design-audit`), live checks (`ui-probes`, `visual-qa-gate`).
 
 ## Inputs (stop and list gaps if spec.yaml or UC index is missing)
@@ -20,7 +20,7 @@ Merged from `design-system-delivery` + `design-screen-recipe`. One skill, one ca
 3. Visual SSOT `docs/modules/shared/ux-ui/design-concept.md`; recipes `docs/platform/design-system/recipes/`; kit `Components/UI/*`; handbook §3 row for the surface.
 4. Approved contracts when they exist — never invent props/routes (flag as questions).
 
-## Outputs (canonical paths — the only ones auditors and CI accept)
+## Outputs (canonical paths — the only ones gates and CI accept)
 
 | File | Content |
 | --- | --- |
@@ -55,7 +55,7 @@ For every P0 screen the plan lists the matrix the probes will execute:
 2. Per surface: regions, recipe rows, states, responsive collapse, interactions (focus order, keyboard, disabled, preserve previous results).
 3. Map every P0 UC to region + state + recipe row (traceability table).
 4. Fill the stress matrix and UX-H self-score (`ux-heuristic-audit`) — self-score is not a verdict.
-5. Handoff to `design-auditor`; never self-approve.
+5. Handoff to `spec-gate`; never self-approve.
 
 ## Must not
 

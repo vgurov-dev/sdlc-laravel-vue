@@ -27,15 +27,15 @@ Use this skill when the user asks to:
 - **Docs-first:** no impl PR until epic traceability docs merged to `dev`; developers: `docs/process/pipeline.md`.
 - **Primary execution:** **Cursor environment** (Cloud Agents / Cursor env for this repo) on the **PR branch**. Run PHPUnit (`src/tests`) and approved Playwright smoke as specified by the epic QA plan. Bring Compose up in that environment. **Forbidden:** skip because compose is already up on a shared stand/VPS.
 - **Search-engine evidence (when the project has one):** if the plan touches search, index query grammar, or index schema — run `<ensure-search-script>` **before** collecting pass/fail evidence. A plain reindex does not wipe a stale index volume. Rule: `.cursor/rules/search-index-full-rebuild.mdc`. Owner for this gate in Cursor = **QA/testing** (runtime preflight shares when search is in scope; deploy owns the canonical wipe on the remote stand).
-- **QA run evidence (mandatory):** epic QA report **and** a PR comment or PR body section must include environment name, git SHA, commands run, pass/fail counts or log excerpt. Informal «прогнали на стенде» is **not** evidence. Without the pack, `qa-auditor` → `blocked` / `rejected`.
+- **QA run evidence (mandatory):** epic QA report **and** a PR comment or PR body section must include environment name, git SHA, commands run, pass/fail counts or log excerpt. Informal «прогнали на стенде» is **not** evidence. Without the pack, `code-gate` → `blocked` / `rejected`.
 - **Pre-merge full regression (mandatory for impl PRs with `src/**`):** before merge / at `ready_po_eye`, orchestrator or QA runs **full** `docker compose exec app php artisan test --compact`. On any failure: **signal** failing test names + log path + classification (this-PR vs pre-existing). Do not call the PR «tests green» if the suite is red. Focused ACC/KEEP packs alone are insufficient. See `docs/process/pipeline.md` § Pre-merge full regression.
 - **Shared VPS / staging compose:** optional extra, never a substitute.
 - **CI:** GitHub Actions does **not** require Playwright E2E (PHPUnit `unit`/`integration` only — `src/tests/Unit/` + `src/tests/Feature/`). **CI-optional ≠ DoD-optional.**
-- **`browser_smoke` fail-closed:** Playwright `SM-*` / `tests/smoke/<module>/` is governed by `scope_overrides.browser_smoke` (default **required** on `standard`/`critical` when any user-visible UI — Filament **or** Vue — is in the wave). **`frontend: skipped` means Vue triad N/A only — never treat it as an SM off-ramp.** Filament admin UI is backend-delivered and still needs browser smoke. Skip SM only with `browser_smoke: skipped` + explicit PO ok + matrix waiver.
+- **`browser_smoke` fail-closed:** Playwright `SM-*` / `tests/smoke/<module>/` is governed by `scope_overrides.browser_smoke` (default **required** on `standard`/`critical` when any user-visible UI — Filament **or** Vue — is in the wave). **`frontend: skipped` means Vue stage N/A only — never treat it as an SM off-ramp.** Filament admin UI is backend-delivered and still needs browser smoke. Skip SM only with `browser_smoke: skipped` + explicit PO ok + matrix waiver.
 - **Profile:** read `project-profile.yaml` — if `qa.testops: none`, skip TestOps/MCP/ReportPortal requirements (use `qa-workflow` when `lane: bootstrap`). If `reportportal`, follow TestOps docs below.
 - **TestOps (when `qa.testops` ≠ none):** read `docs/testops/TESTING_STRATEGY.md`, `docs/testops/README.md`, **`docs/process/docflow.md`**, and **`scripts/dev/playwright-mcp.sh`** before planning smoke/E2E work.
 - **Playwright MCP self-check (mandatory for human testers and qa-* agents doing browser work):** each tester must **independently** verify Playwright MCP connects in Cursor (health `/up`, login snapshot probe). Run `bash scripts/testops/playwright-mcp.sh` for config hints. Record pass/fail in PR comment or `verdicts.yaml`. **Blocked** for TestOps sign-off if self-check not evidenced.
-- **Smoke specs** live at `docs/testops/smoke-specs/<module>.md` (from `SMOKE_SPEC_TEMPLATE.md`). **qa-auditor** must approve before `qa-generator` writes Playwright tests under `tests/smoke/<module>/`.
+- **Smoke specs** live at `docs/testops/smoke-specs/<module>.md` (from `SMOKE_SPEC_TEMPLATE.md`). **code-gate** must approve before `qa-author` writes Playwright tests under `tests/smoke/<module>/`.
 - Without approved smoke spec: **stop** and post a PR comment that the change **cannot be accepted** for TestOps sign-off.
 
 ### Required process
@@ -46,7 +46,7 @@ Use this skill when the user asks to:
 4. Create or update QA plan `docs/modules/<module>/increments/<NNN>/brief.md` (strategy, authz).
 5. For smoke: `docs/testops/smoke-specs/<module>.md`. For regression rows: `docs/testops/e2e-regression-specs/<module>.md`.
 6. Wait for PO **`qa_plan`** approval (`approvals.qa_plan: approved` + `events.log`).
-7. Only after traceability docs on `dev` and `qa_plan` approved → hand off to `qa-generator`.
+7. Only after traceability docs on `dev` and `qa_plan` approved → hand off to `qa-author`.
 8. Run `python3 scripts/ci/generate-module-docs.py --check --strict` before sign-off.
 
 ### Branch-specific start point
@@ -66,7 +66,7 @@ For work on a feature branch with a parent/umbrella epic (if the project has one
 | --- | --- |
 | **Planner** | Add **negative / edge / abuse** cases (empty input, oversize, wrong type, double submit, slow network, logged-out access, stale tab). Map **API vs visible UI** (list filters, polling, empty states). Flag **GAP-*** when specs leave ambiguity. Confirm **own** Playwright MCP self-check per `PLAYWRIGHT_MCP.md` before relying on MCP for exploration. |
 | **Generator** | Implement or document tests that **fail if the bug exists**; add assertions for error messages, HTTP codes, DB invariants, and UI-visible side effects where automated. Run tests and **investigate red** — do not silence flakiness without a ticket. **MCP self-check** required before exploratory repro; codify stable paths in `tests/smoke/`. |
-| **Auditor** | Re-open riskiest paths from matrix; if automation is green but **contract** or **UI** smells wrong, **FAIL** or file **GAP** with repro. Codify stable findings in PHPUnit/smoke/regression — not manual steps. MCP self-check when exploratory browser used. |
+| **Gate** | Re-open riskiest paths from matrix; if automation is green but **contract** or **UI** smells wrong, **FAIL** or file **GAP** with repro. Codify stable findings in PHPUnit/smoke/regression — not manual steps. MCP self-check when exploratory browser used. |
 
 **Forbidden:** rubber-stamping green because “tests ran”; **required:** explicit mention of **what was tried to break** (even if nothing broke) or **filed defects**.
 
@@ -101,15 +101,15 @@ When one search client/service is shared by the **public search** and an **admin
 - Keep questions and test cases traceable to requirements/specs.
 - Keep naming consistent per feature and scenario intent.
 - Prefer incremental updates over rewriting existing approved documentation.
-- After generator/auditor execution: **QA run evidence** from the **Cursor environment** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR. Fail closed without it.
+- After author/gate execution: **QA run evidence** from the **Cursor environment** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR. Fail closed without it.
 
 ### Production-parity evidence (from the upstream framework D-29)
 
 - **QA run evidence** = environment identity + `git rev-parse HEAD` + exact commands + pass/fail counts. Informal claims on shared stands are never sufficient.
 - SQL/storage integration checks must run on the **production DB engine**; SQLite/in-memory-only passes are insufficient when production uses PostgreSQL/MySQL.
 - UI integration checks assert the page does **not** render the catch-all error copy (`uiState=error`) — HTTP 200 alone proves nothing.
-- Skipping the frontend triad does not waive browser smoke when user-visible UI (including server-rendered/admin screens) is in scope; only an explicit owner-approved waiver does.
-- Defects found in owner (PO) visual review go to the QA triad first (reproduction + failing/gap test), then implementation — never into silent waivers.
+- Skipping the frontend stage does not waive browser smoke when user-visible UI (including server-rendered/admin screens) is in scope; only an explicit owner-approved waiver does.
+- Defects found in owner (PO) visual review go to the QA stage first (reproduction + failing/gap test), then implementation — never into silent waivers.
 
 ## Part: qa-bootstrap-gate
 
@@ -127,12 +127,12 @@ When one search client/service is shared by the **public search** and an **admin
 | `qa-workflow` | Требует TestOps/Playwright MCP self-check — TestOps-эпика ещё не было |
 | Integration gate (`rules.md`) | «unit-only → blocked» — юнитов нет вообще |
 
-Без этого скилла у qa-auditor два плохих выбора: `blocked` (каскад P7) или молчаливое игнорирование правил. Скилл задаёт **другой полный чеклист** (BQA-*), а не ослабление: fail-closed сохраняется — все пункты проверяемы на bootstrap-объёме.
+Без этого скилла у code-gate два плохих выбора: `blocked` (каскад P7) или молчаливое игнорирование правил. Скилл задаёт **другой полный чеклист** (BQA-*), а не ослабление: fail-closed сохраняется — все пункты проверяемы на bootstrap-объёме.
 
 **Разграничение ролей:**
 
-- `infrastructure-auditor` владеет INF-* (compose config, ps, CI jobs существуют);
-- `runtime-auditor` — полное здоровье стека;
+- `code-gate` владеет INF-* (compose config, ps, CI jobs существуют);
+- `acceptance-gate` — полное здоровье стека;
 - **`qa-workflow`** — верификация против **AC из spec.yaml** bootstrap-эпика: «поставленное соответствует требованиям», трассировка AC → evidence. Ссылается на INF-*/runtime evidence, не дублирует их.
 
 ### When to use
@@ -143,9 +143,9 @@ When one search client/service is shared by the **public search** and an **admin
 
 ### Target roles
 
-- `qa-planner` (bootstrap scope)
-- `qa-generator`
-- `qa-auditor`
+- `qa-author` (bootstrap scope)
+- `qa-author`
+- `code-gate`
 
 ### BQA checklist (mandatory evidence)
 
@@ -169,14 +169,14 @@ When one search client/service is shared by the **public search** and an **admin
 
 - Требовать PHPUnit-suite, TestOps, ReportPortal, Playwright MCP — их объём наступает со следующими эпиками.
 - Подменять собой INF-*/runtime evidence — только ссылаться.
-- Применяться вне `lane: bootstrap` (auditor обязан проверить lane в `state.yaml`).
+- Применяться вне `lane: bootstrap` (gate обязан проверить lane в `state.yaml`).
 
-### qa-auditor verdict rules
+### code-gate verdict rules
 
 | Ситуация | Verdict |
 | --- | --- |
 | Все BQA-01…06 pass с evidence | `approved` |
-| BQA-пункт fail, чинится generator'ом (например, healthcheck отсутствует) | `rejected` + remediation |
+| BQA-пункт fail, чинится author'ом (например, healthcheck отсутствует) | `rejected` + remediation |
 | Нет профиля / стек не поднят / CI jobs отсутствуют | `blocked` |
 | Попытка применить скилл в не-bootstrap lane | `blocked` + указание на полный QA-стек |
 
@@ -186,5 +186,5 @@ When one search client/service is shared by the **public search** and an **admin
 
 ### References
 
-- `docs/process/config.yaml` — lane `bootstrap`, `order_overrides`, lane-scoped `hard_gates`
+- `docs/process/config.yaml` — lane `bootstrap`, `order_overrides`, lane-scoped stage order
 - `docs/process/process-kit-manifest.md` — чеклист PR-5

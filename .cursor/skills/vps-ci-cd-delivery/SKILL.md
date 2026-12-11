@@ -60,9 +60,9 @@ The default model (`remote.model: single-ip`) uses **one public IP** for both lo
 
 **Before** any VPS `deploy.sh` / `setup-server.sh` change is claimed done, and **before** telling an operator to pull on the server:
 
-```bash
+`bash
 bash scripts/deploy/preflight-local-deploy.sh
-```
+`
 
 Runs on the **current** machine (laptop or Cursor Cloud Agent): unit tests, sparse-checkout rehearsal on a throwaway `git worktree` (does **not** sparse this clone), `docker compose … config` when Docker is up.
 
@@ -75,21 +75,21 @@ Rule: `.cursor/rules/deploy-local-first.mdc`. VPS health after merge: `vps-deplo
 Prerequisites on operator machine: Ed25519 key; root or initial sudo access on Ubuntu 24.04. Cloud firewall: **`remote.ssh_port`**, `80`, `443` (and `22` only during bootstrap). Test profile may also need `5050`/`9000`/`9443` if `TEST_ADMIN_ACCESS=public`. Staging/production: **do not** open admin ports — SSH tunnel only.
 
 1. Copy and run bootstrap **on server as root**:
-   ```bash
+   `bash
    scp -r scripts/server/ root@<IP>:/root/setup-server/
    ssh root@<IP> 'sudo bash /root/setup-server/setup-server.sh'
-   ```
+   `
 2. During script: add GitHub **Deploy Key** from printed `deploy` pubkey (read-only).
 3. Add operator pubkey for `deploy` when prompted.
 4. After hardening: **new terminal** test before closing session:
-   ```bash
+   `bash
    ssh -p <remote.ssh_port> <remote.deploy_user>@<IP>
-   ```
+   `
 5. On server as **`remote.deploy_user`**: first deploy:
-   ```bash
+   `bash
    cd <remote.app_path>
    bash ./scripts/deploy/deploy.sh test dev
-   ```
+   `
 6. In GitHub: add Deploy Key (read-only) for `git pull` on the server.
 7. **Immediately** initialize Portainer admin at `http://<IP>:9000` or restrict UFW to operator IP first.
 
@@ -99,29 +99,29 @@ Prerequisites on operator machine: Ed25519 key; root or initial sudo access on U
 
 **On server** (after `git push` to `dev`, CI runs in `.github/workflows/ci.yml` only — no auto-deploy):
 
-```bash
+`bash
 ssh -p <remote.ssh_port> <remote.deploy_user>@<IP>
 cd <remote.app_path>
 bash ./scripts/deploy/deploy.sh test dev
-```
+`
 
 Env files: `.env.test` / `src/.env.test` (or `.env.test.example` on first run). Log: `src/storage/logs/deploy-test.log`.
 
 ## Workflow C — Staging deploy (semver tag) on same VPS
 
 1. Run preflight (no deploy):
-   ```bash
+   `bash
    bash scripts/deploy/preflight-staging.sh
-   ```
+   `
 2. Prepare staging env once:
-   ```bash
+   `bash
    cp .env.staging.example .env.staging    # edit secrets
    cp src/.env.staging.example src/.env.staging
-   ```
+   `
 3. Deploy (same tag as future prod):
-   ```bash
+   `bash
    bash ./scripts/deploy/deploy.sh staging v1.0.0
-   ```
+   `
 
 **CI:** push/PR to `dev` runs `.github/workflows/ci.yml` (quality gates only, no deploy).
 
@@ -129,11 +129,11 @@ Env files: `.env.test` / `src/.env.test` (or `.env.test.example` on first run). 
 
 Prod runs on a **dedicated VPS** (not the test/staging host).
 
-```bash
+`bash
 sudo SETUP_PROFILE=production bash /root/setup-server/setup-server.sh   # once, as root
 bash scripts/deploy/preflight-production.sh
 bash scripts/deploy/deploy.sh prod v1.0.0
-```
+`
 
 Add a project-specific cutover runbook under `docs/platform/manuals/` if production needs data migration after staging smoke.
 
@@ -142,10 +142,10 @@ Add a project-specific cutover runbook under `docs/platform/manuals/` if product
 Apply on every new VPS or when exposing admin UIs:
 
 1. **Portainer / monitoring UIs / pgAdmin:** restrict UFW to operator IP(s), e.g.:
-   ```bash
+   `bash
    sudo ufw delete allow 9000/tcp
    sudo ufw allow from <OPERATOR_IP> to any port 9000 proto tcp
-   ```
+   `
 2. **Fail2ban:** SSH on **`remote.ssh_port`**; avoid hammering SSH from misconfigured clients.
 3. **Backups:** schedule `pg_dump` from `db` container — see [reference.md](reference.md).
 4. **Secrets:** never commit `.env`, `.env.test`, `.env.staging`, or private keys.

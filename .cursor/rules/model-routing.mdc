@@ -6,5 +6,5 @@ alwaysApply: false
 ---
 
 - `model:` in `.cursor/agents/*.md` is generated from `docs/process/model-routing.yaml` (tiers `reasoning` / `coding` / `fast` / `local`). Change the YAML, then `python3 scripts/ci/check-model-routing.py --apply`.
-- New agent → add its role to `roles` (auditors and `architecture-*` → `reasoning`; code generators → `coding`; mechanical intake/runtime/acceptance/release → `fast`).
+- New agent → add its role to `roles` (gates and `architecture-*` → `reasoning`; code author → `coding`; mechanical intake/runtime/acceptance/release → `fast`).
 - Values: `inherit` or a Cursor model ID (`id[effort=high]` allowed). No tier aliases in frontmatter. Doc: `docs/process/model-routing.md`.

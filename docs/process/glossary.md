@@ -4,12 +4,12 @@
 | --- | --- |
 | **Module** | `docs/modules/<module>/` — long-lived source of truth (spec, data-spec, contracts, design, decisions). |
 | **Increment** | `increments/<NNN-slug>/` — temporary delta (brief, delta, verdicts) + pipeline state (`pipeline/state.yaml`, `events.log`); id `<module>/<NNN-slug>`; merged into the module on close. |
-| **Stage / domain** | One of 12 ids in `config.yaml` (`intake` … `release`); prefix of `<domain>-<role>` agents. Not a product bounded context. |
-| **Triad** | planner → generator → auditor for one stage. |
+| **Stage** | One of the ids in `config.yaml` → `stages` (`spec` … `acceptance-gate`). **Domain** = checklist name inside a gate. Not a product bounded context. |
+| **Author** | one-pass stage agent: plan section in `brief.md` + artifact / code (`spec-author`, `architect`, `design-author`, `infra-author`, `backend-dev`, `frontend-dev`, `qa-author`). |
+| **Gate** | independent LLM check writing `verdicts.yaml`: `spec-gate`, `code-gate`, `acceptance-gate`. |
 | **Lane** | `fast` / `standard` / `critical` / `bootstrap` — which stages and gates run. |
 | **Wave** | Set of steps the orchestrator dispatches at once (`next-wave.py`). |
 | **Gate** | Spec / Code / Acceptance LLM audit; Release = deterministic script. |
-| **Hard gate** | `config.yaml` prerequisite: a stage cannot open before a named auditor is `approved`. |
 | **T0** | Deterministic checks (validators, PHPStan, PHPUnit, check-migrations, ui-probes) that run before any LLM gate. |
 | **Verdict** | `approved` / `rejected` / `blocked`, recorded in `verdicts.yaml` and `events.log`. |
 | **QA run evidence** | Environment, git SHA, commands and pass/fail counts of the primary run in the Cursor environment. |

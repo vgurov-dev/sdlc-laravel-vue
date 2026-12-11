@@ -1,17 +1,17 @@
 # Аудит v2 — 3 LLM-гейта + детерминированный релиз
 
-Слои сохранены (12 доменов, триады), но **LLM-аудит запускается 3 раза на инкремент**, а не 12.
-Чек-листы доменов = правила соответствующих `*-auditor` агентов; гейт прогоняет их пачкой.
-Конфиг: `docs/process/model-routing.yaml` → `gates`, `lanes`; `docs/process/config.yaml` → `audit_gates`, `lane_modes`.
+**LLM-аудит запускается 3 раза на инкремент** — агентами `spec-gate`, `code-gate`, `acceptance-gate`.
+Чек-листы доменов — секции `## Checklist: <name>` в теле агента-гейта; гейт прогоняет их пачкой.
+Конфиг: `docs/process/model-routing.yaml` → `gates`, `lanes`; `docs/process/config.yaml` → `stages`, `audit_gates`.
 
 | Гейт | Когда | Чек-листы | Вход | Модель |
 |---|---|---|---|---|
 | **Spec** | до кода | intake, requirements, architecture, design, contracts | `brief.md` + `delta.yaml` + diff `contracts/` | tier `reasoning` |
-| **Code** | после generator'ов | backend, frontend, infrastructure, qa | `git diff <base>...HEAD` + вывод T0 | tier `reasoning` |
+| **Code** | после авторов кода | backend, frontend, infrastructure, qa | `git diff <base>...HEAD` + вывод T0 | tier `reasoning` |
 | **Acceptance** | на стенде | acceptance, runtime, release (+ `visual-qa-reviewer`) | AC из `spec.yaml`, T0 стенда, скриншоты | tier `reasoning` |
 | **Release** | перед мержем/деплоем на dev | — (скрипт) | `verdicts.yaml` | без LLM |
 
-**Fast-лейн:** только Code-гейт; planner+generator одного домена — один проход. Spec-гейт пропускается,
+**Fast-лейн:** только Code-гейт. Spec-гейт пропускается,
 только если `delta.yaml` пуст и `contracts/` не менялись (`spec_skipped_reason` в `verdicts.yaml`).
 
 ## Вход гейта — не проза

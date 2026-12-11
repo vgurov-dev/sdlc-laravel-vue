@@ -1,6 +1,6 @@
 ---
 name: release-risk-closure
-description: Release triad skill enforcing explicit residual-risk closure and fail-closed release decisions before pipeline completion.
+description: Release skill enforcing explicit residual-risk closure and fail-closed release decisions before pipeline completion.
 ---
 
 # Release Risk Closure
@@ -11,9 +11,9 @@ Activate when release domain starts and before any final `done` pipeline closure
 
 ## Target roles
 
-- `release-planner`
-- `release-generator`
-- `release-auditor`
+- `pipeline-orchestrator`
+- `pipeline-orchestrator`
+- `acceptance-gate`
 
 ## Workflow
 
@@ -21,7 +21,7 @@ Activate when release domain starts and before any final `done` pipeline closure
 2. Classify each risk: `accepted`, `mitigated`, or `blocked`.
 3. Build release checklist with mandatory closure gates.
 4. Generate final report with explicit risk disposition.
-5. Auditor validates closure integrity and release decision.
+5. Gate validates closure integrity and release decision.
 
 ## Output contract
 
@@ -45,7 +45,7 @@ Activate when release domain starts and before any final `done` pipeline closure
 
 - REPORT includes unresolved risk section and disposition.
 - Critical risks have explicit owner and decision trail.
-- Auditor verdict is explicit `approved` / `rejected` / `blocked`.
+- Gate verdict is explicit `approved` / `rejected` / `blocked`.
 
 ## Borderline Cases
 
@@ -59,7 +59,7 @@ Activate when release domain starts and before any final `done` pipeline closure
 
 ## Immutable risks and separate dispositions (from the upstream framework D-21/D-22)
 
-- The auditor-authored risk record is never rewritten. Acceptance / rejection / deferral by an authorized owner is a **separate append-only record** (finding id in `verdicts.yaml` + owner, decision, date) referencing the risk id.
+- The gate-authored risk record is never rewritten. Acceptance / rejection / deferral by an authorized owner is a **separate append-only record** (finding id in `verdicts.yaml` + owner, decision, date) referencing the risk id.
 - "Mitigated" needs verified evidence — a future action is not a mitigation; business acceptance is not technical mitigation; never accept risk on behalf of an unauthorized party.
 - Generated/execution evidence never becomes the release decision itself. Never default to release.
 

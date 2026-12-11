@@ -1,198 +1,90 @@
-# Feature pipeline configuration — edit this file to change lanes and domain gates.
-# Human-readable commentary: docs/process/pipeline.md
+# Feature pipeline configuration (docflow v2, roster v2). Commentary: docs/process/pipeline.md
 #
-# scope_overrides (in increments/<NNN-slug>/pipeline/state.yaml) may include:
-#   frontend: skipped     — Vue/Inertia triad N/A only (NOT Playwright off-ramp)
-#   browser_smoke: required | skipped
-#     Playwright SM-* / tests/smoke/<module>/ DoD. Default required on
-#     standard/critical when any user-visible UI (Filament OR Vue) is in the wave.
-#     Skip only with browser_smoke: skipped + explicit PO ok + matrix waiver.
-#     next-wave.py does NOT treat browser_smoke as an auditor stage.
-# Filament admin UI is delivered by backend (+ design light), not the frontend domain.
+# Стадия = один агент. author-стадия пишет артефакт/код за один проход (секция brief.md + результат);
+# gate-стадия — независимый LLM-гейт (verdicts.yaml + `stage_done | <gate> | verdict=…` в events.log).
+# Порядок и ремедиация — .cursor/scripts/next-wave.py.
+#
+# scope_overrides (increments/<NNN-slug>/pipeline/state.yaml):
+#   <stage>: required | skipped   — решение по стадиям `scope` / `optional` в матрице лейна
+#   browser_smoke: required | skipped — DoD-флаг Playwright SM-* (не стадия); default required при любом UI
+# Filament admin UI поставляет backend-dev (+ design-author), не frontend-dev.
 
-version: 1
+version: 2
 default_lane: standard
 
-# Execution order. backend + frontend share order 7 (may run in parallel).
-# acceptance: planner runs early (planner_after: requirements — freezes the acceptance
-# checklist from requirement IDs); generator + auditor run at order 10 (after runtime,
-# before release). See docs/process/pipeline.md.
-domains:
-  - id: intake
-    order: 1
-  - id: requirements
-    order: 2
-  - id: architecture
-    order: 3
-  - id: design
-    order: 4
-  - id: contracts
-    order: 5
-  - id: infrastructure
-    order: 6
-  - id: backend
-    order: 7
-    parallel_with: frontend
-  - id: frontend
-    order: 7
-    parallel_with: backend
-  - id: qa
-    order: 8
-  - id: runtime
-    order: 9
-  - id: acceptance
-    order: 10
-    planner_after: requirements
-  - id: release
-    order: 11
+# Одинаковый order = одна волна (параллельно). covers — author-стадии, которые проверяет гейт;
+# rejected гейта возвращает работу этим авторам (или тем, на кого указывает
+# `handoff_rejected | <gate>-><role>` в events.log).
+stages:
+  - {id: spec, order: 1, role: spec-author}
+  - {id: architecture, order: 2, role: architect}
+  - {id: design, order: 3, role: design-author}
+  - {id: spec-gate, order: 4, role: spec-gate, gate: spec, covers: [spec, architecture, design]}
+  - {id: infrastructure, order: 5, role: infra-author}
+  - {id: backend, order: 6, role: backend-dev, parallel_with: [frontend]}
+  - {id: frontend, order: 6, role: frontend-dev, parallel_with: [backend]}
+  - {id: qa, order: 7, role: qa-author}
+  - {id: code-gate, order: 8, role: code-gate, gate: code, covers: [infrastructure, backend, frontend, qa]}
+  - {id: acceptance-gate, order: 9, role: acceptance-gate, gate: acceptance, covers: [qa]}
 
-# Per domain: required | optional | scope (orchestrator decides from increment scope)
-# hard_gates apply to all lanes. If contracts is required, architecture is required
-# (architecture-auditor must approve before contracts) — fast is not a bypass.
+# required | optional | scope (решает оркестратор по scope инкремента) | skipped.
+# Гейты лейна совпадают с docs/process/model-routing.yaml → lanes.<lane>.gates.
 lanes:
   fast:
-    intake: required
-    requirements: required
-    architecture: required
+    spec: required
+    architecture: scope
     design: optional
-    contracts: required
+    spec-gate: skipped
     infrastructure: scope
     backend: scope
     frontend: scope
     qa: required
-    runtime: optional
-    acceptance: optional
-    release: required
+    code-gate: required
+    acceptance-gate: skipped
   standard:
-    intake: required
-    requirements: required
+    spec: required
     architecture: required
-    design: required
-    contracts: required
+    design: scope          # required, когда в инкременте есть UI
+    spec-gate: required
     infrastructure: scope
     backend: scope
     frontend: scope
     qa: required
-    runtime: required
-    acceptance: required
-    release: required
+    code-gate: required
+    acceptance-gate: required
   critical:
-    intake: required
-    requirements: required
+    spec: required
     architecture: required
-    design: required
-    contracts: required
+    design: scope
+    spec-gate: required
     infrastructure: scope
     backend: scope
     frontend: scope
     qa: required
-    runtime: required
-    acceptance: required
-    release: required
+    code-gate: required
+    acceptance-gate: required
   bootstrap:
-    intake: required
-    requirements: required
+    spec: required
     architecture: required
     design: skipped
-    contracts: scope
+    spec-gate: required
     infrastructure: required
     backend: scope
     frontend: scope
     qa: required
-    runtime: required
-    acceptance: optional
-    release: required
+    code-gate: required
+    acceptance-gate: optional
 
-# Per-lane stage order override. Other lanes use global domains[].order above.
-# Same order value = one dispatch wave (orchestrator rule for bootstrap).
-order_overrides:
-  bootstrap:
-    - id: intake
-      order: 1
-    - id: requirements
-      order: 2
-    - id: architecture
-      order: 3
-    - id: infrastructure
-      order: 4
-    - id: contracts
-      order: 5
-      parallel_with: [backend, frontend]
-    - id: backend
-      order: 5
-      parallel_with: [contracts, frontend]
-    - id: frontend
-      order: 5
-      parallel_with: [contracts, backend]
-    - id: qa
-      order: 6
-    - id: runtime
-      order: 7
-    - id: acceptance
-      order: 8
-      planner_after: requirements
-    - id: release
-      order: 9
+# Завершение инкремента: все стадии лейна пройдены + verdicts.yaml; релиз — детерминированно
+# (scripts/ci/validate-verdicts.py --release-ready --file … --sha <HEAD>).
+done_requires: [verdicts.yaml]
 
-hard_gates:
-  - before: contracts
-    requires: architecture-auditor
-    verdict: approved
-  - before: contracts
-    requires: design-auditor
-    verdict: approved
-    unless_stage_skipped: design
-  - before: frontend
-    requires: design-auditor
-    verdict: approved
-    unless_stage_skipped: design
-  - before: architecture
-    requires: requirements-auditor
-    verdict: approved
-  - lane: bootstrap
-    before: infrastructure
-    requires: architecture-auditor
-    verdict: approved
-  - lane: bootstrap
-    before: runtime
-    requires: infrastructure-auditor
-    verdict: approved
-  # Acceptance is its own stage: release never starts without acceptance-auditor approved.
-  # fast/bootstrap: acceptance is optional — skip only via scope_overrides.acceptance: skipped + reason.
-  - before: release
-    requires: acceptance-auditor
-    verdict: approved
-    unless_stage_skipped: acceptance
-  # data-spec (docs/process/data-spec.md): contracts-auditor approves only with validate-data-spec --mode=plan green.
-  # (bootstrap runs contracts ∥ backend, so this gate is lane-scoped.)
-  - lanes: [fast, standard, critical]
-    before: backend
-    requires: contracts-auditor
-    verdict: approved
-    unless_stage_skipped: contracts
-  - done_requires:
-      role: release-auditor
-      verdict: approved
-
-# Waiver of an optional-role gate (visual-qa-reviewer): events.log `artifact_gate_waived | visual-verdict | reason=…`
-# (explicit PO ok only).
+# Waiver обязательной опциональной роли (visual-qa-reviewer): events.log
+# `artifact_gate_waived | visual-verdict | reason=…` (только явное ok PO).
 waiver_event: artifact_gate_waived
 
-# Lane modes (docflow v2). merge_planner_generator: planner+generator одного домена — ОДИН проход
-# (tier coding, секция brief.md 20–30 строк + сразу артефакт/код); next-wave.py помечает шаг
-# mode=planner+generator и предлагает stage_enter для обеих ролей. Auditor/LLM-гейт остаётся
-# отдельным независимым запуском. Гейты аудита и тиры моделей: docs/process/model-routing.yaml.
-lane_modes:
-  fast:
-    merge_planner_generator: true
-  standard:
-    merge_planner_generator: false
-  critical:
-    merge_planner_generator: false
-
-# LLM-гейты аудита v2 (docs/process/audit-gates.md). Вход гейта = git diff + вывод T0-скриптов
-# (validators, PHPStan, coverage, check-migrations, ui-static-lint), НЕ полные прозаические отчёты.
-# Вердикт — docs/modules/<module>/increments/<NNN>/verdicts.yaml (scripts/ci/validate-verdicts.py).
+# LLM-гейты (docs/process/audit-gates.md). Вход гейта = git diff + вывод T0-скриптов
+# (validators, PHPStan, coverage, check-migrations, ui-static-lint), не прозаические отчёты.
 audit_gates:
   inputs: [git_diff, t0_outputs, brief, delta]
   verdict_file: verdicts.yaml
@@ -203,23 +95,22 @@ verdicts:
   - rejected
   - blocked
 
-# Optional orchestrator roles (not domains[] — not a triad stage).
-# required_lanes: orchestrator requires the role (stage_done or waiver) on those lanes;
-# its verdict lands in verdicts.yaml acceptance `visual:` (validate-verdicts V8). omitted = never auto-required.
-orchestrator_optional_roles:
-  - id: skill-factory
-    when: on_demand
-    skill: skill-factory
-    notes: Never a pipeline wave. User invoke only. No src/ writes.
+# Роли вне стадий. required_lanes + before_stage: next-wave требует роль (stage_done или waiver)
+# перед гейтом; её вердикт — acceptance `visual:` в verdicts.yaml (validate-verdicts V8).
+optional_roles:
   - id: visual-qa-reviewer
-    after_domain: frontend
-    before_domain: qa
+    after_stage: code-gate
+    before_stage: acceptance-gate
     when: ui_scope
     skill: visual-qa-gate
     artifact: visual-verdict
     required_lanes: [standard, critical]
-    notes: ui-probes first (blocking), then screenshot baseline, then vision per UI-ID. With a mock pack every labeled element is scored; fold-similarity is reject.
+    notes: ui-probes first (blocking), then screenshot baseline, then vision per UI-ID.
+  - id: skill-factory
+    when: on_demand
+    skill: skill-factory
+    notes: Never a pipeline wave. User invoke only. No src/ writes.
   - id: security-review
     when: on_demand
     skill: application-security-gate
-    notes: PO invoke on auth, Filament archive/restore/wipe, uploads, IDOR. Complements architecture-auditor SEC-* and backend-auditor. Not a triad domain. Never a dispatch wave.
+    notes: PO invoke on auth, uploads, IDOR, destructive admin actions. Not a stage.

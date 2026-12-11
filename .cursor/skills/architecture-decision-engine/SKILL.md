@@ -1,6 +1,6 @@
 ---
 name: architecture-decision-engine
-description: Architecture triad skill for producing auditable architecture decisions with alternatives, trade-offs, and capacity profiles (1/5/15 RPS) before contracts stage.
+description: Architecture skill for producing auditable architecture decisions with alternatives, trade-offs, and capacity profiles (1/5/15 RPS) before contracts stage.
 ---
 
 # Architecture Decision Engine
@@ -11,9 +11,9 @@ Activate when architecture domain starts or when service boundaries/dependency c
 
 ## Target roles
 
-- `architecture-planner`
-- `architecture-generator`
-- `architecture-auditor`
+- `architect`
+- `architect`
+- `spec-gate`
 
 ## Workflow
 
@@ -27,20 +27,20 @@ Activate when architecture domain starts or when service boundaries/dependency c
 
 - `docs/modules/<module>/increments/<NNN>/brief.md`
 - Accepted decisions → `docs/arch/ADR.md` index + `docs/arch/adr/ADR-NNNN-*.md`; overview → `docs/arch/ARCHITECTURE_VISION.md` (skeletons in `docs/templates/arch/`).
-- Handoff packet to `contracts-planner` (or `pipeline-orchestrator` on reject path).
+- Handoff packet to `architect` (or `pipeline-orchestrator` on reject path).
 
 ## Must
 
 - Use explicit option comparison.
 - Include dependency and scalability reasoning.
 - Include non-goals and deferred risks.
-- **Load and hardware:** elicit and document **where the system is expected to run** (e.g. VPS RAM/CPU, Docker Compose profile, single-host vs split). The architecture triad **owns** order-of-magnitude **load/capacity** reasoning (batch sizes, worker and DB timeouts, bottlenecks). If requirements state **no hard time/SLA ceilings** until hardware is known (**DELTA-SLA-001** pattern), keep **IQ-013**-style numbers as **design/monitoring** targets in `architecture.md`, not as product SLA — still document engineering assumptions. Rule: `.cursor/rules/architecture-load-and-capacity.mdc`.
+- **Load and hardware:** elicit and document **where the system is expected to run** (e.g. VPS RAM/CPU, Docker Compose profile, single-host vs split). The architecture stage **owns** order-of-magnitude **load/capacity** reasoning (batch sizes, worker and DB timeouts, bottlenecks). If requirements state **no hard time/SLA ceilings** until hardware is known (**DELTA-SLA-001** pattern), keep **IQ-013**-style numbers as **design/monitoring** targets in `architecture.md`, not as product SLA — still document engineering assumptions. Rule: `.cursor/rules/architecture-load-and-capacity.mdc`.
 
 ## Must Not
 
 - Select architecture from preference only.
 - Skip capacity and bottleneck analysis.
-- Start contracts stage without `architecture-auditor` → `verdict=approved`.
+- Start contracts stage without `spec-gate` → `verdict=approved`.
 
 ## Acceptance Checks
 
@@ -86,18 +86,18 @@ Activate when architecture domain starts or when service boundaries/dependency c
 
 ---
 
-## Граница planner vs generator (с примерами)
+## Граница plan vs artifact (с примерами)
 
-| Ответственность | **architecture-planner** | **architecture-generator** |
+| Ответственность | **architect** | **architect** |
 | --- | --- | --- |
 | Альтернативы | Список **кандидатов** (2+) и **критерии сравнения** | **Итоговая** таблица решения + отклонённые варианты с причиной |
 | Исследование | «Что нужно выяснить» (вопросы, риски, ссылки на NFR) | Зафиксированные **выводы** и допущения |
 | Объём | План и рубрика | Документ `architecture.md` с разделами по канону пайплайна |
 | RPS | План замеров/допущений по нагрузке | Профили `1/5/15 RPS`, узкие места, митигации |
 
-**Пример выхода planner** (фрагмент плана, не финальная архитектура):
+**Пример выхода author** (фрагмент плана, не финальная архитектура):
 
-```markdown
+`markdown
 ## Критерии выбора очереди
 - Операционная сложность (у нас уже Redis)
 - At-least-once vs exactly-once для экспорта
@@ -109,11 +109,11 @@ Activate when architecture domain starts or when service boundaries/dependency c
 
 ## Открыто до генератора
 - Нужен ли DLQ для failed export jobs? (зависит от FR-012)
-```
+`
 
-**Пример выхода generator** (фрагмент `architecture.md`):
+**Пример выхода author** (фрагмент `architecture.md`):
 
-```markdown
+`markdown
 ## Solution options and decision
 **Выбрано:** Laravel Queue + Redis, driver `redis`, отдельная очередь `exports`.
 **Отклонено:** RabbitMQ — избыточно для одного приложения; нет команды на сопровождение.
@@ -122,18 +122,18 @@ Activate when architecture domain starts or when service boundaries/dependency c
 | Область | Выбор | Версия | Почему безопасно / риск |
 | --- | --- | --- | --- |
 | Очередь | `illuminate/queue` + `predis` | *как в composer.lock* | Нет хранения PII в Redis; только job id + ссылка на row |
-```
+`
 
 ---
 
 ## Пример: матрица опций (минимум две жизнеспособные)
 
-```markdown
+`markdown
 | Опция | Плюсы | Минусы | Когда подходит |
 | --- | --- | --- | --- |
 | A: синхронный экспорт в HTTP | Проще | Таймауты, блокировка воркера PHP | <100 строк, редко |
 | B: фоновый Job + файл в storage | Масштабируется | Нужны права на диск, очистка | Типичный кейс |
-```
+`
 
 Выбранная строка должна быть **явно** помечена (`**Выбрано: B**`) и связана с NFR/FR.
 
@@ -141,7 +141,7 @@ Activate when architecture domain starts or when service boundaries/dependency c
 
 ## Пример: профили нагрузки `1 / 5 / 15 RPS`
 
-```markdown
+`markdown
 ## Capacity profiles
 ### 1 RPS
 - Узкое место: запись в `exports` + диск.
@@ -154,7 +154,7 @@ Activate when architecture domain starts or when service boundaries/dependency c
 ### 15 RPS
 - Узкое место: БД при пиковых listing.
 - Митигация: вынести listing на read-replica или кэш (отложено — см. Non-goals).
-```
+`
 
 ---
 

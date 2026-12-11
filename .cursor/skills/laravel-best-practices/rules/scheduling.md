@@ -16,9 +16,9 @@ By default, tasks at the same tick run sequentially. A slow first task delays al
 
 Prevent accidental execution of production-only tasks (billing, reporting) on staging.
 
-```php
+`php
 Schedule::command('billing:charge')->monthly()->environments(['production']);
-```
+`
 
 ## Use `takeUntilTimeout()` for Time-Bounded Processing
 
@@ -28,7 +28,7 @@ A task running every 15 minutes that processes an unbounded cursor can overlap w
 
 Avoid repeating `->onOneServer()->timezone('America/New_York')` across many tasks.
 
-```php
+`php
 Schedule::daily()
     ->onOneServer()
     ->timezone('America/New_York')
@@ -36,4 +36,4 @@ Schedule::daily()
         Schedule::command('emails:send --force');
         Schedule::command('emails:prune');
     });
-```
+`

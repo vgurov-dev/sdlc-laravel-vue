@@ -14,9 +14,9 @@ Applies to all agents touching `scripts/**/*.sh` (especially `scripts/deploy/`).
 - Keep steps **idempotent**: safe to re-run after `compose down/up`, container recreate, or a second `deploy.sh`.
 - Operator instructions for the VPS = **one command** (one entrypoint script + args). Prefer:
 
-  ```bash
+  `bash
   cd <remote.app_path> && git pull origin <integration-branch> && bash scripts/deploy/<script>.sh …
-  ```
+  `
 
 - Server runtime path is the integration branch (**`dev`** by default in this kit) (or the env’s deploy branch after merge). Do **not** tell operators to checkout `fix/*` on the VPS for routine diagnose/deploy.
 - Diagnostics belong in a **permanent** script under `scripts/deploy/` (stdout = evidence pack), not ad-hoc curl/docker/tail lists in chat as the primary path.

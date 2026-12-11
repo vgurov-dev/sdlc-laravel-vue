@@ -6,16 +6,16 @@
 
 - `infra/ansible/roles/ephemeral-stand` кладёт каждый деплой в `/srv/stands/stand-<id>/releases/<epoch>/`, симлинк `current` → новый релиз, `previous` → прошлый (хранится `stand_keep_releases`, по умолчанию 2).
 - `infra/ansible/playbooks/rollback-stand.yml` меняет местами `current`/`previous`, делает `docker compose up -d --build --wait` и ждёт `GET /up` = 200.
-- БД стенда не откатывается (стенд эфемерный, данные из `StressFixturesSeeder`). Миграции для прод-релизов должны быть обратносовместимыми (expand → contract) — это проверяет backend-auditor.
+- БД стенда не откатывается (стенд эфемерный, данные из `StressFixturesSeeder`). Миграции для прод-релизов должны быть обратносовместимыми (expand → contract) — это проверяет code-gate.
 
 ## Запуск
 
 На dev-сервере (или job на раннере `[self-hosted, stand]` через `workflow_dispatch`), из корня репозитория:
 
-```bash
+`bash
 scripts/ops/rollback-drill.sh            # stand_id = drill-<дата>
 KEEP_STAND=1 scripts/ops/rollback-drill.sh drill-manual   # оставить стенд для разбора
-```
+`
 
 Скрипт: деплой N → деплой N+1 → откат на N → healthcheck → teardown (`trap EXIT`). В конце печатает длительности.
 

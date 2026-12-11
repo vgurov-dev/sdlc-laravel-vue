@@ -39,50 +39,50 @@ Enable in `config/fortify.php` features array:
 
 ### Two-Factor Authentication Setup
 
-```
+`
 - [ ] Add TwoFactorAuthenticatable trait to User model
 - [ ] Enable feature in config/fortify.php
 - [ ] If the `*_add_two_factor_columns_to_users_table.php` migration is missing, publish via `php artisan vendor:publish --tag=fortify-migrations` and migrate
 - [ ] Set up view callbacks in FortifyServiceProvider
 - [ ] Create 2FA management UI
 - [ ] Test QR code and recovery codes
-```
+`
 
 > Use `search-docs` for TOTP implementation and recovery code handling patterns.
 
 ### Email Verification Setup
 
-```
+`
 - [ ] Enable emailVerification feature in config
 - [ ] Implement MustVerifyEmail interface on User model
 - [ ] Set up verifyEmailView callback
 - [ ] Add verified middleware to protected routes
 - [ ] Test verification email flow
-```
+`
 
 > Use `search-docs` for MustVerifyEmail implementation patterns.
 
 ### Password Reset Setup
 
-```
+`
 - [ ] Enable resetPasswords feature in config
 - [ ] Set up requestPasswordResetLinkView callback
 - [ ] Set up resetPasswordView callback
 - [ ] Define password.reset named route (if views disabled)
 - [ ] Test reset email and link flow
-```
+`
 
 > Use `search-docs` for custom password reset flow patterns.
 
 ### SPA Authentication Setup
 
-```
+`
 - [ ] Set 'views' => false in config/fortify.php
 - [ ] Install and configure Laravel Sanctum for session-based SPA authentication
 - [ ] Use the 'web' guard in config/fortify.php (required for session-based authentication)
 - [ ] Set up CSRF token handling
 - [ ] Test XHR authentication flows
-```
+`
 
 > Use `search-docs` for integration and SPA authentication patterns.
 
@@ -92,11 +92,11 @@ When `views` is set to `false`, Fortify returns JSON responses instead of redire
 
 If a user attempts to log in and two-factor authentication is enabled, the login request will return a JSON response indicating that a two-factor challenge is required:
 
-```json
+`json
 {
     "two_factor": true
 }
-```
+`
 
 ## Best Practices
 

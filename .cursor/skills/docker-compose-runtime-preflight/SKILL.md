@@ -1,6 +1,6 @@
 ---
 name: docker-compose-runtime-preflight
-description: Mandatory Docker Compose stack verification before backend/frontend development, auditor sign-off, and QA evidence. Reads compose.* from project-profile.yaml. Runtime-auditor must verify required services are up (not Exited).
+description: Mandatory Docker Compose stack verification before backend/frontend development, gate sign-off, and QA evidence. Reads compose.* from project-profile.yaml. `acceptance-gate` must verify required services are up (not Exited).
 ---
 
 # Docker Compose runtime preflight
@@ -11,8 +11,8 @@ description: Mandatory Docker Compose stack verification before backend/frontend
 
 Activate **before** any of:
 
-- `backend-generator` / `frontend-generator` / `qa-generator` starting substantive work (code, tests, or execution evidence),
-- `backend-auditor` / `frontend-auditor` / `qa-auditor` / `runtime-auditor` issuing an **approve** verdict when their scope touches runtime or frontend build tooling,
+- `backend-dev` / `frontend-dev` / `qa-author` starting substantive work (code, tests, or execution evidence),
+- `code-gate` / `code-gate` / `acceptance-gate` issuing an **approve** verdict when their scope touches runtime or frontend build tooling,
 - marking implementation or QA stages **done** when those stages depend on a running Laravel app, browser-accessible UI, or **npm/Vite inside Compose**.
 
 This repo expects PHP/Artisan **only inside** the `app` service (`docker compose exec app …`). Container name: **`compose.app_container`** from `project-profile.yaml` (e.g. `app`). Laravel Boost MCP tools assume the application context matches this project; if `app` is down, development and audits must **stop** until the stack is runnable.
@@ -33,40 +33,40 @@ Run next to `docker-compose.yml`:
 
 1. **Compose state**
 
-   ```bash
+   `bash
    docker compose ps
-   ```
+   `
 
    At minimum for full-stack work (from **`compose.required_up`**):
 
    - **`compose.app_service`** — **running** (container: **`compose.app_container`**).
    - For HTTP/UI: **`compose.http_service`** — **running**.
 
-   **`runtime-auditor`** (and **qa-automated-tests**): require the **full default project stack** — see **All services up (runtime-auditor)** below.
+   **`acceptance-gate`** (and **qa-automated-tests**): require the **full default project stack** — see **All services up (acceptance-gate)** below.
 
-### All services up (`runtime-auditor` mandatory)
+### All services up (`acceptance-gate` mandatory)
 
-`runtime-auditor` **must** verify that **all** Compose services of the **default** project are brought up and that **every daemon** is **running**, not only `app` or a subset.
+`acceptance-gate` **must** verify that **all** Compose services of the **default** project are brought up and that **every daemon** is **running**, not only `app` or a subset.
 
 1. From repo root:
 
-   ```bash
+   `bash
    docker compose up -d
-   ```
+   `
 
 2. Expected service names (default profile, no `--profile ssr`) — confirm against `docker-compose.yml`:
 
-   ```bash
+   `bash
    docker compose config --services
-   ```
+   `
 
    Typical list: `composer`, `node`, `app`, `queue-worker`, `db`, `nginx` (+ optional `pgadmin`, monitoring, search engine) — the authoritative list is `compose.required_up` in `project-profile.yaml`. **`inertia-ssr`** is **not** in the default profile (requires `--profile ssr`).
 
 3. Inspect **every** service state:
 
-   ```bash
+   `bash
    docker compose ps -a
-   ```
+   `
 
    (optional: `docker compose ps -a --format "table {{.Service}}\t{{.State}}\t{{.Status}}"`)
 
@@ -81,20 +81,20 @@ Run next to `docker-compose.yml`:
 
 3. **App container executable (Laravel Boost / Artisan contract)**
 
-   ```bash
+   `bash
    docker compose exec <compose.app_service> php artisan about
-   ```
+   `
 
-   If this fails, do not proceed with backend/frontend implementation or auditor approval that depends on runtime. Remediate (`docker compose up -d`, fix `.env`, fix mounts) until it succeeds.
+   If this fails, do not proceed with backend/frontend implementation or gate approval that depends on runtime. Remediate (`docker compose up -d`, fix `.env`, fix mounts) until it succeeds.
 
 4. **Node in stack — required for frontend/qa/runtime when JS/Vue/Vite/npm scope**
 
    - **`compose.node_service`** Up; container **`compose.node_container`** not Exited.
 
-     ```bash
+     `bash
      docker compose exec <compose.node_service> node -v
      docker compose exec <compose.node_service> npm -v
-     ```
+     `
 
    - Preferred npm evidence: `docker compose exec <compose.node_service> npm run build`.
 
@@ -124,9 +124,9 @@ A healthy `<search-service>` container ≠ a fresh index. Stale index volumes ca
 
 **Must (local Cursor / laptop):**
 
-```bash
+`bash
 bash <ensure-search-script>   # project script: wipe volume on schema drift + reindex
-```
+`
 
 Rule: `.cursor/rules/search-index-full-rebuild.mdc`.
 
@@ -136,14 +136,14 @@ Rule: `.cursor/rules/search-index-full-rebuild.mdc`.
 
 - `docker compose up -d` — include **`compose.node_service`** so node container is running.
 - Search scope: `bash <ensure-search-script>` after compose is Up.
-- Re-check steps 1–6 (including **All services up** for `runtime-auditor`).
+- Re-check steps 1–6 (including **All services up** for `acceptance-gate`).
 - If MCP still fails after `app` is healthy, fix IDE MCP server config / project path — do not “finish” the stage silently.
 
-## Evidence for auditors / QA
+## Evidence for gates / QA
 
 Record in audit notes or QA evidence:
 
-- For **`runtime-auditor`:** full `docker compose ps -a` (or table format) proving **all** default services Up per **All services up** section.
+- For **`acceptance-gate`:** full `docker compose ps -a` (or table format) proving **all** default services Up per **All services up** section.
 - Timestamped outcome of `docker compose ps` (must show **`compose.required_up`** services; node container when frontend/npm scope).
 - Success line or short output from `docker compose exec app php artisan about`.
 - For frontend/npm scope: output of `docker compose exec node node -v` and `npm -v` (or successful `npm run build` via **`exec node`**).

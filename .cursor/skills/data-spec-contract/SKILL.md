@@ -12,7 +12,7 @@ Output: `docs/modules/<module>/data-spec.yaml`. Dictionary: `docs/arch/data-dict
 
 The same value ends up in a column, an API field, a search index and a Vue label. Without one owner it drifts: two columns mean "total", the index lags behind, the label is hard-coded. The spec makes each value traceable FR → concept → column → contract → reader → copy → test, and the validator makes it fail-closed.
 
-## Contracts planner / generator (`--mode plan`)
+## `architect` / author (`--mode plan`)
 
 1. List every FR of the epic. Each FR goes to `concepts[].fr` **or** `non_data_fr: {FR: reason}` — nothing silent.
 2. One concept per business value (`DC-<ENTITY>-<ATTR>`). Reuse an existing ID from `docs/arch/data-dictionary.yaml` before inventing one; a changed meaning → new ID + `supersedes`.
@@ -27,13 +27,13 @@ The same value ends up in a column, an API field, a search index and a Vue label
 7. `forbid_literals` + `allow_in` for magic strings (status labels, formulas) that must live in one place.
 8. Gate: `python3 scripts/ci/validate-data-spec.py --module <module> --mode plan` exit 0.
 
-## Contracts auditor
+## `spec-gate`
 
 - Run the plan gate yourself; any error → `rejected`. Paste the command and exit code into verdicts.yaml findings.
 - Read the concepts against spec.yaml: meaning matches the FR text, units/currency/timezone stated, nullability matches the contract.
 - Copies without a believable sync path (who refreshes the index after an import?) → `rejected` even if the validator is green.
 
-## Backend generator / auditor, QA (`--mode impl`)
+## `backend-dev` / gate, QA (`--mode impl`)
 
 - Migrations create exactly the owner columns; extra columns go to `non_data_columns` with a reason.
 - Readers (Resource, DTO, Filament column, Vue page) are listed and actually read the field.

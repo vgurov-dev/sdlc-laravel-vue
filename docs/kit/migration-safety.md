@@ -6,11 +6,11 @@ Goal: stop destructive or lock-heavy DDL from merging without a written reason. 
 
 ## 1. CLI
 
-```
+`
 python3 scripts/ci/check-migrations.py [--changed | --all] [--base REF] [--path DIR ...]
                                        [--strict] [--format text|github|json]
                                        [--config FILE] [--self-test]
-```
+`
 
 | Flag | Meaning |
 |---|---|
@@ -88,9 +88,9 @@ Rule ids are lowercase-kebab and stable (they appear in annotations). Severity i
 
 Only in comments (`//`, `#`, `/* */`). One grammar:
 
-```
+`
 @migration-safety: allow <rule-id>[,<rule-id>...] reason="<text>" [ticket=<KEY-123>] [expires=YYYY-MM-DD]
-```
+`
 
 - **Scope `allow`**: applies to the same line (trailing comment) **or** the next statement (up to its `;`, skipping blank/comment lines).
 - **Block scope**: `@migration-safety: begin allow <ids> reason="..."` ... `@migration-safety: end` (ends at first matching `end`; unterminated -> `bad-annotation`).
@@ -103,20 +103,20 @@ Only in comments (`//`, `#`, `/* */`). One grammar:
 
 ## 6. Optional config `scripts/ci/migration-safety.json`
 
-```json
+`json
 {
   "paths": ["src/database/migrations"],
   "legacy_before": "2026_12_01_000000",
   "large_tables": ["products", "catalog_items", "orders", "search_events"],
   "disable_rules": []
 }
-```
+`
 `legacy_before`: `--all` skips files whose filename timestamp prefix is lower. `large_tables` promotes `index-lock`/`raw-index-no-concurrently` to ERROR. `disable_rules` may only contain WARN-level ids (an ERROR id there -> exit 2).
 
 ## 7. Examples
 
 **Passing** (new table, safe column add, lock timeout, `down()` ignored):
-```php
+`php
 public function up(): void
 {
     DB::statement("SET LOCAL lock_timeout = '5s'");
@@ -134,10 +134,10 @@ public function down(): void
     Schema::table('catalog_items', fn (Blueprint $t) => $t->dropColumn(['sku_alias', 'pack_size']));  // ignored
     Schema::dropIfExists('suppliers');                                                            // ignored
 }
-```
+`
 
 **Failing:**
-```php
+`php
 Schema::table('orders', function (Blueprint $table): void {
     $table->string('code');                     // ERROR not-null-no-default
     $table->dropColumn('legacy_note');          // ERROR drop-column
@@ -146,10 +146,10 @@ Schema::table('orders', function (Blueprint $table): void {
 });
 DB::statement('UPDATE orders SET archived = true');   // ERROR raw-dml-no-where
 // + WARN lock-timeout-missing
-```
+`
 
 **Validly annotated:**
-```php
+`php
 public function up(): void
 {
     DB::statement("SET LOCAL lock_timeout = '5s'");
@@ -160,29 +160,29 @@ public function up(): void
     DB::statement('CREATE INDEX orders_status_idx ON orders (status)');
     // @migration-safety: end
 }
-```
+`
 **Rejected annotations:** `// @migration-safety: ignore` · `// @migration-safety: allow drop-column` (no reason) · `// @migration-safety: allow all reason="because"` · `// @migration-safety: allow drop-column reason="todo"`.
 
 Safe index pattern (Postgres) the checker accepts without annotation:
-```php
+`php
 public $withinTransaction = false;   // required for CONCURRENTLY
 public function up(): void
 {
     DB::statement("SET lock_timeout = '5s'");
     DB::statement('CREATE INDEX CONCURRENTLY IF NOT EXISTS orders_status_idx ON orders (status)');
 }
-```
+`
 
 ## 8. Self-test and CI
 
 Self-test fixtures (inline strings, no files): every row of section 3 once failing, once annotated; section 4 items 1-8 as must-pass; each rejected annotation form. Target `unittest` coverage of masking: heredoc `<<<'SQL'`, escaped quotes, `#[Attr]` not treated as comment, nested braces in closures.
 
 CI step (reusable workflow, needs full history):
-```yaml
+`yaml
 - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
   with: { fetch-depth: 0 }
 - name: Migration safety gate
   working-directory: ${{ inputs.app_dir }}
   run: python3 scripts/ci/check-migrations.py --changed --path database/migrations --format github
-```
-(`scripts/ci/` lives at kit root; adjust the path where the app is under `src/`.) Trigger on `pull_request` for `paths: ['**/database/migrations/**']`. Cost: 0 LLM tokens; auditors receive only the script output.
+`
+(`scripts/ci/` lives at kit root; adjust the path where the app is under `src/`.) Trigger on `pull_request` for `paths: ['**/database/migrations/**']`. Cost: 0 LLM tokens; gates receive only the script output.

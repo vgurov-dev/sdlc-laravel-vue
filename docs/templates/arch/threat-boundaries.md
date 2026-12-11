@@ -4,7 +4,7 @@ Skill: `.cursor/skills/architecture-threat-boundaries/SKILL.md`; реализа�
 
 ## 1. Границы доверия
 
-```mermaid
+`mermaid
 flowchart LR
   internet((Интернет)) -->|HTTPS| nginx
   subgraph dmz [Публичная зона]
@@ -17,7 +17,7 @@ flowchart LR
   end
   nginx --> web
   nginx -->|/admin, allowlist?| admin
-```
+`
 
 | Граница | Кто по обе стороны | Контроль |
 | --- | --- | --- |

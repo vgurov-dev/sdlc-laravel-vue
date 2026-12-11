@@ -36,7 +36,7 @@ Use when the user asks to:
 Do **not** generate or run PHPUnit until the **entire default Docker Compose project** is up — not only `app`. **Primary location:** **Cursor environment** on the **PR branch** (`docs/process/pipeline.md` § QA execution). Shared VPS / staging compose is optional extra, **never** a substitute. Do **not** skip because compose is already up on the stand.
 
 1. From the repository root (next to `docker-compose.yml`): `docker compose up -d` so **all** services for the default profile start.
-2. Verify **every** service: `docker compose ps -a` (same checklist as **All services up (runtime-auditor)** in `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`) — each daemon **Up** / **running**, not **Exited** (with the same `composer` / `ssr` exemptions).
+2. Verify **every** service: `docker compose ps -a` (same checklist as **All services up (acceptance-gate)** in `.cursor/skills/docker-compose-runtime-preflight/SKILL.md`) — each daemon **Up** / **running**, not **Exited** (with the same `composer` / `ssr` exemptions).
 3. Follow `.cursor/skills/docker-compose-runtime-preflight/SKILL.md` — use **`compose.required_up`** from profile (`compose.app_service`, `compose.http_service`, `compose.node_service` when npm/Vite applies).
 4. **Profiles:** `inertia-ssr` / profile `ssr` — only if the feature explicitly needs SSR; otherwise default stack is enough.
 5. **`composer`:** in this repo typically used as `docker compose run --rm composer …`; it may not stay Up — that is acceptable. Do not skip bringing up the rest of the stack because of `composer`.
@@ -56,7 +56,7 @@ For each critical flow, attempt to cover:
 - Happy path.
 - Validation failure path.
 - Authorization/permission path (if applicable).
-- Contract shape/invariants (from `contracts-generator` artifacts).
+- Contract shape/invariants (from `architect` artifacts).
 - Side effects (queue/events/notifications/storage/external calls) using project-approved fakes.
 - A small regression smoke assertion for the most important user-visible outcome.
 
@@ -68,7 +68,7 @@ When Compose has the **`<search-service>` Up** and the change touches the search
 
 - Prefer at least one **Feature** test that hits the **real** engine for **Admin** scope (default sort) and one for each changed public sort token (a dedicated `*EngineOrderByLiveTest` is a good pattern).
 - Keep Fake/mocked tests for contract shape and unhealthy-engine negatives.
-- If the engine is down: `markTestSkipped` with explicit reason — **qa-auditor** must not approve search ORDER BY / Admin search deltas when live tests were skipped without a recorded waiver.
+- If the engine is down: `markTestSkipped` with explicit reason — **code-gate** must not approve search ORDER BY / Admin search deltas when live tests were skipped without a recorded waiver.
 
 Document the Fake vs live split in the QA plan / evidence pack.
 
@@ -96,11 +96,11 @@ For any search grammar wave, the QA plan **must** include short edge seeds from 
 - trailing quote + wildcard (`*`) variants
 - explicit **non-hit** when the gap count does not match
 
-Missing short seeds = planner/generator defect even if longer twins are green.
+Missing short seeds = author defect even if longer twins are green.
 
 ### Admin action surface
 
-Assert the **UC screen** from requirements (e.g. a Clear action on the row actions of the named resource, not on a sibling list). Passing a test on the wrong Livewire/admin page is a **fail** for qa-auditor.
+Assert the **UC screen** from requirements (e.g. a Clear action on the row actions of the named resource, not on a sibling list). Passing a test on the wrong Livewire/admin page is a **fail** for code-gate.
 
 ### Required workflow
 
@@ -115,7 +115,7 @@ Assert the **UC screen** from requirements (e.g. a Clear action on the row actio
    - happy-path responses and data shape (per spec contracts)
 5. Run the smallest relevant test set **in the Cursor environment**:
    - `docker compose exec app php artisan test --compact --filter=...`
-6. Record **QA run evidence**: environment name, `git rev-parse HEAD`, commands, pass/fail counts or log excerpt — for `qa-auditor` and the PR.
+6. Record **QA run evidence**: environment name, `git rev-parse HEAD`, commands, pass/fail counts or log excerpt — for `code-gate` and the PR.
 7. If failing, fix tests (not production code) unless user asks.
 
 ### Applicability formula
@@ -123,7 +123,7 @@ Assert the **UC screen** from requirements (e.g. a Clear action on the row actio
 - **When to apply:** approved QA plan exists and feature implementation is present.
 - **Must:** map `case -> test`, use existing routes/contracts only, assert behavior and invariants, run minimal relevant tests **in the Cursor environment**, record **QA run evidence**.
 - **Must not:** invent endpoint names, assert unstable full payloads when key-field checks are enough, silently ignore contract mismatches, skip the Cursor-env run because compose is already up on a shared stand, treat GitHub Actions as the Playwright/E2E gate.
-- **Done when:** generated/updated tests pass targeted Cursor-env run, traceability is explicit, unresolved gaps are listed, **QA run evidence** is recorded for the auditor and the PR.
+- **Done when:** generated/updated tests pass targeted Cursor-env run, traceability is explicit, unresolved gaps are listed, **QA run evidence** is recorded for the gate and the PR.
 - **If conflict:** `spec.yaml` + approved QA plan + approved spec contracts override assumptions.
 
 ### Docker Compose commands (mandatory in this repo)

@@ -28,23 +28,23 @@ Use `search-docs` for detailed Tailwind CSS v4 patterns and documentation.
 In Tailwind v4, configuration is CSS-first using the `@theme` directive — no separate `tailwind.config.js` file is needed:
 
 <!-- CSS-First Config -->
-```css
+`css
 @theme {
   --color-brand: oklch(0.72 0.11 178);
 }
-```
+`
 
 ### Import Syntax
 
 In Tailwind v4, import Tailwind with a regular CSS `@import` statement instead of the `@tailwind` directives used in v3:
 
 <!-- v4 Import Syntax -->
-```diff
+`diff
 - @tailwind base;
 - @tailwind components;
 - @tailwind utilities;
 + @import "tailwindcss";
-```
+`
 
 ### Replaced Utilities
 
@@ -69,46 +69,46 @@ Tailwind v4 removed deprecated utilities. Use the replacements shown below. Opac
 Use `gap` utilities instead of margins for spacing between siblings:
 
 <!-- Gap Utilities -->
-```html
+`html
 <div class="flex gap-8">
     <div>Item 1</div>
     <div>Item 2</div>
 </div>
-```
+`
 
 ## Dark Mode
 
 If existing pages and components support dark mode, new pages and components must support it the same way, typically using the `dark:` variant:
 
 <!-- Dark Mode -->
-```html
+`html
 <div class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
     Content adapts to color scheme
 </div>
-```
+`
 
 ## Common Patterns
 
 ### Flexbox Layout
 
 <!-- Flexbox Layout -->
-```html
+`html
 <div class="flex items-center justify-between gap-4">
     <div>Left content</div>
     <div>Right content</div>
 </div>
-```
+`
 
 ### Grid Layout
 
 <!-- Grid Layout -->
-```html
+`html
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     <div>Card 1</div>
     <div>Card 2</div>
     <div>Card 3</div>
 </div>
-```
+`
 
 ## Canonical class forms (Tailwind v4 / IDE)
 

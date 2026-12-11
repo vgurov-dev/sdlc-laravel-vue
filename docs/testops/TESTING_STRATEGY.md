@@ -18,7 +18,7 @@
 4. Manual checks are explicit artifacts with actor, revision, environment and result.
 5. SQL-touching integration tests run on the **production DB engine** (not SQLite alone).
 6. UI integration checks assert absence of the catch-all error state, not only HTTP 200.
-7. The QA auditor independently reruns or validates the highest-risk evidence.
+7. The `code-gate` independently reruns or validates the highest-risk evidence.
 
 ## Project specialization
 
