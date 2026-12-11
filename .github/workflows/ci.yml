@@ -150,6 +150,7 @@ jobs:
           python3 scripts/ci/test_requirements_acceptance.py
           python3 scripts/ci/test_validate_data_spec.py
           python3 scripts/ci/test_validate_verdicts.py
+          python3 scripts/ci/test_generate_module_docs.py
 
       - name: Validate epic auditor verdicts and traceability
         env:
@@ -160,6 +161,7 @@ jobs:
           python3 scripts/ci/validate-pipeline-auditors.py --from-diff "${BASE_REF}"
           python3 scripts/ci/validate-audit-reports.py --from-diff "${BASE_REF}"
           python3 scripts/ci/validate-verdicts.py --from-diff "${BASE_REF}"
+          python3 scripts/ci/generate-module-docs.py --check
           python3 scripts/ci/validate-traceability.py --self-test
           python3 scripts/ci/validate-traceability.py --from-diff "${BASE_REF}"
           python3 scripts/ci/validate-requirements-coverage.py --from-diff "${BASE_REF}"

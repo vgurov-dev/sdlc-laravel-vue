@@ -1,0 +1,17 @@
+# Данные модуля (docflow v2): docs/modules/<module>/data-spec.yaml — формат как docs/templates/data-spec.yaml,
+# но ключ module вместо epic и FR = ID из spec.yaml. Проверка: scripts/ci/validate-data-spec.py.
+# Обновляется консолидацией delta.yaml при закрытии инкремента.
+version: 1
+module: orders
+non_data_fr:
+  ORD-REQ-002: "только смена статуса — данные описаны в DC-ORDER-STATUS"
+concepts:
+  - id: DC-ORDER-TOTAL
+    fr: [ORD-REQ-001]
+    meaning: "Итог заказа с учётом скидок, без доставки, в рублях"
+    owner: {kind: column, ref: orders.total_amount, type: "decimal(12,2)", constraints: [not_null, ">= 0"], generated: false}
+    contract:
+      - {file: contracts/orders.openapi.yaml, field: total_amount}
+    readers: []
+    copies: []
+    tests: []
