@@ -1,6 +1,6 @@
 # Handoff checklist (planner → generator → auditor)
 
-> **Origin:** AIDevWorkflow `handoff-to-dev.md` (normative checklist). Complements the shorter developer memo [`handoff-to-dev.md`](./handoff-to-dev.md); handoff packet format: [`templates/handoff.md`](./templates/handoff.md).
+> **Origin:** the upstream framework `handoff-to-dev.md` (normative checklist). Complements the shorter developer memo [`handoff-to-dev.md`](./handoff-to-dev.md); handoff packet format: [`templates/handoff.md`](./templates/handoff.md).
 
 ## When it applies
 

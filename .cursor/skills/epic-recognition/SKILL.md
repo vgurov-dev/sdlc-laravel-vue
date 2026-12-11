@@ -5,7 +5,7 @@ description: Intake recognition mandate. Classifies every incoming intent as wor
 
 # Epic Recognition
 
-> Origin: AIDevWorkflow (D-26/D-27). In this kit the check is **advisory** (not enforced by `scripts/ci/*`): the verdict is recorded as an artifact and verified by `intake-auditor`. See `docs/process/epic-model.md` for the optional two-tier (epic → increment) layout.
+> Origin: the upstream framework (D-26/D-27). In this kit the check is **advisory** (not enforced by `scripts/ci/*`): the verdict is recorded as an artifact and verified by `intake-auditor`. See `docs/process/epic-model.md` for the optional two-tier (epic → increment) layout.
 
 ## Triggers
 

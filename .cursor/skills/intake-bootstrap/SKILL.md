@@ -5,7 +5,7 @@ description: Intake stage checklist — validate the project profile, run epic r
 
 # Intake Bootstrap
 
-> Origin: AIDevWorkflow `intake-bootstrap`, adapted to this kit (`project-profile.yaml`, `docs/epic/<epic>/`).
+> Origin: the upstream framework `intake-bootstrap`, adapted to this kit (`project-profile.yaml`, `docs/epic/<epic>/`).
 
 ## Triggers
 

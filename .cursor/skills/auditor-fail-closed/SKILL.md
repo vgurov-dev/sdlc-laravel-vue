@@ -56,7 +56,7 @@ Use only these three values in audit notes and `events.log` (`verdict=…`).
 - `docs/epic/<epic>/plans/<domain>-auditor/audit-notes.md`
 - Handoff packet to `pipeline-orchestrator`
 
-## Acceptance (from AIDevWorkflow core policy)
+## Acceptance (from the upstream framework core policy)
 
 - All blocking criteria were evaluated.
 - Evidence is current, attributable, and sufficient to reproduce the verdict.

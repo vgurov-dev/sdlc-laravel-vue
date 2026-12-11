@@ -1,6 +1,6 @@
 # Documentation flow (docflow)
 
-> **Origin:** AIDevWorkflow `DOCFLOW.md`, adapted to this kit's flat epic layout.
+> **Origin:** the upstream framework `DOCFLOW.md`, adapted to this kit's flat epic layout.
 
 How product and process documents move through a Laravel + Vue project.
 

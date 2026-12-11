@@ -2,7 +2,7 @@
 
 Zero-token deterministic CI gate for Laravel migrations. Python 3 stdlib only (`argparse`, `re`, `subprocess`, `pathlib`, `json`), same style as `scripts/ci/check-actions-pinned.py`: module docstring with Usage, `from __future__ import annotations`, `--self-test`, a companion `scripts/ci/test_check_migrations.py` (unittest, like `test_check_coverage.py`).
 
-Goal: stop destructive or lock-heavy DDL from merging without a written reason. Stack assumption: Postgres (Riv/kit default), Laravel 13 `Schema` builder, plus raw `DB::statement`/`DB::unprepared`.
+Goal: stop destructive or lock-heavy DDL from merging without a written reason. Stack assumption: Postgres (kit default), Laravel 13 `Schema` builder, plus raw `DB::statement`/`DB::unprepared`.
 
 ## 1. CLI
 
@@ -17,7 +17,7 @@ python3 scripts/ci/check-migrations.py [--changed | --all] [--base REF] [--path 
 | `--changed` (default) | Check only migration files **Added/Modified** vs the merge-base: `git diff --name-status --diff-filter=AM <base>...HEAD -- <path>` |
 | `--all` | Check every `*.php` in `--path` (audit mode; files older than `legacy_before` are skipped, see config) |
 | `--base REF` | Default resolution: `origin/$GITHUB_BASE_REF` if set, else first existing of `origin/dev`, `origin/main`. Missing ref -> exit 2 (hint: `fetch-depth: 0`) |
-| `--path DIR` | Repeatable. Default `database/migrations`. Riv: `--path src/database/migrations` |
+| `--path DIR` | Repeatable. Default `database/migrations`. App under `src/`: `--path src/database/migrations` |
 | `--strict` | Every WARN is treated as ERROR (exit 1). Plan: CI starts non-strict, flip after 2 weeks |
 | `--format` | `text` (default), `github` (`::error file=...,line=...::msg`, `::warning` for WARN), `json` |
 | `--config FILE` | Optional JSON, default `<root>/scripts/ci/migration-safety.json` if present (section 6) |
@@ -43,7 +43,7 @@ Regex-on-text is enough **if** the text is prepared first. Steps per file:
 4. **Statements.** Inside a `table` body split on `;` and match `$table->method(...)->chain...;` as one statement (multi-line chains stay together). Line number = the line of `$table->`.
 5. **Annotations** are read from raw source comments only (section 5), never from strings.
 
-Calibration: a prototype of steps 1-4 run on the 96 migrations in `RivProject/src/database/migrations` behaves as intended: it ignores `down()` (`dropColumn`/`dropIfExists` in `2026_12_03_150746_*` rollback not flagged), ignores `Schema::create` indexes, comments and `"ALTER TABLE ..."` inside plain strings. On `--all` it reports 64/96 files, dominated by `lock-timeout-missing` (88) which is why that rule is WARN and `legacy_before` exists.
+Calibration: a prototype of steps 1-4 run on the 96 migrations of a production Laravel app behaves as intended: it ignores `down()` (`dropColumn`/`dropIfExists` in `2026_12_03_150746_*` rollback not flagged), ignores `Schema::create` indexes, comments and `"ALTER TABLE ..."` inside plain strings. On `--all` it reports 64/96 files, dominated by `lock-timeout-missing` (88) which is why that rule is WARN and `legacy_before` exists.
 
 ## 3. Rules
 
@@ -107,7 +107,7 @@ Only in comments (`//`, `#`, `/* */`). One grammar:
 {
   "paths": ["src/database/migrations"],
   "legacy_before": "2026_12_01_000000",
-  "large_tables": ["products", "product_cards", "orders", "search_stats"],
+  "large_tables": ["products", "catalog_items", "orders", "search_events"],
   "disable_rules": []
 }
 ```
@@ -120,19 +120,19 @@ Only in comments (`//`, `#`, `/* */`). One grammar:
 public function up(): void
 {
     DB::statement("SET LOCAL lock_timeout = '5s'");
-    Schema::create('card_suppliers', function (Blueprint $table): void {
+    Schema::create('suppliers', function (Blueprint $table): void {
         $table->id();
         $table->string('code')->unique();      // create => not flagged
     });
-    Schema::table('product_cards', function (Blueprint $table): void {
-        $table->string('our_article')->nullable();
-        $table->unsignedInteger('per_pack')->default(1);
+    Schema::table('catalog_items', function (Blueprint $table): void {
+        $table->string('sku_alias')->nullable();
+        $table->unsignedInteger('pack_size')->default(1);
     });
 }
 public function down(): void
 {
-    Schema::table('product_cards', fn (Blueprint $t) => $t->dropColumn(['our_article', 'per_pack']));  // ignored
-    Schema::dropIfExists('card_suppliers');                                                            // ignored
+    Schema::table('catalog_items', fn (Blueprint $t) => $t->dropColumn(['sku_alias', 'pack_size']));  // ignored
+    Schema::dropIfExists('suppliers');                                                            // ignored
 }
 ```
 
@@ -153,7 +153,7 @@ DB::statement('UPDATE orders SET archived = true');   // ERROR raw-dml-no-where
 public function up(): void
 {
     DB::statement("SET LOCAL lock_timeout = '5s'");
-    // @migration-safety: allow drop-column reason="legacy_note unused since 2026-10, data archived to S3" ticket=RIV-412
+    // @migration-safety: allow drop-column reason="legacy_note unused since 2026-10, data archived to S3" ticket=APP-412
     Schema::table('orders', fn (Blueprint $t) => $t->dropColumn('legacy_note'));
 
     // @migration-safety: begin allow raw-index-no-concurrently reason="orders is empty on stand, table < 1k rows on prod"
@@ -185,4 +185,4 @@ CI step (reusable workflow, needs full history):
   working-directory: ${{ inputs.app_dir }}
   run: python3 scripts/ci/check-migrations.py --changed --path database/migrations --format github
 ```
-(`scripts/ci/` lives at kit root; adjust the path for Riv where the app is under `src/`.) Trigger on `pull_request` for `paths: ['**/database/migrations/**']`. Cost: 0 LLM tokens; auditors receive only the script output.
+(`scripts/ci/` lives at kit root; adjust the path where the app is under `src/`.) Trigger on `pull_request` for `paths: ['**/database/migrations/**']`. Cost: 0 LLM tokens; auditors receive only the script output.
