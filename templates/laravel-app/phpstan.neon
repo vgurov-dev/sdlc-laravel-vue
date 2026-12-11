@@ -1,6 +1,7 @@
 # PHPStan / Larastan config used by .github/workflows/reusable-php-quality.yml
 # (`vendor/bin/phpstan analyse --memory-limit=2G --no-progress`, run in the app directory).
-# Copy into <app_dir>/ next to composer.json. Requires: composer require --dev larastan/larastan
+# Copy into <app_dir>/ next to composer.json. Requires PHPStan 2 + Larastan 3:
+#   composer require --dev "larastan/larastan:^3.0" "phpstan/phpstan:^2.1"
 #
 # Stage 2: level 8 (nullability, strict types of properties/returns). Existing projects: generate a baseline once
 #   vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon

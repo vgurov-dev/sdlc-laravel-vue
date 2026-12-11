@@ -28,6 +28,7 @@ on:
       - main
       - dev
       - 'feat/**'   # stacked PRs (base = другая feature-ветка) тоже проверяются
+      - 'refactor/**'
     paths-ignore:
       - 'docs/**'
       - '**.md'
@@ -190,6 +191,44 @@ jobs:
           else
             python3 scripts/ci/check-migrations.py --changed --base "${GITHUB_EVENT_BEFORE:-HEAD~1}" --path "${MIGRATIONS_DIR}" --format github
           fi
+
+  # API breaking changes (docs/kit/api-contracts.md): committed api/openapi.json (Scramble export) at the
+  # PR base vs head, checked by oasdiff. Green no-op when the spec is absent on either side (non-API project
+  # or first spec). Drift between code and the committed spec is checked in php-quality.
+  api-contracts:
+    name: API breaking changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      SPEC: api/openapi.json
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Base spec
+        id: base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ ! -f "${SPEC}" ] || ! git cat-file -e "${BASE_SHA}:${SPEC}" 2>/dev/null; then
+            echo "has_spec=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${SPEC} missing at base or head - API breaking-change check skipped"
+            exit 0
+          fi
+          git show "${BASE_SHA}:${SPEC}" > "${RUNNER_TEMP}/openapi.base.json"
+          echo "has_spec=true" >> "$GITHUB_OUTPUT"
+
+      - name: oasdiff breaking
+        if: steps.base.outputs.has_spec == 'true'
+        uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
+        with:
+          base: ${{ runner.temp }}/openapi.base.json
+          revision: api/openapi.json
+          fail-on: ERR
+          review: 'false'
+          github-token: ''
 
   # Process kit completeness (Layer 1 paths from docs/process/process-kit-manifest.md) + validator self-tests.
   process-kit:

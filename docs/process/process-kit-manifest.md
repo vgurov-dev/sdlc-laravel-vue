@@ -30,7 +30,7 @@
 | `scripts/ci/validate-data-spec.py` + test; `docs/process/data-spec.md`, `schemas/data-spec.schema.json`, `docs/templates/module/data-spec.yaml`; skill `data-spec-contract` | требование → данные → контракт → БД → копии → тесты |
 | `scripts/ci/ui-static-lint.py` + test; `scripts/ci/ui-probes-selftest.sh` + fixtures; `templates/laravel-app/tests/ui-probes/`; skill `ui-probes` | детерминированные UI-пробы (токены, заголовки, переполнение, axe) |
 | `scripts/ci/check-model-routing.py` + test; `docs/process/model-routing.{md,yaml}`; rule `model-routing.mdc` | уровень модели по ролям |
-| `docs/kit/quality-gates.md`, `docs/kit/roadmap.md` | этап 2: гейты качества (Larastan L8, coverage, Infection, OpenGrep, Trivy, N+1, size-limit, PHPBench); дорожная карта этапов 0–3 |
+| `docs/kit/quality-gates.md`, `docs/kit/roadmap.md` | этап 2: гейты качества (PHPStan 2 + Larastan 3 L8, Deptrac, OpenAPI drift + oasdiff, coverage, Infection, OpenGrep, Trivy, N+1, size-limit, PHPBench); дорожная карта этапов 0–3 |
 | `scripts/ci/check-coverage.py` + test; `.github/workflows/{reusable-infection,reusable-size-limit,reusable-phpbench,nightly-quality}.yml`; `security.yml` jobs `opengrep`, `trivy` | гейты этапа 2 (no-op без конфигов в `src/`) |
 | `templates/laravel-app/{phpstan.neon,infection.json5,phpbench.json,.size-limit.json}`, `tests/Concerns/AssertsQueryCount.php`, `tests/Feature/Perf/`, `tests/Benchmark/`, `database/seeders/StressFixturesSeeder.php` | шаблоны приложения под гейты этапа 2 |
 | `scripts/dev/playwright-mcp.sh` | запуск Playwright MCP на `127.0.0.1:8931` (`.cursor/mcp.json`) |
@@ -140,6 +140,9 @@ Guard — job stays green no-op until code exists:
 |---|---|
 | `scripts/ci/generate-module-docs.py`, `templates/laravel-app/app/Support/Attributes/{Implements,Covers}.php` | README модуля и матрица трассируемости из атрибутов |
 | `scripts/ci/check-migrations.py`, `docs/kit/migration-safety.md` | zero-token гейт миграций (CI job `migration-safety`) |
+| `templates/laravel-app/deptrac.yaml`, `docs/kit/architecture-layers.md` | Deptrac 4.7: слои Laravel (шаг Deptrac в `reusable-php-quality.yml`, no-op без файла) |
+| `templates/laravel-app/config/scramble.php`, `docs/kit/api-contracts.md` | Scramble 0.13 + oasdiff: дрейф `api/openapi.json` (php-quality) и breaking changes (CI job `api-contracts`), no-op без спеки |
+| `templates/laravel-app/.ai/guidelines/sdlc-kit.md`, `docs/kit/laravel-boost.md`, `.cursor/mcp.json` | Laravel Boost 2.x: MCP, guidelines, skills |
 | `templates/laravel-app/{tsconfig.typecheck.json,knip.json,rector.php,composer.scripts.json}` | vue-tsc / knip / rector в reusable quality workflows |
 | `docs/process/model-routing.yaml` v2 | тиры reasoning/coding/fast/local, лейны, гейты |
-| `docs/kit/` | внутренности кита: хуки и guard'ы, quality gates, migration safety, token baseline, roadmap |
+| `docs/kit/` | внутренности кита: хуки и guard'ы, quality gates, архитектурные слои, API-контракты, Laravel Boost, migration safety, token baseline, roadmap |

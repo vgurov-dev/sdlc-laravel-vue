@@ -1,11 +1,24 @@
 {
-    "_comment": "Merge into <app_dir>/composer.json. rector.php template: templates/laravel-app/rector.php.",
+    "_comment": "Merge into <app_dir>/composer.json. Templates: rector.php, phpstan.neon, deptrac.yaml, scramble.php (templates/laravel-app/). Versions: docs/kit/quality-gates.md.",
+    "require": {
+        "dedoc/scramble": "^0.13"
+    },
     "require-dev": {
+        "larastan/larastan": "^3.0",
+        "phpstan/phpstan": "^2.1",
+        "deptrac/deptrac": "^4.7",
+        "laravel/boost": "^2.0",
         "rector/rector": "^2.9",
         "driftingly/rector-laravel": "^2.7"
     },
     "scripts": {
         "rector:check": "rector process --dry-run",
-        "rector:fix": "rector process"
+        "rector:fix": "rector process",
+        "phpstan": "phpstan analyse --memory-limit=2G",
+        "arch:check": "deptrac analyse",
+        "api:export": "@php artisan scramble:export --path=../api/openapi.json",
+        "post-update-cmd": [
+            "@php artisan boost:update --ansi"
+        ]
     }
 }
