@@ -1,6 +1,6 @@
 ---
 name: design-audit
-description: design-auditor gate on paper (spec, recipe, mockups) — completeness (DC-AUD), per-row kit consistency checklist and UX heuristics. Fail closed before contracts/frontend. Live UI is not this skill (ui-probes, visual-qa-gate).
+description: spec-gate gate on paper (spec, recipe, mockups) — completeness (DC-AUD), per-row kit consistency checklist and UX heuristics. Fail closed before contracts/frontend. Live UI is not this skill (ui-probes, visual-qa-gate).
 ---
 
 # Design Audit (paper gate)
@@ -9,9 +9,9 @@ Merged from `design-spec-quality-gate` + `design-consistency-audit`. Live UI che
 
 ## Roles
 
-- Verdict: `design-auditor`. Self-check before handoff: `design-planner`, `design-generator`.
+- Verdict: `spec-gate`. Self-check before handoff: `design-author`.
 
-## Workflow (auditor)
+## Workflow (gate)
 
 1. Artifacts exist at canonical paths (`design-spec` skill). Missing spec or recipe for UI scope → `blocked`.
 2. **DC-AUD-01…06** in `verdicts.yaml` (citation budget, tokens, P0 states, responsive, interactions, UC traceability).
@@ -19,7 +19,7 @@ Merged from `design-spec-quality-gate` + `design-consistency-audit`. Live UI che
 4. **Recipe rows**: every P0 region has UI-ID + RECIPE-ID + KIT-ID + `Ui*` + states + text budget. Stress-state matrix present with fixture names.
 5. **UX-H-01…10 and UX-CR-01…06** on the recipe (`ux-heuristic-audit`).
 6. Cross-check spec.yaml + use-cases (no drift) and approved contracts (no invented props).
-7. Verdict `approved | rejected | blocked`; gap list only — never patch generator artifacts.
+7. Verdict `approved | rejected | blocked`; gap list only — never patch author artifacts.
 
 ## Verdict mapping
 

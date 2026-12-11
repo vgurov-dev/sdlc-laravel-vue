@@ -7,12 +7,12 @@ description: Governs isolated change lines, durable recording, shared availabili
 
 ## Triggers
 
-Apply when starting implementation, preparing auditor handoff, opening a merge candidate, or integrating concurrent work across backend and frontend work.
+Apply when starting implementation, preparing gate handoff, opening a merge candidate, or integrating concurrent work across backend and frontend work.
 
 ## Roles
 
-- **Implementation generator:** works on an isolated change line and publishes durable revisions.
-- **Implementation auditor:** verifies branch isolation, revision identity, and merge readiness.
+- **Implementation author:** works on an isolated change line and publishes durable revisions.
+- **`code-gate`:** verifies branch isolation, revision identity, and merge readiness.
 - **Pipeline orchestrator:** resolves repository-policy conflicts and records waivers.
 - **Project maintainer:** owns repository policy in the project profile.
 
@@ -31,14 +31,14 @@ Core policy owns isolation, attributable revisions, shared availability, and mer
 
 - Isolated change line identity recorded in handoff evidence.
 - Revision identifier available at the configured shared target.
-- Merge-readiness checklist for the implementation auditor.
+- Merge-readiness checklist for the `code-gate`.
 - Disclosure of out-of-scope local or concurrent changes.
 
 ## Must
 
 - Use an isolated branch/worktree or equivalent mechanism per merge policy.
 - Keep backend and frontend changes attributable to their domain and epic (branch/PR naming; no mixed-epic PRs).
-- Publish the exact revision under review before auditor approval.
+- Publish the exact revision under review before gate approval.
 - Satisfy pre-merge quality gates applicable to changed domains.
 - Record merge blockers instead of bypassing repository protections.
 
@@ -47,7 +47,7 @@ Core policy owns isolation, attributable revisions, shared availability, and mer
 - Commit directly to protected branches unless policy explicitly permits it.
 - Mix unrelated epic or domain work in one handoff revision.
 - Treat unpublished local state as reviewable evidence.
-- Merge with failing required checks or missing auditor approval.
+- Merge with failing required checks or missing gate approval.
 - Resolve concurrent artifact conflicts silently.
 
 ## Acceptance

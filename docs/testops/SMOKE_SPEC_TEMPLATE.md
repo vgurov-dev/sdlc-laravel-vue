@@ -1,6 +1,6 @@
 # Smoke spec — `<area>`
 
-**Owner:** qa-planner
+**Owner:** qa-author
 **Runner:** `qa-e2e-smoke` (Playwright) — see the skill for commands
 **Blocking for merge:** yes
 
@@ -19,5 +19,5 @@
 
 ## Evidence
 
-- Auto: test run output linked from QA generator notes.
+- Auto: test run output linked from `qa-author` notes.
 - Manual: checklist with date + actor in `docs/modules/<module>/increments/<NNN>/brief.md`.

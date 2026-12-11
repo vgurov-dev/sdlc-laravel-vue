@@ -192,7 +192,7 @@ class OrchestratorFlowTest(HookBase):
     def test_subagent_context_gets_subagent_anchor(self) -> None:
         self.submit("run the pipeline-orchestrator")
         self.run_hook("subagent-start", {"conversation_id": "sub-1", "parent_conversation_id": "c1", "subagent_id": "a1",
-                                         "subagent_type": "generalPurpose", "task": "backend-auditor for increment billing/001-x"})
+                                         "subagent_type": "generalPurpose", "task": "code-gate for increment billing/001-x"})
         ctx = self.post("sub-1")["additional_context"]
         self.assertIn("bounded specialist subagent", ctx)
 
@@ -213,10 +213,10 @@ class OrchestratorFlowTest(HookBase):
     def test_write_guard_does_not_block_active_subagent(self) -> None:
         self.set_config(orchestrator={"write_guard": "deny"})
         self.submit("run the pipeline-orchestrator")
-        self.run_hook("subagent-start", {"parent_conversation_id": "c1", "subagent_id": "a1", "subagent_type": "x", "task": "backend-generator"})
+        self.run_hook("subagent-start", {"parent_conversation_id": "c1", "subagent_id": "a1", "subagent_type": "x", "task": "backend-dev"})
         out, _ = self.run_hook("pre-tool", {"conversation_id": "c1", "tool_name": "Write", "tool_input": {"path": "src/app/Foo.php"}})
         self.assertEqual(out, {"permission": "allow"})
-        self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "task": "backend-generator"})
+        self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "task": "backend-dev"})
         out, _ = self.run_hook("pre-tool", {"conversation_id": "c1", "tool_name": "Write", "tool_input": {"path": "src/app/Foo.php"}})
         self.assertEqual(out["permission"], "deny")
 
@@ -237,8 +237,8 @@ class OrchestratorFlowTest(HookBase):
     def dispatch(self) -> None:
         self.submit("run the pipeline-orchestrator for increment billing/001-x")
         self.run_hook("subagent-start", {"parent_conversation_id": "c1", "subagent_id": "a1", "subagent_type": "generalPurpose",
-                                         "task": "backend-planner for docs/modules/billing/increments/001-x/brief.md"})
-        self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "task": "backend-planner"})
+                                         "task": "backend-dev for docs/modules/billing/increments/001-x/brief.md"})
+        self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "task": "backend-dev"})
 
     def test_stop_followup_when_state_not_updated(self) -> None:
         self.inc_files(False, False)
@@ -281,25 +281,25 @@ class OrchestratorFlowTest(HookBase):
         self.assertEqual(out, {})
 
     # ---- subagentStop audit check -------------------------------------------------
-    def test_auditor_without_verdicts_gets_followup(self) -> None:
+    def test_gate_without_verdicts_gets_followup(self) -> None:
         self.submit("run the pipeline-orchestrator")
         out, _ = self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "loop_count": 0,
-                                                 "task": "Run backend-auditor for increment billing/001-x", "modified_files": []})
+                                                 "task": "Run code-gate for increment billing/001-x", "modified_files": []})
         self.assertIn("verdicts.yaml не записан", out["followup_message"])
         out, _ = self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "loop_count": 2,
-                                                 "task": "Run backend-auditor", "modified_files": []})
+                                                 "task": "Run code-gate", "modified_files": []})
         self.assertEqual(out, {})
 
-    def test_auditor_hollow_verdicts_followup_and_non_auditor_ignored(self) -> None:
+    def test_gate_hollow_verdicts_followup_and_author_ignored(self) -> None:
         self.submit("run the pipeline-orchestrator")
         verdicts = self.root / "docs/modules/billing/increments/001-x/verdicts.yaml"
         verdicts.parent.mkdir(parents=True)
         verdicts.write_text("version: 1\nentries:\n  - gate: code\n    verdict: approved\n", encoding="utf-8")
         out, _ = self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "loop_count": 0,
-                                                 "task": "backend-auditor", "modified_files": [str(verdicts)]})
-        self.assertIn("вердикт `backend-auditor` не принят", out["followup_message"])
+                                                 "task": "code-gate", "modified_files": [str(verdicts)]})
+        self.assertIn("вердикт `code-gate` не принят", out["followup_message"])
         out, _ = self.run_hook("subagent-stop", {"parent_conversation_id": "c1", "status": "completed", "loop_count": 0,
-                                                 "task": "backend-generator", "modified_files": []})
+                                                 "task": "backend-dev", "modified_files": []})
         self.assertEqual(out, {})
 
 

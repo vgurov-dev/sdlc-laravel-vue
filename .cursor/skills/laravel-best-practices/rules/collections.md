@@ -3,11 +3,11 @@
 ## Use Higher-Order Messages for Simple Operations
 
 Incorrect:
-```php
+`php
 $users->each(function (User $user) {
     $user->markAsVip();
 });
-```
+`
 
 Correct: `$users->each->markAsVip();`
 
@@ -38,7 +38,7 @@ Correct: `$users->toQuery()->update([...]);`
 
 More declarative than overriding `newCollection()`.
 
-```php
+`php
 #[CollectedBy(UserCollection::class)]
 class User extends Model {}
-```
+`

@@ -10,7 +10,7 @@
 
 ## Rule 3: Audit independence
 
-- Auditor does not "fix and approve" in one step.
+- Gate does not "fix and approve" in one step.
 
 ## Anti-patterns
 

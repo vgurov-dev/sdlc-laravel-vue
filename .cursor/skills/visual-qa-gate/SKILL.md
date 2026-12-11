@@ -1,6 +1,6 @@
 ---
 name: visual-qa-gate
-description: visual-qa-reviewer procedure after frontend-auditor — ui-probes first (blocking), then screenshot baseline diff, then vision comparison of stand vs mockup per UI-ID as a second opinion. Writes docs/modules/<module>/increments/<NNN>/verdicts.yaml. Required on standard/critical UI. A red probe forces reject.
+description: visual-qa-reviewer procedure after code-gate — ui-probes first (blocking), then screenshot baseline diff, then vision comparison of stand vs mockup per UI-ID as a second opinion. Writes docs/modules/<module>/increments/<NNN>/verdicts.yaml. Required on standard/critical UI. A red probe forces reject.
 ---
 
 # Visual QA Gate
@@ -9,14 +9,14 @@ Merged with `design-live-consistency` (V-LIVE) and `mockup-element-sverka`. Orde
 
 ## Prerequisites
 
-- `frontend-auditor` → `approved`; compose stand up; `npm run build`; stress seeder applied.
-- Lanes `standard`/`critical` with UI in play: verdict file is a hard artifact gate (`config.yaml` `visual-verdict`); missing file → qa-auditor `blocked`. Lane `fast`: optional.
+- `code-gate` → `approved`; compose stand up; `npm run build`; stress seeder applied.
+- Lanes `standard`/`critical` with UI in play: verdict file is a hard artifact gate (`config.yaml` `visual-verdict`); missing file → code-gate `blocked`. Lane `fast`: optional.
 
 ## Step 1 — probes (blocking)
 
 1. `ui-static-lint.py --changed <base>` and the live `ui-probes` suite on every P0 route × state × viewport (`ui-probes` skill).
 2. Copy the summary into the verdict (counts per probe, path to `ui-probes-report.json`).
-3. Any error finding → overall `reject`, gap list to `frontend-generator`. Do **not** continue to vision to "balance" it.
+3. Any error finding → overall `reject`, gap list to `frontend-dev`. Do **not** continue to vision to "balance" it.
 
 ## Step 2 — screenshot baseline
 

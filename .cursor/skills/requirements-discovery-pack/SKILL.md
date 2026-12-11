@@ -11,9 +11,9 @@ Apply during intake and requirements work, before architecture approval, wheneve
 
 ## Roles
 
-- **Requirements planner:** defines discovery scope, source inventory, and completeness criteria.
-- **Requirements generator:** authors the discovery pack and links it to use cases.
-- **Requirements auditor:** rejects architecture handoff when execution-relevant context is incomplete.
+- **`spec-author`:** defines discovery scope, source inventory, and completeness criteria.
+- **`spec-author`:** authors the discovery pack and links it to use cases.
+- **`spec-gate`:** rejects architecture handoff when execution-relevant context is incomplete.
 - **Decision owner:** resolves blocking assumptions and approves the discovery baseline.
 
 ## Inputs
@@ -32,7 +32,7 @@ Core policy owns discovery completeness, provenance, and traceability. Project s
 - `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Planner artifacts under `docs/modules/<module>/increments/<NNN>/brief.md`.
 - Traceability from context items to `UC-*`, `FR-*`, `NFR-*`, or explicit deferrals.
-- Discovery completeness statement in the requirements auditor handoff.
+- Discovery completeness statement in the `spec-gate` handoff.
 
 ## Required brief.md § context sections
 
@@ -64,7 +64,7 @@ Core policy owns discovery completeness, provenance, and traceability. Project s
 
 - Every external dependency has an owner, interface class, and disposition.
 - Blocking assumptions are resolved or explicitly accepted by the decision owner.
-- Requirements auditor can trace each architecture-driving fact to brief.md § context or spec.yaml.
+- `spec-gate` can trace each architecture-driving fact to brief.md § context or spec.yaml.
 - Downstream workflow specialization is unlikely to require immediate profile rediscovery.
 - `brief.md` § context is non-empty and structurally complete.
 

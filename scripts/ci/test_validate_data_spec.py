@@ -258,7 +258,7 @@ class MergeTest(Base):
     def test_auto_mode(self) -> None:
         self.assertEqual(ds.resolve_mode(self.mod, "auto"), "plan")
         self.w("docs/modules/orders/increments/001-a/pipeline/events.log",
-               "2026-01-01T00:00:00Z | stage_done | backend-generator | ok\n")
+               "2026-01-01T00:00:00Z | stage_done | backend-dev | ok\n")
         self.assertEqual(ds.resolve_mode(self.mod, "auto"), "impl")
         self.assertEqual(ds.resolve_mode(self.mod, "plan"), "plan")
 

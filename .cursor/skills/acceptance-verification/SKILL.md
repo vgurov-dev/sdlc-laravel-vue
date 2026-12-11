@@ -1,6 +1,6 @@
 ---
 name: acceptance-verification
-description: Acceptance triad in docflow v2 — freeze acceptance criteria (spec.yaml AC) for every requirement right after the requirements check, verify each AC on the dev stand after runtime, and record the Acceptance gate in verdicts.yaml; approve only when no must-AC is unverified. Deterministic checks — generate-module-docs.py --strict, validate-verdicts.py. Acceptance never edits code.
+description: Acceptance stage in docflow v2 — freeze acceptance criteria (spec.yaml AC) for every requirement right after the requirements check, verify each AC on the dev stand after runtime, and record the Acceptance gate in verdicts.yaml; approve only when no must-AC is unverified. Deterministic checks — generate-module-docs.py --strict, validate-verdicts.py. Acceptance never edits code.
 ---
 
 # Acceptance Verification (docflow v2)
@@ -11,10 +11,10 @@ Process: `docs/process/pipeline.md`, `docs/process/audit-gates.md`. Templates: `
 
 | When | Role | Output |
 | --- | --- | --- |
-| right after `requirements-auditor` approved (early planner) | `acceptance-planner` | AC in `docs/modules/<module>/spec.yaml` (via `delta.yaml`) — frozen scope contract |
-| after runtime, before release | `acceptance-generator` | evidence per AC; `docs/modules/<module>/increments/<NNN>/brief.md` § acceptance (remarks `REM-NNN`) |
-| same wave | `acceptance-auditor` | Acceptance gate entry in `docs/modules/<module>/increments/<NNN>/verdicts.yaml` (ACA-01…05) |
-| after fixes | same triad | reverify wave over gap ACs only |
+| right after `spec-gate` approved  | `qa-author` | AC in `docs/modules/<module>/spec.yaml` (via `delta.yaml`) — frozen scope contract |
+| after runtime, before release | `qa-author` | evidence per AC; `docs/modules/<module>/increments/<NNN>/brief.md` § acceptance (remarks `REM-NNN`) |
+| same wave | `acceptance-gate` | Acceptance gate entry in `docs/modules/<module>/increments/<NNN>/verdicts.yaml` (ACA-01…05) |
+| after fixes | same authors | reverify wave over gap ACs only |
 
 ## Planner — freeze the AC
 
@@ -34,7 +34,7 @@ After freeze, AC change only through a new `delta.yaml` entry with a PO referenc
 - Customer remarks (`REM-NNN`) → `brief.md` § acceptance with owner + status.
 - Gate: `python3 scripts/ci/generate-module-docs.py --check --strict` exit 0.
 
-## Auditor — fail closed
+## Gate — fail closed
 
 - ACA-01 `generate-module-docs.py --check --strict` green · ACA-02 `validate-verdicts.py --file docs/modules/<module>/increments/<NNN>/verdicts.yaml` green · ACA-03 re-run ≥ 3 must-AC yourself (all if fewer), list commands in `inputs` · ACA-04 zero must-AC `not_verified`/`not_implemented`; `partial`/`disputed` only with a PO decision ref · ACA-05 remarks closed or carried with owner.
 - Fill `not_checked[]` honestly; a must-AC there forbids `approved`.

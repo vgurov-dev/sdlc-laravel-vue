@@ -27,11 +27,11 @@ description: Observability gate for colocated monitoring on staging and producti
 
 ## Checks
 
-```bash
+`bash
 COMPOSE=( -f docker-compose.yml -f docker-compose.production.yml )
 docker compose "${COMPOSE[@]}" config --services | sort
 # expect: uptime-kuma beszel beszel-agent dozzle autoheal
 # absent: heavy log/metrics stacks you deliberately dropped
-```
+`
 
 Staging adds `-f docker-compose.staging.yml` and must show the same monitoring services. Dozzle password in `docker/dozzle/users.yml` must not stay `change_me` on a host where `DOZZLE_PORT` is reachable.

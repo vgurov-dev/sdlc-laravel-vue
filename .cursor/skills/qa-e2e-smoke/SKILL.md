@@ -21,9 +21,9 @@ Before writing E2E tests, confirm all of the following:
 
 - **`docs/testops/TESTING_STRATEGY.md`** read and followed (TestOps v0.1).
 - **Approved platform packet:** `docs/platform/docs/modules/<module>/increments/<NNN>/brief.md` (visual screenshots on PR).
-- **Approved epic smoke spec** at `docs/testops/smoke-specs/<module>.md` with **qa-auditor** sign-off (PR comment + doc header).
+- **Approved epic smoke spec** at `docs/testops/smoke-specs/<module>.md` with **code-gate** sign-off (PR comment + doc header).
 - **Approved stack (project):** Playwright — smoke `tests/smoke/<module>/` (`@layer:smoke`); regression `tests/e2e/<module>/` (`@layer:e2e-regression`).
-- **Execution:** primary run in the **Cursor environment** on the PR branch (`make smoke` / `./scripts/testops/smoke-all.sh` against compose **in that env**). Shared VPS via `SMOKE_BASE_URL` is **optional extra**, never a substitute. Results may go to a local test-report service (e.g. ReportPortal, project `<project>`). **No E2E in GitHub Actions CI.** Attach **QA run evidence** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR — otherwise `qa-auditor` → `blocked`.
+- **Execution:** primary run in the **Cursor environment** on the PR branch (`make smoke` / `./scripts/testops/smoke-all.sh` against compose **in that env**). Shared VPS via `SMOKE_BASE_URL` is **optional extra**, never a substitute. Results may go to a local test-report service (e.g. ReportPortal, project `<project>`). **No E2E in GitHub Actions CI.** Attach **QA run evidence** (env name, SHA, commands, pass/fail) in the epic report **and** on the PR — otherwise `code-gate` → `blocked`.
 - **Playwright MCP (exploratory):** default **Docker** (`make testops-cursor-ready`, `.cursor/mcp.json` → `:8931`). Host headed mode: `playwright-mcp.sh --host`. Each tester completes **mandatory self-check** in `scripts/dev/playwright-mcp.sh`.
 
 If any item is missing: **`blocked`** — comment on the PR that it **cannot be accepted** for TestOps sign-off. Do not invent stack/layout or write tests without approval.

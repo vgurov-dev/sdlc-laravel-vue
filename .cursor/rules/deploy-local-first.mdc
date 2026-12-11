@@ -16,9 +16,9 @@ globs:
 
 - Одна команда (из корня репозитория):
 
-  ```bash
+  `bash
   bash scripts/deploy/preflight-local-deploy.sh
-  ```
+  `
 
 - Скрипт проверяет: unit-тесты деплоя, cone sparse-checkout на **отдельном git worktree**, `docker compose … config` (если Docker доступен). Development-checkout **не** переводится в sparse — `docs/` агенту нужен.
 - Не включать `git sparse-checkout` в рабочем дереве агента/ноутбука.
@@ -34,8 +34,8 @@ globs:
 
 Оператор на VPS по-прежнему:
 
-```bash
+`bash
 cd <remote.app_path> && git pull origin <integration-branch> && bash scripts/deploy/deploy.sh <profile> <integration-branch>
-```
+`
 
 Только после merge в интеграционную ветку (`dev` по умолчанию в этом kit) (если пользователь не сказал иначе).

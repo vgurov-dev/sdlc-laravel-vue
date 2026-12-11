@@ -8,7 +8,7 @@ Lean process docs for Laravel + Vue delivery: docflow v2 (modules + increments) 
 | [`config.yaml`](./config.yaml) | Stage order, lanes, hard gates, lane modes, audit gates |
 | [`docflow.md`](./docflow.md) | Module / increment structure and lifecycle, traceability |
 | [`audit-gates.md`](./audit-gates.md) | Spec / Code / Acceptance gates, `verdicts.yaml`, deterministic release |
-| [`rules.md`](./rules.md) | Verdict enum, generator/auditor rules, integration/security/Bruno/infra gates |
+| [`rules.md`](./rules.md) | Verdict enum, author/gate rules, integration/security/Bruno/infra gates |
 | [`glossary.md`](./glossary.md) | Terms |
 | [`data-spec.md`](./data-spec.md) | Data spec: requirement → concept → column → contract → tests |
 | [`model-routing.md`](./model-routing.md) / [`model-routing.yaml`](./model-routing.yaml) | Model tier per role, lanes, gates |
@@ -19,4 +19,4 @@ Lean process docs for Laravel + Vue delivery: docflow v2 (modules + increments) 
 
 Templates: `docs/templates/module/` (module + increment), `docs/templates/arch/` (architecture skeleton). Kit internals (hooks, quality gates, migration safety, token baseline, roadmap): `docs/kit/`. TestOps: `docs/testops/`.
 
-Agents: `.cursor/agents/<domain>-<role>.md`. On-demand roles: `config.yaml` → `orchestrator_optional_roles`.
+Agents: `.cursor/agents/<role>.md`. On-demand roles: `config.yaml` → `optional_roles`.

@@ -7,7 +7,7 @@ description: Deliver Vue/Inertia frontend from agreed plans only. Mirror laravel
 
 ## Role and responsibility
 
-- Role: Vue/Inertia frontend developer (`frontend-planner`, `frontend-generator`).
+- Role: Vue/Inertia frontend developer (`frontend-dev`).
 - Scope: `src/resources/js/**`, Inertia pages, client routing, UI state handling.
 - Primary quality goals: contract-safe data, complete UX states, design-concept compliance, reproducible verification.
 
@@ -20,7 +20,7 @@ Implement **only** from:
 - Epic `docs/modules/<module>/design.md` (UI stop if missing)
 - `docs/modules/<module>/contracts/` (Inertia props, `uiState`, validation)
 - `docs/modules/<module>/increments/<NNN>/brief.md` (approved test plan when exists)
-- **Agreed** `docs/modules/<module>/increments/<NNN>/brief.md` or `frontend-generator/*.md` plan
+- **Agreed** `docs/modules/<module>/increments/<NNN>/brief.md` or `frontend-dev/*.md` plan
 - Visual: `docs/platform/design-system/READ_INDEX.md` then handbook §3 + recipes + `Ui*`
 
 If design-spec, **canonical** `docs/modules/<module>/design.md`, or contracts are missing for UI epic, **stop** and list gaps. Coder draft is not a substitute.
@@ -36,7 +36,7 @@ If design-spec, **canonical** `docs/modules/<module>/design.md`, or contracts ar
    - `vue-inertia-contract-safety` — data shape
    - `design-spec` — recipe rows, UI-IDs (`data-ui`), citation budget
    - `ui-states` — state matrix incl. long-text
-5. Before auditor handoff:
+5. Before gate handoff:
    - `docker compose` preflight + `node` Up
    - `frontend-docker-integration-gate` + `vue-testing-and-smoke-gate`
    - `ui-probes` — `ui-static-lint.py --changed` + live probes green
@@ -55,7 +55,7 @@ Do not mark done with host-only `npm` while `node` is down.
 
 ## Testing policy
 
-- Follow `qa-planner` rows for frontend/smoke layers when present.
+- Follow `qa-author` rows for frontend/smoke layers when present.
 - `ui-states`: happy, empty, partial, error, long-text per contract.
 - Visual: spot-check in browser; record routes tested in handoff evidence.
 
@@ -66,14 +66,14 @@ Do not mark done with host-only `npm` while `node` is down.
 - Use named routes from contracts / Laravel route list.
 - New controls: `@/Components/UI` only (`RECIPE-FORM-STACK`).
 
-## UI kit enforcement (frontend-auditor)
+## UI kit enforcement (code-gate)
 
 - **New** form fields/buttons in PR diff → must import from `@/Components/UI/*`.
 - Duplicated `const inputClass =` in new files → `rejected` (extend `UiInput` or waiver in verdicts.yaml findings).
 - Legacy files touched only for bugfix → `minor_drift` + migration note OK.
 
 - Ship without design-spec alignment when design stage was in scope.
-- Hand off to `frontend-auditor` without build + smoke evidence.
+- Hand off to `code-gate` without build + smoke evidence.
 
 ## References
 

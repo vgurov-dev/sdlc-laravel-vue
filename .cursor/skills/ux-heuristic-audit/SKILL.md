@@ -1,13 +1,13 @@
 ---
 name: ux-heuristic-audit
-description: Paper-stage UX scoring for design-auditor (and design-generator self-score) — UX-H-01…10 Nielsen heuristics plus UX-CR-01…06 crooked-chrome hunt on the screen recipe. Live chrome measurements (row heights, header∥cell, CTA wrap, chewed tables) moved to ui-probes; live judgment rows sit in visual-qa-gate.
+description: Paper-stage UX scoring for spec-gate (and design-author self-score) — UX-H-01…10 Nielsen heuristics plus UX-CR-01…06 crooked-chrome hunt on the screen recipe. Live chrome measurements (row heights, header∥cell, CTA wrap, chewed tables) moved to ui-probes; live judgment rows sit in visual-qa-gate.
 ---
 
 # UX Heuristic Audit (paper stage)
 
 ## Roles and scope
 
-- `design-auditor`: verdict on spec + screen recipe per P0 surface. `design-generator`: same tables as self-score (not a verdict).
+- `spec-gate`: verdict on spec + screen recipe per P0 surface. `design-author`: same tables as self-score (not a verdict).
 - Scope: P0 public/account surfaces; admin (Filament) task-flow rows may be `n/a` with a one-line reason.
 - Not this skill: kit checklist (`design-audit`); measured chrome on the stand (`ui-probes`: row heights, header∥cell, CTA wrap, chewed tables, overflow); live judgment rows (`visual-qa-gate`).
 
@@ -50,4 +50,4 @@ Former UX-CR-07 (header∥cell, chewed tables) and UX-CR-08 (icon+label CTA on o
 
 ## Must not
 
-- Average a `0` away; approve on "looks fine"; patch the recipe to win the table (auditor does not edit).
+- Average a `0` away; approve on "looks fine"; patch the recipe to win the table (gate does not edit).

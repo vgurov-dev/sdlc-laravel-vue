@@ -5,9 +5,9 @@
     "runner.file_pattern": "*Bench.php",
     "runner.retry_threshold": 5,
     "storage.xml_storage_path": ".phpbench/storage",
-    "report.generators": {
+    "report.author": {
         "ci": {
-            "generator": "expression",
+            "author": "expression",
             "cols": ["benchmark", "subject", "mode", "rstdev", "mem_peak"]
         }
     }

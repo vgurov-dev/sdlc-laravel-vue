@@ -1,6 +1,6 @@
 ---
 name: ui-states
-description: Contract-safe UI state matrix for Vue/Inertia — initial/loading/empty/error/partial plus long-text, per route, bound to approved props. For frontend-planner/generator/auditor and qa-generator when UI touches props, routes or state handling.
+description: Contract-safe UI state matrix for Vue/Inertia — initial/loading/empty/error/partial plus long-text, per route, bound to approved props. For frontend-dev/author/gate and qa-author when UI touches props, routes or state handling.
 ---
 
 # UI States (state matrix + contract regression)
@@ -29,10 +29,10 @@ The same matrix (× viewports 390/768/1280/1440) is what `ui-probes` executes �
 
 ## Roles
 
-- `frontend-planner`: copy the matrix into the plan with route rows + fixture names.
-- `frontend-generator`: implement every row; add `data-ui` ids from the recipe.
-- `frontend-auditor`: UIP-04 = every row has an implemented state **and** a probe/test; missing P0 state → `rejected`.
-- `qa-generator`: negative/degraded states in smoke (`SM-*`).
+- `frontend-dev`: copy the matrix into the plan with route rows + fixture names.
+- `frontend-dev`: implement every row; add `data-ui` ids from the recipe.
+- `code-gate`: UIP-04 = every row has an implemented state **and** a probe/test; missing P0 state → `rejected`.
+- `qa-author`: negative/degraded states in smoke (`SM-*`).
 
 ## Failure
 

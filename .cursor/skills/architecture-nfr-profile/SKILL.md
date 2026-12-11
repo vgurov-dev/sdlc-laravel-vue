@@ -11,10 +11,10 @@ Apply when architecture decisions affect performance, latency, concurrency, avai
 
 ## Roles
 
-- **Architecture planner:** defines which non-functional dimensions matter, what evidence is needed, and which requirements must be measurable before approval.
-- **Architecture generator:** authors capacity and non-functional profiles with explicit assumptions, targets, and scaling triggers.
-- **Architecture auditor:** verifies measurability, traceability, and feasibility without converting design targets into product guarantees.
-- **QA triad:** verifies implementation against approved targets using `qa-nfr-checks` and project executors (`qa-automated-tests`, `qa-e2e-smoke`).
+- **`architect`:** defines which non-functional dimensions matter, what evidence is needed, and which requirements must be measurable before approval.
+- **`architect`:** authors capacity and non-functional profiles with explicit assumptions, targets, and scaling triggers.
+- **`spec-gate`:** verifies measurability, traceability, and feasibility without converting design targets into product guarantees.
+- **QA stage:** verifies implementation against approved targets using `qa-nfr-checks` and project executors (`qa-automated-tests`, `qa-e2e-smoke`).
 - **Runtime and release roles:** collect operational evidence against the approved profile.
 
 ## Inputs
@@ -59,7 +59,7 @@ Core policy owns target definition, assumption disclosure, operating-range seman
 - Applicable non-functional requirements have targets, deferrals, or explicit blockers.
 - Capacity reasoning exposes bottlenecks and scaling triggers.
 - Downstream roles can derive checks without inventing thresholds.
-- Auditor can distinguish approved guarantees from design assumptions.
+- Gate can distinguish approved guarantees from design assumptions.
 - Residual non-functional risk is visible before contracts and implementation.
 
 ## Failure Protocol

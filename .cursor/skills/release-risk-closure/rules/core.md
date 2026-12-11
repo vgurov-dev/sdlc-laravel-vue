@@ -8,9 +8,9 @@
 
 - Accepted critical risks require named approver and timestamp.
 
-## Rule 3: Auditor is final release gate
+## Rule 3: Gate is final release gate
 
-- Release cannot be `done` without release-auditor verdict.
+- Release cannot be `done` without acceptance-gate verdict.
 
 ## Anti-patterns
 

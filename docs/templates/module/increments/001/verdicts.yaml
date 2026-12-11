@@ -2,7 +2,7 @@
 # scripts/ci/validate-verdicts.py. Записи — история: последняя по гейту действует.
 version: 1
 increment: 001-example
-lane: full              # full | fast (docs/process/model-routing.yaml → lanes)
+lane: standard          # fast | standard | critical | bootstrap (docs/process/model-routing.yaml → lanes)
 ui: true                # true → acceptance approved требует visual
 gates:
   - gate: spec

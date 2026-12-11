@@ -9,58 +9,33 @@ tiers:
   local: deepseek-local     # кастомная модель Cursor (Settings → Models, OpenAI-compatible URL); по умолчанию никому не назначена
 default_tier: coding
 
-# Лейны: какие LLM-гейты обязательны и склеиваются ли planner+generator (см. docs/process/config.yaml → lanes).
+# Лейны: какие LLM-гейты обязательны (стадии лейна — docs/process/config.yaml → lanes).
 lanes:
-  full: {merge_planner_generator: false, gates: [spec, code, acceptance]}
-  fast: {merge_planner_generator: true, gates: [code]}   # spec-гейт пропускается, если delta.yaml пуст и contracts/ не менялись
+  fast: {gates: [code]}
+  standard: {gates: [spec, code, acceptance]}
+  critical: {gates: [spec, code, acceptance]}
+  bootstrap: {gates: [spec, code]}
 
-# LLM-аудит: 3 гейта вместо 12 отдельных прогонов. Чек-листы = правила соответствующих *-auditor.
+# LLM-аудит: 3 гейта, каждый — один агент с чек-листами (`## Checklist: <name>` в теле агента).
 gates:
-  spec: {tier: reasoning, checklists: [intake, requirements, architecture, design, contracts]}
-  code: {tier: reasoning, checklists: [backend, frontend, infrastructure, qa]}
-  acceptance: {tier: reasoning, checklists: [acceptance, runtime, release], visual: visual-qa-reviewer}
+  spec: {tier: reasoning, agent: spec-gate, checklists: [intake, requirements, architecture, design, contracts]}
+  code: {tier: reasoning, agent: code-gate, checklists: [backend, frontend, infrastructure, qa]}
+  acceptance: {tier: reasoning, agent: acceptance-gate, checklists: [acceptance, runtime, release], visual: visual-qa-reviewer}
 
 roles:
+  # reasoning: оркестрация, спека, архитектура, все гейты
   pipeline-orchestrator: reasoning
-  # reasoning: декомпозиция, архитектура, контракты, все чек-листы аудита
-  requirements-planner: reasoning
-  architecture-planner: reasoning
-  architecture-generator: reasoning
-  contracts-planner: reasoning
-  intake-auditor: reasoning
-  requirements-auditor: reasoning
-  architecture-auditor: reasoning
-  infrastructure-auditor: reasoning
-  design-auditor: reasoning
-  contracts-auditor: reasoning
-  backend-auditor: reasoning
-  frontend-auditor: reasoning
-  qa-auditor: reasoning
-  runtime-auditor: reasoning
-  acceptance-auditor: reasoning
-  release-auditor: reasoning
+  spec-author: reasoning
+  architect: reasoning
+  spec-gate: reasoning
+  code-gate: reasoning
+  acceptance-gate: reasoning
   visual-qa-reviewer: reasoning
   # coding: пишет по брифу
-  requirements-generator: coding
-  contracts-generator: coding
-  design-planner: coding
-  design-generator: coding
-  infrastructure-planner: coding
-  infrastructure-generator: coding
-  backend-planner: coding
-  backend-generator: coding
-  frontend-planner: coding
-  frontend-generator: coding
-  qa-planner: coding
-  qa-generator: coding
+  design-author: coding
+  infra-author: coding
+  backend-dev: coding
+  frontend-dev: coding
+  qa-author: coding
   skill-factory: coding
-  # fast: механика без продуктовых решений
-  intake-planner: fast
-  intake-generator: fast
-  runtime-planner: fast
-  runtime-generator: fast
-  acceptance-planner: fast
-  acceptance-generator: fast
-  release-planner: fast
-  release-generator: fast
-  # local: пусто до пилота (кандидаты — qa-generator для фикстур, backend-generator в fast-лейне)
+  # fast / local: свободны (кандидаты — qa-author для фикстур, backend-dev в fast-лейне)

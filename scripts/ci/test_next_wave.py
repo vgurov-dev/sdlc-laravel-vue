@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for .cursor/scripts/next-wave.py (stdlib + PyYAML)."""
+"""Unit tests for .cursor/scripts/next-wave.py (roster v2: author stages + 3 LLM gates)."""
 
 from __future__ import annotations
 
@@ -25,13 +25,17 @@ def ev(kind: str, role: str, tail: str = "") -> str:
     return f"{TS} | {kind} | {role} | {tail}".rstrip(" |")
 
 
-def approved(domain: str) -> list[str]:
-    return [
-        ev("stage_enter", f"{domain}-planner", "lane=standard"),
-        ev("stage_done", f"{domain}-planner"),
-        ev("stage_done", f"{domain}-generator", "artifact=x.md"),
-        ev("stage_done", f"{domain}-auditor", "verdict=approved"),
-    ]
+def done(role: str) -> list[str]:
+    return [ev("stage_enter", role, "lane=standard"), ev("stage_done", role, "artifact=x")]
+
+
+def gate(role: str, verdict: str = "approved") -> list[str]:
+    return [ev("stage_enter", role), ev("stage_done", role, f"verdict={verdict}")]
+
+
+SPEC_PHASE = done("spec-author") + done("architect") + gate("spec-gate")
+UI_SCOPE = "\n  design: skipped\n  infrastructure: skipped\n  backend: required\n  frontend: required"
+API_SCOPE = "\n  design: skipped\n  infrastructure: skipped\n  backend: required\n  frontend: skipped"
 
 
 class NextWaveTest(unittest.TestCase):
@@ -45,7 +49,7 @@ class NextWaveTest(unittest.TestCase):
         self._tmp.cleanup()
 
     def inc(self, events: list[str], lane: str = "standard", status: str = "executing",
-            stage: str = "intake-planner", scope: str = "", inc: str = "m/001-e1", report: bool = False) -> None:
+            stage: str = "spec-author", scope: str = "", inc: str = "m/001-e1", verdicts: bool = False) -> None:
         module, _, slug = inc.partition("/")
         d = self.root / "docs/modules" / module / "increments" / slug
         (d / "pipeline").mkdir(parents=True, exist_ok=True)
@@ -55,255 +59,163 @@ class NextWaveTest(unittest.TestCase):
             encoding="utf-8",
         )
         (d / "pipeline/events.log").write_text("\n".join(events) + "\n", encoding="utf-8")
-        if report:
+        if verdicts:
             (d / "verdicts.yaml").write_text("version: 1\nentries: []\n", encoding="utf-8")
 
-    def plan(self, inc: str = "m/001-e1"):
-        return nw.compute_plan(self.root, inc)
+    def plan(self) -> "nw.Plan":
+        return nw.compute_plan(self.root, "m/001-e1")
 
-    def roles(self, plan) -> list[str]:
+    def roles(self, plan: "nw.Plan") -> list[str]:
         return [s["role"] for s in plan.steps]
 
-    # ---- single-domain automaton ------------------------------------------------
-    def test_fresh_increment_starts_with_intake_planner(self) -> None:
+    def test_fresh_increment_starts_with_spec_author(self) -> None:
         self.inc([])
         p = self.plan()
-        self.assertEqual((p.status, self.roles(p)), ("wave", ["intake-planner"]))
-        self.assertTrue(p.suggested_events[0].endswith("stage_enter | intake-planner | lane=standard"))
-
-    def test_planner_done_goes_to_generator_then_auditor(self) -> None:
-        self.inc([ev("stage_done", "intake-planner")])
-        self.assertEqual(self.roles(self.plan()), ["intake-generator"])
-        self.inc([ev("stage_done", "intake-planner"), ev("stage_done", "intake-generator", "artifact=a")])
-        self.assertEqual(self.roles(self.plan()), ["intake-auditor"])
+        self.assertEqual(p.status, "wave")
+        self.assertEqual(self.roles(p), ["spec-author"])
+        self.assertIn("stage_enter | spec-author", p.suggested_events[0])
 
     def test_entered_not_done_is_continue(self) -> None:
-        self.inc([ev("stage_enter", "intake-planner", "lane=standard")])
-        s = self.plan().steps[0]
-        self.assertEqual((s["role"], s["action"]), ("intake-planner", "continue"))
+        self.inc([ev("stage_enter", "spec-author")])
+        self.assertEqual(self.plan().steps[0]["action"], "continue")
 
-    def test_approved_advances_to_next_order(self) -> None:
-        self.inc(approved("intake"))
+    def test_author_done_advances(self) -> None:
+        self.inc(done("spec-author"))
+        self.assertEqual(self.roles(self.plan()), ["architect"])
+
+    def test_design_scope_needs_decision_on_standard(self) -> None:
+        self.inc(done("spec-author") + done("architect"))
         p = self.plan()
-        self.assertEqual(self.roles(p), ["requirements-planner"])
-        self.assertIn("intake", p.approved_domains)
+        self.assertEqual(p.status, "needs_decision")
+        self.assertEqual(p.decisions_needed[0]["stage"], "design")
 
-    def test_rejected_sends_back_to_generator_then_reaudit(self) -> None:
-        base = [ev("stage_done", "intake-planner"), ev("stage_done", "intake-generator", "a"),
-                ev("stage_done", "intake-auditor", "verdict=rejected")]
-        self.inc(base)
-        s = self.plan().steps[0]
-        self.assertEqual((s["role"], s["action"]), ("intake-generator", "remediate"))
-        self.inc(base + [ev("stage_done", "intake-generator", "fix")])
-        s = self.plan().steps[0]
-        self.assertEqual((s["role"], s["action"]), ("intake-auditor", "re-audit"))
-        self.inc(base + [ev("stage_done", "intake-generator", "fix"), ev("stage_done", "intake-auditor", "verdict=approved")])
-        self.assertEqual(self.roles(self.plan()), ["requirements-planner"])
+    def test_design_skipped_goes_to_spec_gate(self) -> None:
+        self.inc(done("spec-author") + done("architect"), scope="\n  design: skipped")
+        self.assertEqual(self.roles(self.plan()), ["spec-gate"])
 
-    def test_rejected_back_to_planner_when_handoff_says_so(self) -> None:
-        self.inc([ev("stage_done", "intake-planner"), ev("stage_done", "intake-generator", "a"),
-                   ev("stage_done", "intake-auditor", "verdict=rejected"),
-                   ev("handoff_rejected", "intake-auditor->intake-planner", "reason=scope")])
-        self.assertEqual(self.roles(self.plan()), ["intake-planner"])
+    def test_rejected_gate_returns_to_covered_authors_then_reaudit(self) -> None:
+        base = done("spec-author") + done("architect") + gate("spec-gate", "rejected")
+        self.inc(base, scope="\n  design: skipped")
+        p = self.plan()
+        self.assertEqual(sorted(self.roles(p)), ["architect", "spec-author"])
+        self.assertTrue(all(s["action"] == "remediate" for s in p.steps))
+        self.inc(base + done("architect"), scope="\n  design: skipped")
+        p = self.plan()
+        self.assertEqual(self.roles(p), ["spec-gate"])
+        self.assertEqual(p.steps[0]["action"], "re-audit")
 
-    def test_blocked_verdict_has_no_wave(self) -> None:
-        self.inc([ev("stage_done", "intake-planner"), ev("stage_done", "intake-generator", "a"),
-                   ev("stage_done", "intake-auditor", "verdict=blocked")])
+    def test_rejected_gate_honours_handoff_target(self) -> None:
+        base = done("spec-author") + done("architect") + gate("spec-gate", "rejected")
+        self.inc(base + [ev("handoff_rejected", "spec-gate->architect", "reason=adr")], scope="\n  design: skipped")
+        self.assertEqual(self.roles(self.plan()), ["architect"])
+
+    def test_blocked_gate_has_no_wave(self) -> None:
+        self.inc(done("spec-author") + done("architect") + gate("spec-gate", "blocked"), scope="\n  design: skipped")
         p = self.plan()
         self.assertEqual(p.status, "blocked")
-        self.assertEqual(p.blocked_domains[0]["domain"], "intake")
         self.assertEqual(nw.exit_code(p), 3)
 
-    def test_verdict_aliases_follow_validator(self) -> None:
-        self.inc([ev("stage_done", "intake-planner"), ev("stage_done", "intake-generator", "a"),
-                   ev("stage_done", "intake-auditor", "verdict=pass")])
-        self.assertEqual(self.roles(self.plan()), ["requirements-planner"])
+    def test_verdict_aliases(self) -> None:
+        self.inc(done("spec-author") + done("architect") + gate("spec-gate", "PASS"), scope="\n  design: skipped")
+        self.assertIn("spec-gate", self.plan().completed_stages)
 
-    # ---- lanes, scope, gates ----------------------------------------------------------
-    def _through(self, *domains: str, acc_planned: bool = True) -> list[str]:
-        """Approve domains in order. acc_planned: the early acceptance-planner (planner_after:
-        requirements) already ran, so unrelated tests see only the regular wave."""
-        out: list[str] = []
-        for d in domains:
-            out += approved(d)
-            if d == "requirements" and acc_planned:
-                out.append(ev("stage_done", "acceptance-planner", "artifact=acceptance-checklist.md"))
-        return out
-
-    def test_scope_domain_needs_decision_not_a_guess(self) -> None:
-        self.inc(self._through("intake", "requirements", "architecture", "design", "contracts"))
+    def test_scope_stage_needs_decision_not_a_guess(self) -> None:
+        self.inc(SPEC_PHASE, scope="\n  design: skipped")
         p = self.plan()
         self.assertEqual(p.status, "needs_decision")
-        self.assertEqual([d["domain"] for d in p.decisions_needed], ["infrastructure"])
-        self.assertEqual(p.steps, [])
-        self.assertEqual(nw.exit_code(p), 3)
+        self.assertEqual(p.decisions_needed[0]["stage"], "infrastructure")
 
-    def test_parallel_backend_frontend_after_scope_overrides(self) -> None:
-        self.inc(
-            self._through("intake", "requirements", "architecture", "design", "contracts"),
-            scope="\n  infrastructure: skipped\n  backend: required\n  frontend: required",
-        )
+    def test_parallel_backend_frontend(self) -> None:
+        self.inc(SPEC_PHASE, scope=UI_SCOPE)
         p = self.plan()
-        self.assertEqual((p.status, p.order), ("wave", 7))
-        self.assertEqual(sorted(self.roles(p)), ["backend-planner", "frontend-planner"])
+        self.assertEqual(sorted(self.roles(p)), ["backend-dev", "frontend-dev"])
+        self.assertEqual(p.order, 6)
 
-    def test_qa_waits_for_both_parallel_auditors(self) -> None:
-        scope = "\n  infrastructure: skipped\n  backend: required\n  frontend: required"
-        events = self._through("intake", "requirements", "architecture", "design", "contracts", "backend")
-        self.inc(events, scope=scope)
+    def test_qa_waits_for_both_parallel_authors(self) -> None:
+        self.inc(SPEC_PHASE + done("backend-dev"), scope=UI_SCOPE)
+        self.assertEqual(self.roles(self.plan()), ["frontend-dev"])
+        self.inc(SPEC_PHASE + done("backend-dev") + done("frontend-dev"), scope=UI_SCOPE)
+        self.assertEqual(self.roles(self.plan()), ["qa-author"])
+
+    def test_code_gate_rejected_back_to_backend_only_when_frontend_skipped(self) -> None:
+        ev_ = SPEC_PHASE + done("backend-dev") + done("qa-author") + gate("code-gate", "rejected")
+        self.inc(ev_, scope=API_SCOPE)
+        self.assertEqual(sorted(self.roles(self.plan())), ["backend-dev", "qa-author"])
+
+    def test_fast_lane_skips_spec_and_acceptance_gates(self) -> None:
+        scope = "\n  architecture: skipped\n  infrastructure: skipped\n  backend: required\n  frontend: skipped"
+        self.inc(done("spec-author"), lane="fast", scope=scope)
         p = self.plan()
-        self.assertEqual(self.roles(p), ["frontend-planner"])
-        self.assertNotIn("qa-planner", self.roles(p))
-
-    def test_fast_lane_design_optional_requires_decision(self) -> None:
-        self.inc(self._through("intake", "requirements", "architecture"), lane="fast")
+        self.assertEqual(p.status, "needs_decision")  # design optional
+        self.inc(done("spec-author") + done("backend-dev") + done("qa-author"), lane="fast", scope=scope + "\n  design: skipped")
+        self.assertEqual(self.roles(self.plan()), ["code-gate"])
+        self.inc(done("spec-author") + done("backend-dev") + done("qa-author") + gate("code-gate"),
+                 lane="fast", scope=scope + "\n  design: skipped", verdicts=True)
         p = self.plan()
-        self.assertEqual(p.status, "needs_decision")
-        self.assertEqual(p.decisions_needed[0]["domain"], "design")
+        self.assertEqual(p.status, "done_ready")
+        self.assertIn("spec-gate", p.skipped_stages)
+        self.assertIn("acceptance-gate", p.skipped_stages)
 
-    def test_fast_lane_design_skipped_allows_contracts(self) -> None:
-        self.inc(self._through("intake", "requirements", "architecture"), lane="fast", scope="\n  design: skipped")
-        self.assertEqual(self.roles(self.plan()), ["contracts-planner"])
+    def test_bootstrap_requires_infrastructure(self) -> None:
+        self.inc(done("spec-author") + done("architect") + gate("spec-gate"), lane="bootstrap")
+        self.assertEqual(self.roles(self.plan()), ["infra-author"])
 
-    def test_fast_lane_merges_planner_and_generator(self) -> None:
-        self.inc(self._through("intake", "requirements", "architecture"), lane="fast", scope="\n  design: skipped")
+    def test_visual_qa_reviewer_inserted_before_acceptance_gate(self) -> None:
+        ev_ = SPEC_PHASE + done("backend-dev") + done("frontend-dev") + done("qa-author") + gate("code-gate")
+        self.inc(ev_, scope=UI_SCOPE)
         p = self.plan()
-        s = p.steps[0]
-        self.assertEqual((s["role"], s.get("merged_with"), s.get("mode")), ("contracts-planner", "contracts-generator", "planner+generator"))
-        self.assertTrue(any("contracts-generator" in e and "mode=planner+generator" in e for e in p.suggested_events))
-        self.assertIn("contracts-planner + contracts-generator", nw.render(p))
+        self.assertEqual(self.roles(p), ["visual-qa-reviewer"])
+        self.inc(ev_ + done("visual-qa-reviewer"), scope=UI_SCOPE)
+        self.assertEqual(self.roles(self.plan()), ["acceptance-gate"])
+        self.inc(ev_ + [ev("artifact_gate_waived", "visual-verdict", "reason=po")], scope=UI_SCOPE)
+        self.assertEqual(self.roles(self.plan()), ["acceptance-gate"])
 
-    def test_fast_lane_auditor_stays_separate(self) -> None:
-        evs = self._through("intake", "requirements", "architecture") + [
-            ev("stage_done", "contracts-planner"), ev("stage_done", "contracts-generator", "artifact=a")]
-        self.inc(evs, lane="fast", scope="\n  design: skipped")
-        p = self.plan()
-        self.assertEqual(self.roles(p), ["contracts-auditor"])
-        self.assertNotIn("merged_with", p.steps[0])
-
-    def test_standard_lane_does_not_merge(self) -> None:
-        self.inc([])
-        self.assertNotIn("merged_with", self.plan().steps[0])
-
-    def test_no_gate_violation_in_normal_flow(self) -> None:
-        # порядок stage'ей уже гарантирует hard_gates: после architecture-auditor approved идёт design, гейтов нет
-        ev_log = self._through("intake", "requirements")
-        ev_log += [ev("stage_done", "architecture-planner"), ev("stage_done", "architecture-generator", "a"),
-                   ev("stage_done", "architecture-auditor", "verdict=approved")]
-        self.inc(ev_log)
-        p = self.plan()
-        self.assertEqual(self.roles(p), ["design-planner"])
-        self.assertEqual(p.unmet_gates, [])
-
-    def test_bootstrap_lane_uses_order_overrides(self) -> None:
-        events = self._through("intake", "requirements", "architecture", "infrastructure")
-        self.inc(events, lane="bootstrap")
-        p = self.plan()  # в bootstrap contracts/backend/frontend = scope и делят order 5 → нужны решения
-        self.assertEqual(p.status, "needs_decision")
-        self.assertEqual(sorted(d["domain"] for d in p.decisions_needed), ["backend", "contracts", "frontend"])
-        self.inc(events, lane="bootstrap", scope="\n  contracts: required\n  backend: skipped\n  frontend: skipped")
-        self.assertEqual(self.roles(self.plan()), ["contracts-planner"])
-
-    # ---- visual verdict + completion ------------------------------------------------
-    def _to_qa(self) -> list[str]:
-        ev_log = self._through("intake", "requirements", "architecture", "design", "contracts", "backend", "frontend")
-        return ev_log + [ev("stage_done", "qa-planner"), ev("stage_done", "qa-generator", "a")]
-
-    SCOPE_BF = "\n  infrastructure: skipped\n  backend: required\n  frontend: required"
-
-    def test_visual_qa_reviewer_inserted_before_qa_auditor(self) -> None:
-        self.inc(self._to_qa(), scope=self.SCOPE_BF)
-        s = self.plan().steps[0]
-        self.assertEqual(s["role"], "visual-qa-reviewer")
-
-    def test_visual_reviewer_done_unblocks_qa_auditor(self) -> None:
-        self.inc(self._to_qa() + [ev("stage_done", "visual-qa-reviewer", "verdict=approved")], scope=self.SCOPE_BF)
-        self.assertEqual(self.roles(self.plan()), ["qa-auditor"])
-
-    def test_visual_waiver_unblocks_qa_auditor(self) -> None:
-        self.inc(self._to_qa() + [ev("artifact_gate_waived", "visual-verdict", "reason=po-ok")], scope=self.SCOPE_BF)
-        self.assertEqual(self.roles(self.plan()), ["qa-auditor"])
+    def test_no_visual_without_frontend(self) -> None:
+        ev_ = SPEC_PHASE + done("backend-dev") + done("qa-author") + gate("code-gate")
+        self.inc(ev_, scope=API_SCOPE)
+        self.assertEqual(self.roles(self.plan()), ["acceptance-gate"])
 
     def test_done_ready_requires_verdicts(self) -> None:
-        full = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime",
-                             "acceptance", "release")
-        self.inc(full, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped")
-        self.assertEqual(self.plan().status, "blocked")
-        self.inc(full, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped", report=True)
+        ev_ = SPEC_PHASE + done("backend-dev") + done("qa-author") + gate("code-gate") + gate("acceptance-gate")
+        self.inc(ev_, scope=API_SCOPE)
         p = self.plan()
-        self.assertEqual((p.status, nw.exit_code(p)), ("done_ready", 0))
-
-    # ---- acceptance stage (early planner + order 10 + release gate) ---------------------
-    def test_acceptance_planner_runs_early_after_requirements(self) -> None:
-        self.inc(self._through("intake", "requirements", acc_planned=False))
+        self.assertEqual(p.status, "blocked")
+        self.assertIn("verdicts.yaml", p.message)
+        self.inc(ev_, scope=API_SCOPE, verdicts=True)
         p = self.plan()
-        self.assertEqual(self.roles(p), ["architecture-planner", "acceptance-planner"])
-        early = [s for s in p.steps if s.get("early")]
-        self.assertEqual([s["role"] for s in early], ["acceptance-planner"])
-        self.assertTrue(any("stage_enter | acceptance-planner" in e for e in p.suggested_events))
+        self.assertEqual(p.status, "done_ready")
+        self.assertIn("status=done", p.suggested_events[-1])
 
-    def test_acceptance_planner_not_before_requirements_approved(self) -> None:
-        self.inc(self._through("intake", acc_planned=False))
-        self.assertEqual(self.roles(self.plan()), ["requirements-planner"])
-
-    def test_acceptance_planner_not_early_on_fast_lane(self) -> None:
-        self.inc(self._through("intake", "requirements", acc_planned=False), lane="fast")
-        self.assertEqual(self.roles(self.plan()), ["architecture-planner"])
-
-    def test_acceptance_planner_early_when_override_required_on_fast(self) -> None:
-        self.inc(self._through("intake", "requirements", acc_planned=False), lane="fast",
-                  scope="\n  acceptance: required")
-        self.assertIn("acceptance-planner", self.roles(self.plan()))
-
-    def test_acceptance_generator_after_runtime(self) -> None:
-        ev_log = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime")
-        self.inc(ev_log, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped")
+    def test_new_author_work_after_approved_gate_triggers_reaudit(self) -> None:
+        ev_ = SPEC_PHASE + done("backend-dev") + done("qa-author") + gate("code-gate") + done("backend-dev")
+        self.inc(ev_, scope=API_SCOPE)
         p = self.plan()
-        self.assertEqual((p.status, self.roles(p)), ("wave", ["acceptance-generator"]))
+        self.assertEqual(self.roles(p), ["code-gate"])
+        self.assertEqual(p.steps[0]["action"], "re-audit")
 
-    def test_release_waits_for_acceptance_auditor(self) -> None:
-        ev_log = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime")
-        ev_log += [ev("stage_done", "acceptance-generator", "artifact=acceptance-report.md"),
-                   ev("stage_done", "acceptance-auditor", "verdict=rejected")]
-        self.inc(ev_log, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped")
-        p = self.plan()
-        self.assertEqual(self.roles(p), ["acceptance-generator"])
-        self.assertEqual(p.steps[0]["action"], "remediate")
-
-    def test_acceptance_skipped_goes_to_release(self) -> None:
-        ev_log = self._through("intake", "requirements", "architecture", "design", "contracts", "qa", "runtime")
-        self.inc(ev_log, scope="\n  infrastructure: skipped\n  backend: skipped\n  frontend: skipped\n  acceptance: skipped")
-        self.assertEqual(self.roles(self.plan()), ["release-planner"])
-
-    def test_fast_lane_acceptance_needs_decision(self) -> None:
-        ev_log = self._through("intake", "requirements", "architecture", "contracts", "qa", acc_planned=False)
-        self.inc(ev_log, lane="fast", scope="\n  design: skipped\n  infrastructure: skipped\n  backend: skipped"
-                  "\n  frontend: skipped\n  runtime: skipped")
-        p = self.plan()
-        self.assertEqual(p.status, "needs_decision")
-        self.assertEqual([d["domain"] for d in p.decisions_needed], ["acceptance"])
-
+    def test_terminal_status(self) -> None:
+        self.inc([], status="done")
+        self.assertEqual(self.plan().status, "done_ready")
 
     def test_drift_warning(self) -> None:
-        self.inc(approved("intake"), stage="architecture-generator")
+        self.inc(done("spec-author"), stage="backend-dev")
         self.assertTrue(any("дрейф" in w for w in self.plan().warnings))
 
     def test_missing_state_raises(self) -> None:
         with self.assertRaises(FileNotFoundError):
             nw.compute_plan(self.root, "m/nope")
 
+    def test_bad_increment_id(self) -> None:
+        with self.assertRaises(ValueError):
+            nw.increment_dir(self.root, "nomodule")
+
     def test_cli_json_and_exit_codes(self) -> None:
         self.inc([])
-        r = subprocess.run(
-            [sys.executable, str(REPO / ".cursor/scripts/next-wave.py"), "--increment", "m/001-e1", "--root", str(self.root), "--json"],
-            capture_output=True, text=True, check=False,
-        )
+        cmd = [sys.executable, str(REPO / ".cursor/scripts/next-wave.py"), "--root", str(self.root)]
+        r = subprocess.run(cmd + ["--increment", "m/001-e1", "--json"], capture_output=True, text=True, check=False)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn('"intake-planner"', r.stdout)
-        r = subprocess.run(
-            [sys.executable, str(REPO / ".cursor/scripts/next-wave.py"), "--increment", "m/zzz", "--root", str(self.root)],
-            capture_output=True, text=True, check=False,
-        )
+        self.assertIn('"spec-author"', r.stdout)
+        r = subprocess.run(cmd + ["--increment", "m/zzz"], capture_output=True, text=True, check=False)
         self.assertEqual(r.returncode, 2)
 
 

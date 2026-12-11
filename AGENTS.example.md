@@ -42,12 +42,12 @@ Activate the matching skill from the catalog BEFORE working in its domain (Larav
 
 - Config `docs/process/config.yaml`; process `docs/process/{pipeline,rules,audit-gates,docflow}.md`.
 - Source of truth per module: `docs/modules/<module>/spec.yaml`; increments `increments/<NNN>/{brief.md,delta.yaml,verdicts.yaml}`. Code `#[Implements('ID')]`, tests `#[Covers('ID')]`; README is generated (`scripts/ci/generate-module-docs.py`).
-- Agents `.cursor/agents/<domain>-<role>.md`; model tiers `docs/process/model-routing.yaml`; next step `python3 .cursor/scripts/next-wave.py`.
+- Agents `.cursor/agents/<role>.md` (13: authors, gates, orchestrator); model tiers `docs/process/model-routing.yaml`; next step `python3 .cursor/scripts/next-wave.py`.
 - Agents/CI touch dev/stand only — never prod.
 
 ## Design concept (UI)
 
-Start `docs/platform/design-system/READ_INDEX.md`; SSOT `docs/modules/shared/ux-ui/design-concept.md`; recipes `docs/platform/design-system/recipes/`. Applies to Vue/Inertia and Filament. UI PR: cite RECIPE-ID + KIT-ID; auditors use handbook §7 + `ui-probes`. Rule `.cursor/rules/design-concept-compliance.mdc`.
+Start `docs/platform/design-system/READ_INDEX.md`; SSOT `docs/modules/shared/ux-ui/design-concept.md`; recipes `docs/platform/design-system/recipes/`. Applies to Vue/Inertia and Filament. UI PR: cite RECIPE-ID + KIT-ID; gates use handbook §7 + `ui-probes`. Rule `.cursor/rules/design-concept-compliance.mdc`.
 
 === boost rules ===
 

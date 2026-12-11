@@ -34,12 +34,9 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/testops/TESTING_STRATEGY.md",
     "docs/testops/MERGE_AND_ISOLATION.md",
     ".cursor/skills/auditor-fail-closed/SKILL.md",
-    ".cursor/skills/triad-agent-governance/SKILL.md",
-    ".cursor/skills/planner-scope-guardrails/SKILL.md",
     ".cursor/skills/git-branch-handoff-preflight/SKILL.md",
     ".cursor/skills/qa-workflow/SKILL.md",
     ".cursor/skills/skill-factory/SKILL.md",
-    ".cursor/skills/epic-recognition/SKILL.md",
     ".cursor/skills/intake-bootstrap/SKILL.md",
     ".cursor/skills/requirements-discovery-pack/SKILL.md",
     ".cursor/skills/architecture-threat-boundaries/SKILL.md",
@@ -291,7 +288,7 @@ def main() -> int:
     parser.add_argument(
         "--run-self-tests",
         action="store_true",
-        help="Also run pipeline-auditors and project-profile-lint unit tests",
+        help="Also run gate-verdict and project-profile-lint unit tests",
     )
     args = parser.parse_args()
     root = repo_root()

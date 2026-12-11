@@ -1,6 +1,6 @@
 # Rules
 
-Quality rules for triad roles. Flow: `docs/process/pipeline.md`. Lanes and gates: `docs/process/config.yaml`. Skills per role: the `skills` list in each `.cursor/agents/<domain>-<role>.md` (agents are the source of truth). Model tier: `docs/process/model-routing.md`.
+Quality rules for author and gate roles. Flow: `docs/process/pipeline.md`. Lanes and gates: `docs/process/config.yaml`. Skills per role: the `Follow:` list in each `.cursor/agents/<role>.md` (agents are the source of truth). Model tier: `docs/process/model-routing.md`.
 
 ## Verdict
 
@@ -9,7 +9,7 @@ Quality rules for triad roles. Flow: `docs/process/pipeline.md`. Lanes and gates
 | Verdict | When |
 | --- | --- |
 | `approved` | Blocking checks pass; evidence links exist |
-| `rejected` | Gaps fixable by planner/generator |
+| `rejected` | Gaps fixable by the authors |
 | `blocked` | Missing prerequisites, runtime, or unresolved product conflict |
 
 ## Generators
@@ -19,23 +19,23 @@ Quality rules for triad roles. Flow: `docs/process/pipeline.md`. Lanes and gates
 3. Handoff: output paths, commands run + outcomes, open risks.
 4. Missing prerequisites → `blocked`; execution contradiction → `failed`.
 
-## Auditors
+## Gates
 
-1. Skills: `auditor-fail-closed`, `triad-agent-governance`.
+1. Skill: `auditor-fail-closed`.
 2. Domain rules = checklists of the 3 gates (`docs/process/audit-gates.md`); verdict → `increments/<NNN>/verdicts.yaml`.
 3. No `approved` without evidence; T0 output first, then what scripts cannot catch (logic, security, REQ/AC fit).
-4. Missing runtime/UI when required → `blocked`. Unresolved conflicts → `blocked` (no auditor defaults).
-5. Auditors verify; they never implement or patch outputs.
+4. Missing runtime/UI when required → `blocked`. Unresolved conflicts → `blocked` (no gate defaults).
+5. Gates verify; they never implement or patch outputs.
 
-## Integration gate (qa-auditor)
+## Integration gate (code-gate)
 
 `blocked` when: P0 requirements lack automated tests per layer (or a PO-approved waiver); authz matrix rows lack PHPUnit coverage; QA run evidence from the Cursor environment is missing; SQL-touching integration tests lack pgsql proof; UI tests assert only status codes. On `standard`/`critical` UI work the `visual-qa-reviewer` verdict is required.
 
-## Security gate (backend / qa / architecture auditors)
+## Security gate (spec-gate architecture, code-gate backend / qa)
 
 `blocked` or `rejected` when: mutating routes lack policy/gate and negative authz tests (guest + wrong owner); destructive admin actions lack password + role checks; `composer audit` reports unmitigated high/critical advisories. Skill: `application-security-gate`.
 
-## Bruno gate (backend-auditor)
+## Bruno gate (code-gate)
 
 `rejected` when the diff adds, renames or removes an app-owned HTTP handle (`src/routes/web.php`, `api.php`, other app route files, enabled Fortify routes, Filament login/logout/dashboard) without the matching `.bru` and row in `api/bruno/README.md`. Rule: `.cursor/skills/laravel-best-practices/rules/bruno-sync.md`.
 
@@ -44,7 +44,7 @@ Quality rules for triad roles. Flow: `docs/process/pipeline.md`. Lanes and gates
 - Data-touching increments keep `data-spec.yaml` green (`validate-data-spec.py`, `docs/process/data-spec.md`).
 - Migrations pass `check-migrations.py` (expand → migrate → contract; `docs/kit/migration-safety.md`).
 
-## Infrastructure gate (infrastructure-auditor)
+## Infrastructure gate (code-gate)
 
 `blocked` or `rejected` when: `docker compose config` fails for affected profiles; required services are not Up; touched CI workflows are not green; secrets are in the diff; platform docs drift from behavior. Compose, nginx, CI and deploy scripts belong to `infrastructure`, not backend/runtime.
 

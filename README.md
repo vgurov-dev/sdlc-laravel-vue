@@ -8,12 +8,12 @@
 
 ## Что внутри
 
-```
+`
 .cursor/
-  agents/        39 агентов: триады planner / generator / auditor по доменам (вкл. acceptance) + pipeline-orchestrator
-                 + on-demand (skill-factory, visual-qa-reviewer)
+  agents/        13 агентов: 7 авторов + 3 LLM-гейта (spec / code / acceptance) + pipeline-orchestrator
+                 + visual-qa-reviewer, skill-factory (on-demand)
   rules/         11 правил Cursor (.mdc): docker compose, deploy-local-first, shell-scripts-durable, ...
-  skills/        57 навыков (SKILL.md): Laravel/Vue delivery, QA, security, design/UI probes, acceptance, data spec, infra, CI
+  skills/        52 навыков (SKILL.md): Laravel/Vue delivery, QA, security, design/UI probes, acceptance, data spec, infra, CI
   scripts/       ensure-docker.sh, install.sh, start.sh, prepare-env.sh  (окружение Cursor / Cloud Agent)
                  next-wave.py  (детерминированный расчёт следующей волны конвейера)
   hooks.json     хуки Cursor (работают и в cloud agents): якорь роли, guard'ы, stop-check
@@ -44,7 +44,7 @@ templates/laravel-app/   phpstan.neon, phpstan-baseline.neon, pint.json, phpunit
 project-profile.example.yaml   профиль проекта (Layer 2) — копируется в project-profile.yaml
 AGENTS.example.md              шаблон AGENTS.md (Laravel Boost + Skills Activation + docker compose)
 .pre-commit-config.example.yaml
-```
+`
 
 ---
 
@@ -52,13 +52,12 @@ AGENTS.example.md              шаблон AGENTS.md (Laravel Boost + Skills Ac
 
 ### 1. Конвейер агентов (Cursor)
 
-Каждая фича — **инкремент** модуля `docs/modules/<module>/increments/<NNN>/` (`docs/process/docflow.md`); состояние конвейера — `increments/<NNN>/pipeline/` (id инкремента `<module>/<NNN>`). Стадии (домены) задаются в `docs/process/config.yaml`:
+Каждая фича — **инкремент** модуля `docs/modules/<module>/increments/<NNN>/` (`docs/process/docflow.md`); состояние конвейера — `increments/<NNN>/pipeline/` (id инкремента `<module>/<NNN>`). Стадии задаются в `docs/process/config.yaml` → `stages`:
 
-`intake → requirements → architecture → design → contracts → backend / frontend → qa → runtime → acceptance → release`, плюс `infrastructure` (порядок 6). `acceptance-planner` стартует рано — сразу после одобрения requirements.
+`spec-author → architect → design-author → spec-gate → infra-author → backend-dev ∥ frontend-dev → qa-author → code-gate → (visual-qa-reviewer) → acceptance-gate`. Релиз — скрипт `validate-verdicts.py --release-ready`, не агент.
 
-- На каждую стадию — **триада** агентов `.cursor/agents/<domain>-<role>.md`:
-  **planner** (секция в `brief.md`) → **generator** (реализация/артефакты) → **auditor** (чек-лист одного из 3 гейтов → `verdicts.yaml`).
-- **`pipeline-orchestrator`** ведёт состояние инкремента (`pipeline/state.yaml`, `events.log`), выбирает **lane** (`fast` / `standard` / `critical` / `bootstrap`) и запускает стадии по очереди. Auditor работает fail-closed (`skills/auditor-fail-closed`): нет доказательств — нет `approved`.
+- **Автор** (`.cursor/agents/<role>.md`) за один проход пишет секцию `brief.md` и артефакт/код; **гейт** (`spec-gate` / `code-gate` / `acceptance-gate`) независимо прогоняет чек-листы своих доменов и пишет `verdicts.yaml`.
+- **`pipeline-orchestrator`** ведёт состояние инкремента (`pipeline/state.yaml`, `events.log`), выбирает **lane** (`fast` / `standard` / `critical` / `bootstrap`) и запускает стадии по очереди. Гейт работает fail-closed (`skills/auditor-fail-closed`): нет доказательств — нет `approved`.
 - **Rules** (`.cursor/rules`) — всегда-включённые/по глобам ограничения: запуск PHP/Node только через `docker compose`, deploy-local-first, долговечные shell-скрипты, коммиты документов только после согласования и т.д.
 - **Skills** (`.cursor/skills`) — детальные чек-листы стадий (backend/frontend delivery, QA-gates, security, design-consistency, infra/compose/CI, vps-*). Агенты подключают их по списку `skills` в своём `.cursor/agents/<role>.md`.
 - Документы модуля и инкремента — по шаблонам `docs/templates/module/`; evidence — CI artifacts, не файлы в репо.
@@ -87,11 +86,11 @@ CI проверяет то, что агенты обязаны были сдел
 
 ### 3. Сквозная связка
 
-```
-ТЗ/запрос → Cursor: orchestrator → triad по стадиям → docs/modules/<module>/increments/<NNN>/
+`
+ТЗ/запрос → Cursor: orchestrator → авторы и гейты по стадиям → docs/modules/<module>/increments/<NNN>/
          → PR в <integration-branch> → CI: качество кода + валидаторы процесса
          → pr-report-comments: отчёт закрытия → ревью человека (PO eye) → merge
-```
+`
 
 Handoff разработчику после merge traceability: `docs/process/pipeline.md`.
 
@@ -100,11 +99,11 @@ Handoff разработчику после merge traceability: `docs/process/pi
 ## Как подключить к новому Laravel+Vue репозиторию
 
 1. **Скопируйте** в корень репозитория:
-   ```bash
+   `bash
    cp -r .cursor .github docs scripts templates /path/to/repo/
    cp project-profile.example.yaml /path/to/repo/project-profile.yaml
    cp .pre-commit-config.example.yaml /path/to/repo/.pre-commit-config.yaml   # опционально
-   ```
+   `
    (`README.md` кита не копируйте. Если у вас уже есть `docs/` или `scripts/` — сливайте.)
 2. **`project-profile.yaml`** — заполните `project`, `stack` (в т.ч. `app_dir`), `compose.*` (имена сервисов/контейнеров), `ci.blocking_jobs`, `qa.*`; `remote.model: none`, если нет стендов. Схема: `docs/process/project-profile-schema.md`; проверка: `python3 scripts/ci/project-profile-lint.py`.
 3. **`AGENTS.md`** — выполните `php artisan boost:install` и добавьте секции Docker Compose / Skills Activation из `AGENTS.example.md` (подставьте `<app-container>`, `<node-container>`).
@@ -117,14 +116,14 @@ Handoff разработчику после merge traceability: `docs/process/pi
 
 ### Ожидаемый layout
 
-```
+`
 <repo>/
   src/                      # Laravel + Vue/Inertia (composer.json, package.json, vite.config.*, tests/)
   docker-compose.yml        # сервисы app, node, nginx, db ... (имена — в project-profile.yaml)
   project-profile.yaml
   docs/modules/<module>/    # SSOT модуля + increments/<NNN>/
   tests/smoke/<module>/      # Playwright smoke (если используются)
-```
+`
 
 Раздельный backend/frontend: `working_directory: backend` / `frontend` (пример закомментирован в `ci.yml`), `stack.app_dir` в профиле и `APP_DIR` в скриптах — согласовать.
 
@@ -160,7 +159,7 @@ Handoff разработчику после merge traceability: `docs/process/pi
 
 ## Что обобщено, а что скопировано как есть
 
-**Скопировано как есть (Layer 1 — ядро):** структура триад и orchestrator; `docs/process/*` (кроме проектных примеров); валидаторы `scripts/ci/*.py` и их тесты; общие навыки (`auditor-fail-closed`, `triad-agent-governance`, `planner-scope-guardrails`, `laravel-best-practices`, `vue-*`, `tailwindcss-development`, `fortify-development`, `qa-*`, `contracts-quality-gate` и др.); правила `docs-commit-after-agreement`, `frontend-cache-clear`, `tailwind-canonical-classes`; `mcp.json`.
+**Скопировано как есть (Layer 1 — ядро):** ростер агентов (авторы, гейты, orchestrator); `docs/process/*` (кроме проектных примеров); валидаторы `scripts/ci/*.py` и их тесты; общие навыки (`auditor-fail-closed`, `laravel-best-practices`, `vue-*`, `tailwindcss-development`, `fortify-development`, `qa-*`, `contracts-quality-gate` и др.); правила `docs-commit-after-agreement`, `frontend-cache-clear`, `tailwind-canonical-classes`; `mcp.json`.
 
 **Обобщено (Layer 2 — параметризовано через `project-profile.yaml`):** имена compose-сервисов/контейнеров, `APP_DIR`, интеграционная ветка, remote/VPS-параметры, QA-пути; `ensure-docker.sh`/`install.sh`/`start.sh`/`prepare-env.sh` (минимальный `.env`-шаблон без реальных значений); `reusable-*.yml` (входы вместо хардкода); `ci.yml` (пример-вызов, guarded-job'ы); `pr-report-comments.yml`; pre-commit обёртки; навыки qa/infra/vps/design/frontend (проектные термины заменены плейсхолдерами); `AGENTS.example.md`; правило поиска `search-index-full-rebuild.mdc` (общая версия вместо правила под конкретный движок).
 
@@ -184,14 +183,14 @@ Upstream stack-agnostic фреймворк (v0.6.0): абстрактные «co
 
 | Что | Где |
 | --- | --- |
-| 8 абстрактных policy-скиллов: `epic-recognition`, `intake-bootstrap`, `requirements-discovery-pack`, `architecture-threat-boundaries`, `architecture-nfr-profile`, `implementation-contract-safety`, `change-integration`, `platform-security-baseline` (с секцией «Laravel + Vue mapping») | `.cursor/skills/`, подключены в `rules.md`, агентов и `AGENTS.example.md` |
+| 8 абстрактных policy-скиллов: `intake-bootstrap`, `requirements-discovery-pack`, `architecture-threat-boundaries`, `architecture-nfr-profile`, `implementation-contract-safety`, `change-integration`, `platform-security-baseline` (с секцией «Laravel + Vue mapping») | `.cursor/skills/`, подключены в `rules.md`, агентов и `AGENTS.example.md` |
 | Doc-flow (в v2 — модуль + инкременты) | `docs/process/docflow.md` |
 | JSON Schemas вердиктов гейтов и data-spec | `docs/process/schemas/` |
 | TestOps-шаблоны (strategy, merge/isolation, smoke-spec) | `docs/testops/` |
 | Discovery pack → `spec.yaml` модуля | `docs/templates/module/spec.yaml` |
 | Проверка целостности `.cursor`: имена/описания skills и agents, все ссылки `.cursor/skills/<x>` существуют | `scripts/ci/validate-process-kit.py` (job `process-kit`) |
 
-**Слито в существующие скиллы:** `auditor-fail-closed` (acceptance + failure protocol), `qa-automated-tests`, `qa-nfr-checks`, `qa-e2e-smoke`, `qa-workflow` (production-parity: БД как в проде, `uiState=error`, QA run evidence), `release-risk-closure` (immutable risk + отдельное решение владельца), `triad-agent-governance` (приоритет core-политики над проектными скиллами). У the upstream framework более абстрактные версии `contracts-quality-gate`, `planner-scope-guardrails`, `runtime-evidence-pack`, `ux-heuristic-audit`, `visual-qa-gate`, `mockup-element-sverka` (в Stage 1 слит в `design-audit`), `requirements-management`, `pipeline-architecture-governance`, `architecture-decision-engine`, `pre-commit-quality-gates`, `ui-*` — в ките оставлены более подробные Laravel/Vue-версии (по размеру и содержанию они богаче; новых политик в абстрактных версиях не найдено сверх уже слитого).
+**Слито в существующие скиллы:** `auditor-fail-closed` (acceptance + failure protocol), `qa-automated-tests`, `qa-nfr-checks`, `qa-e2e-smoke`, `qa-workflow` (production-parity: БД как в проде, `uiState=error`, QA run evidence), `release-risk-closure` (immutable risk + отдельное решение владельца), (приоритет core-политики над проектными скиллами). У the upstream framework более абстрактные версии `contracts-quality-gate`, `runtime-evidence-pack`, `ux-heuristic-audit`, `visual-qa-gate`, `mockup-element-sverka` (в Stage 1 слит в `design-audit`), `requirements-management`, `pipeline-architecture-governance`, `architecture-decision-engine`, `pre-commit-quality-gates`, `ui-*` — в ките оставлены более подробные Laravel/Vue-версии (по размеру и содержанию они богаче; новых политик в абстрактных версиях не найдено сверх уже слитого).
 
 **Намеренно не перенесено:** `automation/` (upstream CLI) (CLI на 2500 строк: init/generate/sync/check) и `skillfactory/` — это инструментарий другой архитектуры (вендоринг + генерация скиллов + adapters), дублирует валидаторы кита; `adapters/` (Claude/Opencode); `schemas/` `state/event/manifest/lock/installation-state/project-profile` (привязаны к CLI и модели client/deployment-инстансов); `modules/traceability` (упрощённая матрица — в ките более полная реализация (`generate-module-docs.py` по атрибутам `#[Implements]`/`#[Covers]`)); `UPGRADE.md` и миграционные заметки (специфика миграции). Доменная модель the upstream framework (`client`/`deployment`/`workflow`/`final_audit` как волны и instance-state) в `config.yaml` кита **не** вносилась — это потребовало бы переписать валидаторы; идеи доступны как опциональные модули.
 

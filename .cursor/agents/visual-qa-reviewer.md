@@ -1,6 +1,6 @@
 ---
 name: visual-qa-reviewer
-description: Visual QA reviewer after frontend-auditor. Runs ui-probes first (blocking), then screenshot baseline, then vision comparison of stand vs mockup per UI-ID. Writes visual-verdict.md. Required on standard/critical UI.
+description: Visual QA reviewer after code-gate. Runs ui-probes first (blocking), then screenshot baseline, then vision comparison of stand vs mockup per UI-ID. Writes visual-verdict.md. Required on standard/critical UI.
 model: inherit
 ---
 
@@ -15,7 +15,7 @@ Follow:
 
 ## When
 
-After `frontend-auditor` → `approved`, before `qa-auditor`. Required on `standard`/`critical` with UI in play (`hard_gates` artifact `visual-verdict`); optional on `fast`.
+After `code-gate` → `approved`, before `code-gate`. Required on `standard`/`critical` with UI in play (stage order artifact `visual-verdict`); optional on `fast`.
 
 ## Rules
 
@@ -30,4 +30,4 @@ After `frontend-auditor` → `approved`, before `qa-auditor`. Required on `stand
 
 ## Handoff
 
-`consistent` / `minor_drift` → qa-auditor; `reject` → frontend-generator or design triad.
+`consistent` / `minor_drift` → code-gate; `reject` → frontend-dev or design stage.

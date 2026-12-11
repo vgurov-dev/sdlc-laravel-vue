@@ -1,6 +1,6 @@
 ---
 name: runtime-evidence-pack
-description: Runtime triad skill for evidence-based compose and integration verification, including backend/frontend runtime checks and DB-impact safety validation.
+description: Runtime skill for evidence-based compose and integration verification, including backend/frontend runtime checks and DB-impact safety validation.
 ---
 
 # Runtime Evidence Pack
@@ -11,9 +11,9 @@ Activate for runtime domain execution and whenever compose/runtime integration r
 
 ## Target roles
 
-- `runtime-planner`
-- `runtime-generator`
-- `runtime-auditor`
+- `qa-author`
+- `qa-author`
+- `acceptance-gate`
 
 ## Workflow
 
@@ -44,7 +44,7 @@ Activate for runtime domain execution and whenever compose/runtime integration r
 
 - Compose health evidence exists.
 - Backend/frontend integration checks are documented.
-- Runtime auditor can reproduce verdict from evidence.
+- `acceptance-gate` can reproduce verdict from evidence.
 
 ## Borderline Cases
 
@@ -67,7 +67,7 @@ Activate for runtime domain execution and whenever compose/runtime integration r
 
 ### Пример: блок «команды и результат»
 
-```markdown
+`markdown
 ## Evidence: compose health
 - Команда: `docker compose ps` (из корня репозитория)
 - Ожидание: сервисы `app`, `db` — State `running` / `healthy` если healthcheck задан.
@@ -76,24 +76,24 @@ Activate for runtime domain execution and whenever compose/runtime integration r
 ## Evidence: приложение отвечает
 - Команда: `docker compose exec app php artisan about`
 - Факт: Laravel 13.x, environment local — ok.
-```
+`
 
 ### Пример: DB-impact (если менялись миграции)
 
-```markdown
+`markdown
 ## DB safety
 - Миграции: `2026_04_14_000001_create_exports_table.php`
 - Проверка: `docker compose exec app php artisan migrate:status` — Ran
 - Откат: `down()` удаляет только `exports`; нет destructive drop на существующих таблицах.
-```
+`
 
 ### Пример: слабые зоны и рекомендации к prod (для аудита)
 
-```markdown
+`markdown
 ## Weaknesses / ops notes
 - Локально Redis single-node — в prod нужен persistence/AOF или managed Redis.
 - `APP_DEBUG=true` в `.env` — **запрещено** в prod; в CI проверить `APP_DEBUG=false`.
-```
+`
 
 ### Пример: когда ставить `blocked`
 

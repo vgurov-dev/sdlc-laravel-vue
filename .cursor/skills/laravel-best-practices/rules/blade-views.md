@@ -4,11 +4,11 @@
 
 Hardcoding classes prevents consumers from adding their own. `merge()` combines class attributes cleanly.
 
-```blade
+`blade
 <div {{ $attributes->merge(['class' => 'alert alert-'.$type]) }}>
     {{ $message }}
 </div>
-```
+`
 
 ## Use `@pushOnce` for Per-Component Scripts
 
@@ -26,10 +26,10 @@ If every controller rendering a sidebar must pass `$categories`, that's duplicat
 
 A single view can return either the full page or just a fragment, keeping routing clean.
 
-```php
+`php
 return view('dashboard', compact('users'))
     ->fragmentIf($request->hasHeader('HX-Request'), 'user-list');
-```
+`
 
 ## Use `@aware` for Deeply Nested Component Props
 

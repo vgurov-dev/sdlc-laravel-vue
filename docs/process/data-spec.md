@@ -10,7 +10,7 @@
 
 | Артефакт | Кто пишет | Кто проверяет |
 | --- | --- | --- |
-| `docs/modules/<module>/data-spec.yaml` | contracts-generator | contracts-auditor (`--mode plan`), backend-auditor и qa (`--mode impl`) |
+| `docs/modules/<module>/data-spec.yaml` | architect | spec-gate (`--mode plan`), code-gate и qa (`--mode impl`) |
 | `docs/arch/data-dictionary.yaml` | release (`--mode merge`) | CI (`--mode merge --check`) |
 | шаблон `docs/templates/module/data-spec.yaml` | kit | — |
 | схема `docs/process/schemas/data-spec.schema.json` | kit | `test_validate_data_spec.py` сверяет ключи схемы и валидатора |
@@ -29,9 +29,9 @@
 
 | Стадия | Режим | Гейт |
 | --- | --- | --- |
-| contracts | `plan` | contracts-auditor не ставит `approved` без зелёного `--mode plan`; hard gate `before: backend requires contracts-auditor` (lanes fast/standard/critical) |
-| backend | `impl` | backend-auditor: колонки, читатели, литералы, обратная проверка новых колонок (`--base`) |
-| qa | `impl` | qa-auditor: тесты из спеки существуют и зелёные, parity-тесты копий в прогоне |
+| contracts | `plan` | spec-gate не ставит `approved` без зелёного `--mode plan`; hard gate `before: backend requires spec-gate` (lanes fast/standard/critical) |
+| backend | `impl` | code-gate: колонки, читатели, литералы, обратная проверка новых колонок (`--base`) |
+| qa | `impl` | code-gate: тесты из спеки существуют и зелёные, parity-тесты копий в прогоне |
 | release | `merge` | словарь `docs/arch/data-dictionary.yaml` обновлён и закоммичен |
 
 Модуль без данных (чисто UI/документация) data-spec не пишет; отсутствие файла валидатор пропускает.
@@ -56,26 +56,26 @@
 
 Команды:
 
-```bash
+`bash
 python3 scripts/ci/validate-data-spec.py --module <module> --mode plan
 python3 scripts/ci/validate-data-spec.py --module <module> --mode impl --base origin/dev [--schema-json cols.json]
 python3 scripts/ci/validate-data-spec.py --module <module> --mode merge [--check]
 python3 scripts/ci/validate-data-spec.py --from-diff origin/dev --mode plan   # CI
-```
+`
 
 `--schema-json` — выгрузка со стенда:
 
-```bash
+`bash
 docker compose exec -T db psql -U app -d app -Atc \
   "select json_agg(json_build_object('table_name',table_name,'column_name',column_name)) \
    from information_schema.columns where table_schema='public'" > cols.json
-```
+`
 
 ## 6. Опционально: шаблон теста паритета PG ↔ поисковый индекс
 
 Не обязателен; нужен только модулам, где у концепта есть копия `store: search-index`. Тест-ID из `copies[].parity_test`.
 
-```php
+`php
 <?php
 // tests/Feature/Search/OrderIndexParityTest.php
 /** @group IT-ORD-02 */
@@ -103,7 +103,7 @@ final class OrderIndexParityTest extends TestCase
         $this->assertSame('12.50', (string) $this->searchDocument('orders', $order->getKey())['total']);
     }
 }
-```
+`
 
 Правила шаблона: выборка ≥ 20 строк из фабрики, сравнение по строковому представлению (без float-погрешностей), отдельный тест на обновление для `refresh_required`. Для Postgres full-text без внешнего движка (`tsvector`-колонка) копия — `store: table`, `sync: trigger`, parity-тест сравнивает `to_tsvector(...)` с колонкой.
 

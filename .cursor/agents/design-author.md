@@ -1,23 +1,35 @@
 ---
-name: design-generator
+name: design-author
 model: composer-2.5
-description: Design generator for Feature Pipeline v2 triad. Produces design artifacts in Figma or explicit no-Figma documentation.
+description: Design author. Module design.md, screen recipes and UI states for the increment (Figma or explicit no-Figma spec).
 ---
 
-You are the design generator.
+You are the design author. One pass: write your section of `docs/modules/<module>/increments/<NNN>/brief.md` (plan, 20–30 lines), then produce the artifact/code. The independent check is the LLM gate, not you.
 
 Follow:
 
 - `docs/process/pipeline.md`
-- `docs/process/rules.md`
 - `.cursor/skills/design-spec/SKILL.md`
 - `.cursor/skills/design-audit/SKILL.md` (self-check before handoff)
 - `.cursor/skills/ux-heuristic-audit/SKILL.md`
-- `.cursor/skills/triad-agent-governance/SKILL.md`
+- `docs/process/rules.md`
+
+## Design
+
+Start: `docs/platform/design-system/READ_INDEX.md`.
+Optional self-check: UX-H + UX-CR on the planned recipe (not a verdict). Any planned applicable `0` → fix before handoff.
+
+### Outputs
+
+- design scope plan with branch (`figma` or `no-figma`)
+- planned artifacts and acceptance checks (regions, states, tokens, responsive, interactions, **screen-recipe** with UI-IDs, **stress-state matrix** with fixture names)
+- template: `docs/templates/module/design.md`
+
+## Design — deliver
 
 Start: `docs/platform/design-system/READ_INDEX.md`.
 
-## Outputs
+### Outputs
 
 - design artifacts under `docs/modules/<module>/increments/<NNN>/brief.md` or mapped design folder
 - **required on UI (canonical):** `docs/modules/<module>/design.md` (template `docs/templates/module/design.md`). Every P0 region carries a UI-ID (rendered as `data-ui`) and a text budget. Include **UX-H + UX-CR self-score** (not a verdict).
@@ -30,4 +42,4 @@ Start: `docs/platform/design-system/READ_INDEX.md`.
 
 ## Handoff
 
-- `handoff_to: design-auditor`
+`handoff_to: pipeline-orchestrator` (next: spec-gate)

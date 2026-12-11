@@ -12,20 +12,20 @@ Event discovery scans the filesystem per-request in dev. Cache it in production:
 
 Without it, a queued listener may process before the DB transaction commits, reading data that doesn't exist yet.
 
-```php
+`php
 class OrderShipped implements ShouldDispatchAfterCommit {}
-```
+`
 
 ## Always Queue Notifications
 
 Notifications often hit external APIs (email, SMS, Slack). Without `ShouldQueue`, they block the HTTP response.
 
-```php
+`php
 class InvoicePaid extends Notification implements ShouldQueue
 {
     use Queueable;
 }
-```
+`
 
 ## Use `afterCommit()` on Notifications in Transactions
 
@@ -39,9 +39,9 @@ Mail and database notifications have different priorities. Use `viaQueues()` to 
 
 Avoid creating dummy models to send notifications to arbitrary addresses.
 
-```php
+`php
 Notification::route('mail', 'admin@example.com')->notify(new SystemAlert());
-```
+`
 
 ## Implement `HasLocalePreference` on Notifiable Models
 

@@ -1,6 +1,6 @@
 ---
 name: application-security-gate
-description: Application security gate for Laravel backend and QA. Maps OWASP Top 10:2025 to the project stack (Laravel 13, Fortify, Inertia, policies). Mandates authorization negative tests, input validation, supply-chain checks, and auditor evidence.
+description: Application security gate for Laravel backend and QA. Maps OWASP Top 10:2025 to the project stack (Laravel 13, Fortify, Inertia, policies). Mandates authorization negative tests, input validation, supply-chain checks, and gate evidence.
 ---
 
 # Application Security Gate
@@ -15,7 +15,7 @@ Activate for **any** backend or QA work that touches:
 - User-owned or tenant-scoped data (profile, imports, user documents)
 - Dependency changes (`composer.json`, `package.json`)
 
-**Target roles:** `backend-generator`, `backend-auditor`, `qa-generator`, `qa-auditor`.
+**Target roles:** `backend-dev`, `code-gate`, `qa-author`, `code-gate`.
 
 **Profile:** read `project-profile.yaml` — `stack.backend` (`none` → Laravel-specific rows n/a), `ci.blocking_jobs`, `ci.primary_workflow`. Missing profile → **blocked**.
 
@@ -25,9 +25,9 @@ Cross-reference: `.cursor/skills/laravel-best-practices/rules/security.md`, `qa-
 
 ## OWASP Top 10:2025 → project checklist
 
-Use this table in implementation, QA plans, and auditor notes. Every **mutating** endpoint must have a row in the **authz matrix** (see QA template).
+Use this table in implementation, QA plans, and gate notes. Every **mutating** endpoint must have a row in the **authz matrix** (see QA template).
 
-| OWASP 2025 | Laravel / stack focus | Generator must | Auditor must verify |
+| OWASP 2025 | Laravel / stack focus | Generator must | Gate must verify |
 | --- | --- | --- | --- |
 | **A01 Broken Access Control** | Policies, `Gate::authorize`, route middleware, IDOR on `{importJob}`, `{document}`, profile routes | Authorize in Form Request or controller; scope queries to owner; never trust client-sent `user_id` | Negative tests: guest + wrong user → 403/404; no data leak in error payloads |
 | **A02 Security Misconfiguration** | `APP_DEBUG`, CORS, `.env` exposure, default credentials, verbose errors in prod | Use env-driven config; no secrets in repo; `config:cache` safe defaults documented | No debug leakage in test responses; Filament/admin routes gated if present |
@@ -42,7 +42,7 @@ Use this table in implementation, QA plans, and auditor notes. Every **mutating*
 
 ---
 
-## Backend generator — must
+## `backend-dev` — must
 
 1. **Authorize every mutating action** — policy or gate in Form Request `authorize()` or controller before side effects.
 2. **Mass assignment** — explicit `$fillable` / `$guarded`; never `$guarded = []` on user-facing models.
@@ -64,7 +64,7 @@ Use this table in implementation, QA plans, and auditor notes. Every **mutating*
 
 ---
 
-## QA generator — must
+## `qa-author` — must
 
 1. Activate `qa-automated-tests` alongside this skill.
 2. For **each mutating route** in the feature, add tests:
@@ -82,7 +82,7 @@ Use this table in implementation, QA plans, and auditor notes. Every **mutating*
 
 ---
 
-## Backend auditor — must
+## `code-gate` — must
 
 Fail closed (`auditor-fail-closed`). Verdict `blocked` when:
 
@@ -104,7 +104,7 @@ Fail closed (`auditor-fail-closed`). Verdict `blocked` when:
 
 ---
 
-## QA auditor — must
+## `code-gate` — must
 
 - Reject (`rejected`) if authz matrix rows lack corresponding automated tests.
 - `blocked` if only happy-path tests exist for mutating APIs.
@@ -134,13 +134,13 @@ Local (Docker): `docker compose exec <compose.app_service> composer audit`, `doc
 - Authz test class paths
 - `composer audit` outcome (if deps changed)
 
-**Auditor** `verdicts.yaml` must include SEC-* table and OWASP rows with `pass` / `fail` / `n/a`.
+**Gate** `verdicts.yaml` must include SEC-* table and OWASP rows with `pass` / `fail` / `n/a`.
 
 ---
 
 ## Filament / PHP admin hardening (mandatory on admin waves)
 
-Use when the wave touches Filament panels, staff login, admin URL, or public site return-into-admin. **No exploit PoC, no payload recipes.** Invented `POST /admin/login` API-collection rows → `rejected` (backend-auditor).
+Use when the wave touches Filament panels, staff login, admin URL, or public site return-into-admin. **No exploit PoC, no payload recipes.** Invented `POST /admin/login` API-collection rows → `rejected` (code-gate).
 
 | ID | Check | Pass | Fail |
 | --- | --- | --- | --- |
@@ -149,7 +149,7 @@ Use when the wave touches Filament panels, staff login, admin URL, or public sit
 | FIL-03 | Throttle UX | Brute-force limit must become **HTTP 429 + Retry-After**, not only a Filament Notification. Unified failure copy (no email oracle). | 6th attempt still 200 + toast |
 | FIL-04 | Prefix leak | Custom panel path is **not** an Inertia shared prop, Ziggy public site route, or CMS HTML. Public site `isSafeAppPath` blocks `/admin`, `/livewire`, `/filament`, **and** the live prefix. Nested-prefix PHPUnit sets `ADMIN_ROUTE_PREFIX` **before** `TestCase::setUp()`. | Prefix in Home `data-page`; `Config::set` after boot used as the only nested-path test |
 | FIL-05 | Headers | Panel stack **and** nginx `docker/nginx/snippets/security-headers.conf`: `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, CSP. HTTPS configs include HSTS. `fastcgi_hide_header X-Powered-By`. HSTS must **not** be on HTTP (`default.conf` / `test.conf`). | Claiming CSP done from Filament middleware only; HSTS on HTTP test profile |
-| FIL-06 | Residual (document, do not “fix” with a fake hide) | `/livewire/update` is global; password-reset mail contains the panel path; Referer from an admin tab can leak the path; obscurity ≠ auth. | Auditor claims the URL is undiscoverable after prefix change |
+| FIL-06 | Residual (document, do not “fix” with a fake hide) | `/livewire/update` is global; password-reset mail contains the panel path; Referer from an admin tab can leak the path; obscurity ≠ auth. | Gate claims the URL is undiscoverable after prefix change |
 
 Common PHP/Filament admin mistakes to hunt (read-only): mass-assignment on staff models, SQL console kill-switch fail-open, debug/toolbar on prod, session `http_only`/`same_site`/`secure` env, Livewire rate-limit keyed only by IP (shared NAT).
 

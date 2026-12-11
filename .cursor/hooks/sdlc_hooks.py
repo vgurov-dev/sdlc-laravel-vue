@@ -281,7 +281,7 @@ def h_subagent_start(p: dict, cfg: dict) -> dict:
     return {"permission": "allow"}
 
 
-AUDITOR_RE = re.compile(r"\b([a-z][a-z0-9]+)-auditor\b")
+GATE_RE = re.compile(r"\b(spec|code|acceptance)-gate\b")
 
 
 def run_verdicts_validator(verdicts: Path) -> list[str]:
@@ -312,12 +312,10 @@ def h_subagent_stop(p: dict, cfg: dict) -> dict:
     mode = cfg["subagent"].get("audit_check", "followup")
     if mode == "off" or p.get("status") != "completed":
         return {}
-    m = AUDITOR_RE.search(p.get("task") or "")
+    m = GATE_RE.search(p.get("task") or "")
     if not m:
         return {}
-    stage = m.group(1)
-    if stage in ("visual",):
-        return {}
+    stage = m.group(0)
     files = [rel(f) for f in p.get("modified_files") or []]
     verdicts = [f for f in files if f.endswith("/verdicts.yaml") and INC_PATH_RE.search(f)]
     problems: list[str] = []
@@ -328,7 +326,7 @@ def h_subagent_stop(p: dict, cfg: dict) -> dict:
         problems = run_verdicts_validator(ROOT / verdicts[0])
     if not problems:
         return {}
-    msg = (f"SDLC fail-closed: вердикт `{stage}-auditor` не принят — " + "; ".join(problems)
+    msg = (f"SDLC fail-closed: вердикт `{stage}` не принят — " + "; ".join(problems)
            + ". Доработай запись в verdicts.yaml (findings с where/what/fix, inputs, checklists) "
              "или верни verdict=blocked. Нет доказательств — нет approved.")
     log("subagentStop", mode, msg)

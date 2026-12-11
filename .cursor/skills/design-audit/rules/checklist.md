@@ -1,4 +1,4 @@
-# Design consistency checklist (design-auditor)
+# Design consistency checklist (spec-gate)
 
 Use with `.cursor/skills/design-audit/SKILL.md`. Compare against **screen-recipe rows** + `docs/platform/design-system/`, not only spec.yaml prose.
 

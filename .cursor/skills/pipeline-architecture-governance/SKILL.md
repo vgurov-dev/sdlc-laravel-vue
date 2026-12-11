@@ -39,12 +39,12 @@ Read before action:
    - `input_complete=true|false`
    - `output_complete=true|false`
 7. If any false, set `blocked` and write `handoff_rejected`.
-8. Respect `hard_gates` and lane `required`/`optional` from `config.yaml` (auditor verdicts are mandatory on all lanes).
-9. **UI scope on fast lane:** if PR/epic touches `src/resources/js/**` or traceability UI P0 rows, set `scope_overrides.design: required` and run design triad before contracts/frontend.
-10. **Optional roles:** never treat `skill-factory` as a wave. Dispatch `visual-qa-reviewer` after frontend-auditor on UI; **required** on `standard`/`critical`.
+8. Respect stage order and lane `required`/`optional` from `config.yaml` (gate verdicts are mandatory on all lanes).
+9. **UI scope on fast lane:** if PR/epic touches `src/resources/js/**` or traceability UI P0 rows, set `scope_overrides.design: required` and run design stage before contracts/frontend.
+10. **Optional roles:** never treat `skill-factory` as a wave. Dispatch `visual-qa-reviewer` after code-gate on UI; **required** on `standard`/`critical`.
 11. On completion, ensure `verdicts.yaml` (release) and set `done` only after **PO eye** (user-visible admin/public UI) and with no open blockers from that review. Do not close GitHub issues without explicit PO yes.
 12. **GitHub queue:** work issues labeled `orchestrator` in **chunks**. Daily report on orchestrator-labeled **feature PRs** only. In Progress = comment on the issue (no Status field).
-13. **QA reporting:** triad reports to orchestrator. PO-found defects → QA then Dev. Waivers (frontend skip / Filament skip / SM-not-blocking) need explicit PO ok to leave increment DoD.
+13. **QA reporting:** authors report to orchestrator. PO-found defects → QA then Dev. Waivers (frontend skip / Filament skip / SM-not-blocking) need explicit PO ok to leave increment DoD.
 
 ## Handoff Validation Rules
 
@@ -74,7 +74,7 @@ Write explicit `lane_escalated` event with reason.
 ## Anti-Patterns (Do Not)
 
 - Do not progress stages without state/event update.
-- Do not skip `hard_gates` on any lane (including `fast`).
+- Do not skip stage order on any lane (including `fast`).
 - Do not rely on chat-only status.
 - Do not treat downstream artifacts as optional if pipeline marks them required for the active lane.
 - Do not dump the whole GitHub `orchestrator` queue in one wave.

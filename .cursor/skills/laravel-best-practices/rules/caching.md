@@ -5,18 +5,18 @@
 Atomic pattern prevents race conditions and removes boilerplate.
 
 Incorrect:
-```php
+`php
 $val = Cache::get('stats');
 if (! $val) {
     $val = $this->computeStats();
     Cache::put('stats', $val, 60);
 }
-```
+`
 
 Correct:
-```php
+`php
 $val = Cache::remember('stats', 60, fn () => $this->computeStats());
-```
+`
 
 ## Use `Cache::flexible()` for Stale-While-Revalidate
 
@@ -36,9 +36,9 @@ If the same cache key is read multiple times per request (e.g., a service called
 
 Without tags, invalidating a group of entries requires tracking every key. Tags let you flush atomically. Only works with `redis`, `memcached`, `dynamodb` — not `file` or `database`.
 
-```php
+`php
 Cache::tags(['user-1'])->flush();
-```
+`
 
 ## Use `Cache::add()` for Atomic Conditional Writes
 
@@ -52,12 +52,12 @@ Correct: `Cache::add('lock', true, 10);`
 
 `once()` memoizes a function's return value for the lifetime of the object (or request for closures). Unlike `Cache::memo()`, it doesn't hit the cache store at all — pure in-memory.
 
-```php
+`php
 public function roles(): Collection
 {
     return once(fn () => $this->loadRoles());
 }
-```
+`
 
 Multiple calls return the cached result without re-executing. Use `once()` for expensive computations called multiple times per request. Use `Cache::memo()` when you also want cross-request caching.
 
@@ -65,6 +65,6 @@ Multiple calls return the cached result without re-executing. Use `once()` for e
 
 If Redis goes down, the app falls back to a secondary store automatically.
 
-```php
+`php
 'failover' => ['driver' => 'failover', 'stores' => ['redis', 'database']],
-```
+`

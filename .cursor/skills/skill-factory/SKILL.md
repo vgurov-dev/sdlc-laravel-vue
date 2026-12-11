@@ -14,7 +14,7 @@ description: Meta-skill for creating, patching, and retiring Cursor skills and o
 ## When to activate
 
 - User asks to create or improve a Cursor skill or subagent.
-- After an epic/remainder `release-auditor` (or explicit «проведи retro»).
+- After an epic/remainder `acceptance-gate` (or explicit «проведи retro»).
 - User asks to find a legitimate external skill for Cursor agents.
 
 ## Must not
@@ -23,7 +23,7 @@ description: Meta-skill for creating, patching, and retiring Cursor skills and o
 - Self-approve and merge skill diffs without explicit user «делай» / «примени пункты …».
 - Copy skills from blogs, unverified marketplaces, or unlicensed gists.
 - Invent a new pipeline `domains[]` id unless the user explicitly asks.
-- Add a `figma-designer` triad role (single-entry design triad stands).
+- Add a `figma-designer` stage role (single-entry design stage stands).
 
 ## Approval protocol
 
@@ -62,22 +62,22 @@ When adapting an allowlisted skill: **port patterns**, do not paste verbatim if 
 | New skill | `.cursor/skills/<kebab-name>/SKILL.md` |
 | New on-demand agent | `.cursor/agents/<kebab-name>.md` (YAML `name` + `description`) |
 | Skill map | `docs/process/rules.md` |
-| Optional dispatch | `docs/process/config.yaml` → `orchestrator_optional_roles` |
+| Optional dispatch | `docs/process/config.yaml` → `optional_roles` |
 | Activation blurb | `AGENTS.md` → Skills Activation |
 | Retro | `docs/platform/skill-factory/retro-<module>-<YYYY-MM-DD>.md` (what failed, which skill/rule changes, evidence) |
 
 ## Retro after a cycle
 
-A **cycle** is: epic `release-auditor` → `approved`, or a named remainder/PR the user points at.
+A **cycle** is: epic `acceptance-gate` → `approved`, or a named remainder/PR the user points at.
 
 Template questions: which skill was skipped, which duplicated another, where citation theater happened, which allowlisted external skill would close a gap, 3–5 patches with P0/P1. **Do not apply** retro patches until the user picks items.
 
-Optional: `release-planner` may ask «skill-factory retro?» — skip unless the user says yes.
+Optional: `pipeline-orchestrator` may ask «skill-factory retro?» — skip unless the user says yes.
 
 ## Quality bar for new skills
 
 - YAML frontmatter `name` + `description` (when to activate, when to skip).
-- Target roles named (`design-auditor`, …).
+- Target roles named (`spec-gate`, …).
 - Must / Must not / Done when.
 - Canonical artifact paths under `docs/` or `.cursor/`.
 - Wire into `rules.md` skill map in the same change.
@@ -94,4 +94,4 @@ Optional: `release-planner` may ask «skill-factory retro?» — skip unless the
 ## Handoff
 
 - `handoff_to: user` (approval) then files.
-- Never `handoff_to` a triad auditor as if this were a domain stage.
+- Never `handoff_to` a stage gate as if this were a domain stage.

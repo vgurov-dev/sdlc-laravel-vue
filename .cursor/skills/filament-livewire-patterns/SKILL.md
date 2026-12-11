@@ -62,4 +62,4 @@ Apply to any change in `app/Filament/**`, the panel provider, admin theme or adm
 - **ADM-CARD:** view and edit share header actions (same order/labels); extras only Edit (view), Save/Restore (edit); one brand primary per mode.
 - **ADM-TYPE / ADM-CHROME:** one font family and type scale from the design system; `tabular-nums` for numbers; Title Case headers; tables fit or scroll (no chewed columns, no overlapping cells); every text column in `table-fixed` wraps.
 - **ADM-CMS-LIST:** sibling content resources share one list chrome helper, date format, title wrap and icon actions — start a new resource from an existing one.
-- Auditors: backend (LIFE/SEC), design + visual-qa (CHROME/TYPE/CMS-LIST), qa (redirect + sort tests, admin smoke).
+- Gates: backend (LIFE/SEC), design + visual-qa (CHROME/TYPE/CMS-LIST), qa (redirect + sort tests, admin smoke).

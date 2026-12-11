@@ -11,9 +11,9 @@ Apply during platform bootstrap, infrastructure planning or generation, staging 
 
 ## Roles
 
-- **Infrastructure planner:** defines secure platform scope, environment separation, and evidence expectations.
-- **Infrastructure generator:** implements reproducible platform configuration and staging delivery evidence.
-- **Infrastructure auditor:** rejects manual-only setup, secret leakage, and environment commingling.
+- **`infra-author`:** defines secure platform scope, environment separation, and evidence expectations.
+- **`infra-author`:** implements reproducible platform configuration and staging delivery evidence.
+- **`code-gate`:** rejects manual-only setup, secret leakage, and environment commingling.
 - **Security owner:** approves baseline exceptions and residual platform risk.
 
 ## Inputs
@@ -33,7 +33,7 @@ Core policy owns secure access, secret handling, environment isolation, and repr
 - Staging access, secrets, TLS, logging, and isolation evidence.
 - CI blocking-check verification evidence.
 - Non-production deploy, health, and smoke evidence when staging is in scope.
-- Auditor verdict with platform residual risks.
+- Gate verdict with platform residual risks.
 
 ## Must
 

@@ -12,14 +12,14 @@
 - Что делает система, для кого, ключевые сценарии (ссылки на FR / эпики).
 - Внешние системы и пользователи (C4 level 1).
 
-```mermaid
+`mermaid
 flowchart LR
   user[Пользователь] --> web[Laravel + Inertia/Vue]
   staff[Сотрудник] --> admin[Filament /admin]
   web --> db[(PostgreSQL)]
   admin --> db
   web --> queue[[Очередь]]
-```
+`
 
 ## 2. Компоненты (C4 level 2)
 

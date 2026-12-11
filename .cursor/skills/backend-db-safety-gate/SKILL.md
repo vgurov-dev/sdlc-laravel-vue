@@ -11,9 +11,9 @@ Activate when backend changes involve migrations, indexes, query shape, or DB co
 
 ## Target roles
 
-- `backend-generator`
-- `backend-auditor`
-- `runtime-auditor`
+- `backend-dev`
+- `code-gate`
+- `acceptance-gate`
 
 ## Workflow
 
@@ -44,7 +44,7 @@ Activate when backend changes involve migrations, indexes, query shape, or DB co
 
 - DB-impact note exists with risk + mitigation.
 - Index/query reasoning is explicit and tied to hot paths.
-- Auditor verdict confirms DB safety readiness.
+- Gate verdict confirms DB safety readiness.
 
 ## Borderline Cases
 

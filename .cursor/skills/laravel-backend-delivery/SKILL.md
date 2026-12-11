@@ -62,7 +62,7 @@ Do not write `src/routes/*.php` as a trigger — that glob includes `console.php
 A `.bru` without a README row (or the reverse) is incomplete. Do not treat PHPUnit as a substitute.
 
 Rule file: `.cursor/skills/laravel-best-practices/rules/bruno-sync.md`.  
-Auditor: `backend-auditor` fail-closes if a new/changed include-list route has no `.bru` **or** no README row.
+Gate: `code-gate` fail-closes if a new/changed include-list route has no `.bru` **or** no README row.
 
 ## Testing policy
 

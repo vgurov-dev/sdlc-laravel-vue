@@ -2,7 +2,7 @@
 
 Canonical poke collection: **`api/bruno/`** at the repository root.
 
-This is the living HTTP request set for developers and auditors. It is not a contract SSOT (contracts stay in `docs/modules/<module>/contracts/`) and not a test suite (PHPUnit stays in `src/tests/`).
+This is the living HTTP request set for developers and gates. It is not a contract SSOT (contracts stay in `docs/modules/<module>/contracts/`) and not a test suite (PHPUnit stays in `src/tests/`).
 
 Two artifacts must stay in lockstep:
 
@@ -13,12 +13,12 @@ Two artifacts must stay in lockstep:
 
 ## Planner (always)
 
-`backend-planner` writes a **Bruno** section in every plan (`docs/modules/<module>/increments/<NNN>/brief.md`, template `docs/templates/module/increments/001/brief.md`):
+`backend-dev` writes a **Bruno** section in every plan (`docs/modules/<module>/increments/<NNN>/brief.md`, template `docs/templates/module/increments/001/brief.md`):
 
 - Handles in scope → table of method / path / route / auth / `.bru` action / README action.
 - No HTTP handles → one explicit `n/a` row.
 
-Omitting the section is a planning defect. Generator then executes that table; auditor checks the result.
+Omitting the section is a planning defect. Generator then executes that table; gate checks the result.
 
 ## When you add or change a route
 
@@ -26,7 +26,7 @@ If the change introduces, renames, or removes an **app-owned HTTP handle**, upda
 
 1. Add, rename, or delete a `.bru` request whose URL path and method match the Laravel route.
 2. Set `docs { route: <name> }` to the **registered** Laravel name (`php artisan route:list` / Fortify registration). Do not invent names.
-3. Unnamed handles (today: `GET /up`): set `docs.route` **and** the README Route column to the token `none`. Auditors match these on **method + path**, not on a made-up name.
+3. Unnamed handles (today: `GET /up`): set `docs.route` **and** the README Route column to the token `none`. Gates match these on **method + path**, not on a made-up name.
 4. Add, rename, or delete the matching row in `api/bruno/README.md` (same method, path, route token, auth, short note).
 5. Keep folders by domain (`02-public`, `03-auth`, `04-account`, `05-api`, `06-admin`, …). Create a new folder only for a new domain.
 6. Use `{{baseUrl}}` and environment vars — never hardcode hosts or commit passwords.
@@ -54,9 +54,9 @@ Guest and auth variants of the same path are one request. Document auth in READM
 - Do not skip Bruno or the README because PHPUnit already covers the route. Tests prove behavior; Bruno + README are how humans find and poke the handle.
 - Do not invent paths that are not registered in Laravel.
 
-## Auditor pairing
+## Gate pairing
 
-`backend-auditor` fail-closes when the backend diff adds or changes an include-list handle and `api/bruno/` is missing the `.bru` **or** the README row.
+`code-gate` fail-closes when the backend diff adds or changes an include-list handle and `api/bruno/` is missing the `.bru` **or** the README row.
 
 Match rule:
 
