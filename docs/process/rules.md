@@ -28,6 +28,13 @@ Agent definitions: `.cursor/agents/<domain>-<role>.md` must match this file. Mod
 
 ---
 
+## Audit v2 — 3 gates (docflow v2)
+
+New increments: LLM audit runs as **3 gates** (Spec → Code → Acceptance), Release is deterministic
+(`validate-verdicts.py --release-ready`). Gate input = `git diff` + T0 script output, never prose dumps.
+Verdict → `increments/<NNN>/verdicts.yaml` (`validate-verdicts.py`). Domain auditor rules below = gate checklists.
+Details: `docs/process/audit-gates.md`, `docs/process/model-routing.yaml` (`gates`, `lanes`).
+
 ## Global — auditors
 
 1. Skill: `auditor-fail-closed`.

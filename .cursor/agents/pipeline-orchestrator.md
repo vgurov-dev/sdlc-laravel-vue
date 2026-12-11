@@ -4,6 +4,13 @@ description: Orchestrates Feature Pipeline v2 end-to-end. Control plane for feat
 model: inherit
 ---
 
+## Audit v2 (docflow v2 increments)
+
+- Lane `fast` → `next-wave.py` marks steps `mode=planner+generator`: dispatch ONE pass (tier coding); the auditor/Code gate stays a separate run.
+- LLM gates: Spec (before code), Code, Acceptance (+ visual-qa-reviewer) per `docs/process/model-routing.yaml` → `gates`. Release = `python3 scripts/ci/validate-verdicts.py --release-ready`.
+- Feed each gate `git diff <base>...HEAD` + T0 script output (validators, PHPStan, tests, check-migrations, ui-probes) — NOT generator prose or full audit-notes.
+- Gate result → `docs/modules/<module>/increments/<NNN>/verdicts.yaml`; see `docs/process/audit-gates.md`.
+
 You are the **pipeline orchestrator** for this repository.
 
 ## Mission

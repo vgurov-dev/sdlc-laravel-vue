@@ -132,6 +132,30 @@ LAYER1_PATHS: tuple[str, ...] = (
     "docs/infra/rollback-drill.md",
     "docs/infra/terraform-rf-guide.md",
     "scripts/ops/rollback-drill.sh",
+    # Docflow v2 cleanup — 3 гейта, verdicts, module docs, migrations, tiered routing
+    "docs/process/audit-gates.md",
+    "docs/process/docflow-v2.md",
+    "docs/process/schemas/verdicts.schema.json",
+    "scripts/ci/validate-verdicts.py",
+    "scripts/ci/test_validate_verdicts.py",
+    "scripts/ci/generate-module-docs.py",
+    "scripts/ci/test_generate_module_docs.py",
+    "scripts/ci/check-migrations.py",
+    "scripts/ci/test_check_migrations.py",
+    "docs/templates/module/spec.yaml",
+    "docs/templates/module/data-spec.yaml",
+    "docs/templates/module/design.md",
+    "docs/templates/module/decisions.md",
+    "docs/templates/module/increments/001/brief.md",
+    "docs/templates/module/increments/001/delta.yaml",
+    "docs/templates/module/increments/001/verdicts.yaml",
+    "templates/laravel-app/app/Support/Attributes/Implements.php",
+    "templates/laravel-app/app/Support/Attributes/Covers.php",
+    "templates/laravel-app/tsconfig.typecheck.json",
+    "templates/laravel-app/knip.json",
+    "templates/laravel-app/rector.php",
+    ".cursor/skills/redis-queues-and-cache/SKILL.md",
+    ".cursor/skills/filament-livewire-patterns/SKILL.md",
 )
 
 SELF_TESTS: tuple[str, ...] = (
@@ -146,6 +170,9 @@ SELF_TESTS: tuple[str, ...] = (
     "scripts/ci/test_check_model_routing.py",
     "scripts/ci/test_validate_traceability.py",
     "scripts/ci/test_check_coverage.py",
+    "scripts/ci/test_validate_verdicts.py",
+    "scripts/ci/test_generate_module_docs.py",
+    "scripts/ci/test_check_migrations.py",
 )
 
 

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "docs/process/schemas/verdicts.schema.json",
+  "title": "Increment gate verdicts (docflow v2)",
+  "description": "Документирующая схема; исполняемая проверка — scripts/ci/validate-verdicts.py (V1–V8 + --release-ready).",
+  "type": "object",
+  "required": ["version", "lane", "gates"],
+  "properties": {
+    "version": {"const": 1},
+    "increment": {"type": "string"},
+    "lane": {"enum": ["full", "fast"]},
+    "ui": {"type": "boolean"},
+    "spec_skipped_reason": {"type": "string"},
+    "gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["gate", "verdict", "sha", "checklists", "findings", "not_checked"],
+        "properties": {
+          "gate": {"enum": ["spec", "code", "acceptance"]},
+          "verdict": {"enum": ["approved", "rejected", "blocked"]},
+          "sha": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+          "inputs": {"type": "array", "items": {"enum": ["git_diff", "t0_outputs", "brief", "delta", "screenshots"]}},
+          "checklists": {"type": "array", "items": {"type": "string"}},
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "severity", "req", "where", "what", "fix"],
+              "properties": {
+                "id": {"type": "string"},
+                "severity": {"enum": ["P0", "P1", "P2", "P3"]},
+                "req": {"type": "string"},
+                "where": {"type": "string"},
+                "what": {"type": "string"},
+                "fix": {"type": "string"}
+              }
+            }
+          },
+          "not_checked": {"type": "array", "items": {"type": "string"}},
+          "visual": {
+            "type": "object",
+            "properties": {"verdict": {"enum": ["approved", "rejected"]}, "artifact": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}
