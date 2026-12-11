@@ -2,7 +2,7 @@
 
 > Файл генерируется: `python3 scripts/ci/token-baseline.py --write`. Не править вручную.  
 > Оценщик: **approx (ASCII/4 + non-ASCII/2)**. Это оценка, а не биллинг; важна динамика между PR.  
-> Fingerprint: `5fed3ecebcac`
+> Fingerprint: `4a978aeabe44`
 
 ## Итого
 
@@ -17,7 +17,7 @@
 | Тела агентов (по требованию, все вместе) | 16982 |
 | Тела SKILL.md (по требованию, все вместе) | 71275 |
 | Доп. файлы навыков (rules/, references) | 17173 |
-| Glob/requestable-правила, тела | 4585 |
+| Glob/requestable-правила, тела | 4600 |
 
 ## Правила `.cursor/rules`
 
@@ -33,7 +33,7 @@
 | `shell-scripts-durable.mdc` | glob | 499 |
 | `design-concept-compliance.mdc` | glob | 436 |
 | `tailwind-canonical-classes.mdc` | glob | 259 |
-| `model-routing.mdc` | glob | 155 |
+| `model-routing.mdc` | glob | 170 |
 
 ## Агенты `.cursor/agents`
 

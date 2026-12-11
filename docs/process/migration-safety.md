@@ -179,7 +179,7 @@ Self-test fixtures (inline strings, no files): every row of section 3 once faili
 
 CI step (reusable workflow, needs full history):
 ```yaml
-- uses: actions/checkout@<sha> # vX
+- uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
   with: { fetch-depth: 0 }
 - name: Migration safety gate
   working-directory: ${{ inputs.app_dir }}
