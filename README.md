@@ -15,6 +15,10 @@
   rules/         10 правил Cursor (.mdc): docker compose, deploy-local-first, shell-scripts-durable, ...
   skills/        63 навыка (SKILL.md): Laravel/Vue delivery, QA, security, design, infra, CI
   scripts/       ensure-docker.sh, install.sh, start.sh, prepare-env.sh  (окружение Cursor / Cloud Agent)
+                 next-wave.py  (детерминированный расчёт следующей волны конвейера)
+  hooks.json     хуки Cursor (работают и в cloud agents): якорь роли, guard'ы, stop-check
+  hooks/         sdlc_hooks.py + config.json (режимы, секреты, prod-хосты, якоря)
+  sandbox.json   sandbox терминала: workspace_readwrite, сеть deny + allowlist реестров
   mcp.json       MCP: Laravel Boost + Playwright (без секретов)
   environment.json   конфигурация окружения Cursor (порты app 8080, vite 5173)
 .github/workflows/
@@ -22,6 +26,8 @@
   reusable-php-quality.yml     workflow_call: Pint, PHPStan, PHPUnit, composer audit
   reusable-frontend-quality.yml  workflow_call: ESLint, Vite build, (опц.) тесты
   pr-report-comments.yml       комментарии к PR по секциям отчёта закрытия
+  security.yml / reusable-gitleaks.yml   сканирование секретов gitleaks (.gitleaks.toml)
+  dependabot.yml (в .github/)  обновление закреплённых по SHA actions
 docs/
   process/       SSOT процесса: config.yaml (lanes, hard gates), pipeline.md, rules.md, glossary.md,
                  context-map.md, traceability.md, handoff-to-dev.md, infrastructure-triad.md,
@@ -73,6 +79,9 @@ CI проверяет то, что агенты обязаны были сдел
 | `project-profile-lint` | схема `project-profile.yaml` (no-op без файла) | `scripts/ci/project-profile-lint.py` |
 | `compose-config` | `docker compose config` для `docker-compose*.yml` (no-op без файлов) | — |
 | `shell-lint` | shellcheck для `scripts/` и `.cursor/scripts/` | `scripts/ci/lint-shell-scripts.sh` |
+| `pipeline-auditors` (шаг) | содержание отчётов аудиторов: нет approved без доказательств | `scripts/ci/validate-audit-reports.py` |
+| `process-kit` (шаги) | actions закреплены по SHA; бюджет токенов (warning); self-tests хуков и `next-wave.py` | `check-actions-pinned.py`, `token-baseline.py --check` |
+| `security` (`security.yml`) | секреты в PR/истории | `reusable-gitleaks.yml`, `.gitleaks.toml` |
 | `visual-screenshots` (опц.) | визуальные базлайны; включается `vars.ENABLE_VISUAL_SCREENSHOTS=true` | `scripts/ci/check-visual-baselines-present.sh` |
 
 `pr-report-comments.yml` публикует в PR отдельные комментарии по секциям отчёта закрытия (`docs/templates/release-planner/plan-pr-dev-closure.md`) — маркеры `sdlc-pr-report`.
@@ -192,6 +201,15 @@ Filament-админка (`docs/process/admin-panel-screens.md`, правила A
 **Намеренно не перенесено:** `automation/aidewf.py` (CLI на 2500 строк: init/generate/sync/check) и `skillfactory/` — это инструментарий другой архитектуры (вендоринг + генерация скиллов + adapters), дублирует валидаторы кита; `adapters/` (Claude/Opencode); `schemas/` `state/event/manifest/lock/installation-state/project-profile` (привязаны к CLI и модели client/deployment-инстансов); `modules/traceability` (упрощённая матрица — в ките более полная реализация `traceability.md` + `validate-traceability.py`); `onboarding/MIGRATION_FROM_RIVPROJECT.md`, `UPGRADE.md`, `adapters/reference/riv` (специфика миграции). Доменная модель AIDevWorkflow (`client`/`deployment`/`workflow`/`final_audit` как волны и instance-state) в `config.yaml` кита **не** вносилась — это потребовало бы переписать валидаторы; идеи доступны как опциональные модули.
 
 ---
+
+## Хуки, guard'ы и валидаторы (этап 0)
+
+Дисциплину агентов дополняют проверки, которые не зависят от «памяти» модели. Подробно: [`docs/process/hooks-and-guards.md`](docs/process/hooks-and-guards.md).
+
+- **Хуки Cursor** (`.cursor/hooks.json` → `.cursor/hooks/sdlc_hooks.py`) работают в локальном Cursor **и в cloud agents** (там запускаются только command-хуки проекта; `sessionStart/sessionEnd`, MCP- и prompt-хуки недоступны и не используются). Якорь роли «ты оркестратор — делегируй, не пиши код» вставляется через `postToolUse.additional_context` (контракт Cursor не даёт делать это в `beforeSubmitPrompt`/`subagentStart`): на первом вызове хода, после `preCompact` и каждые 25 вызовов. `stop` требует, чтобы `state.yaml` и `events.log` эпика были обновлены в этом ходе, иначе автоматически уходит follow-up; `subagentStop` не принимает пустой отчёт аудитора; `beforeShellExecution`/`beforeReadFile` блокируют опасные команды, секреты, prod-хосты и push в защищённые ветки (агенты работают только с dev).
+- **`.cursor/scripts/next-wave.py --epic <epic>`** — следующая волна из `config.yaml` + `state.yaml` + `events.log` (lane, порядок, `parallel_with`, hard-gates, ремедиация после `rejected`, решения по scope, дрейф `current_stage`).
+- **`scripts/ci/validate-audit-reports.py`** — `approved` без конкретных доказательств, с неоценёнными строками чек-листа, без выполненных команд или с «нулём findings без checklist» — ошибка CI.
+- **gitleaks** (`security.yml`, `.gitleaks.toml`, pre-commit-хук), **pin actions по SHA** (`check-actions-pinned.py`, Dependabot), **`.cursor/sandbox.json`** (для cloud agents egress настраивается в дашборде — см. документ), **бюджет токенов** ([`docs/process/token-baseline.md`](docs/process/token-baseline.md), `scripts/ci/token-baseline.py`).
 
 ## Валидация кита
 

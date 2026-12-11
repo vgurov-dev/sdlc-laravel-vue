@@ -1,0 +1,33 @@
+# Example caller: проверки безопасности без paths-ignore (секреты бывают и в docs/**, *.md, .cursor/**).
+# gitleaks: PR -> только коммиты PR; push/cron -> вся история.
+# Добавляйте сюда дальше: Trivy / OpenGrep / ZAP (см. план этапа 1), не смешивайте с ci.yml.
+
+name: Security
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+  push:
+    branches:
+      - main
+      - dev
+  schedule:
+    - cron: '17 3 * * 1'   # понедельник 03:17 UTC — полный прогон истории
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Secrets scan
+    uses: ./.github/workflows/reusable-gitleaks.yml
+    with:
+      mode: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+      base_ref: ${{ github.base_ref || 'main' }}

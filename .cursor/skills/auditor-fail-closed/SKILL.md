@@ -33,6 +33,7 @@ Use only these three values in audit notes and `events.log` (`verdict=…`).
 
 ## Must
 
+- Before the verdict run `python3 scripts/ci/validate-audit-reports.py --file <audit-notes.md> --stage <domain>`; CI and the `subagentStop` hook reject hollow approvals (no evidence rows, unscored checklist/ID rows, no commands run, unchecked required items).
 - Reference concrete evidence paths on every `approved`.
 - List remediation checklist on every `rejected` or `blocked`.
 - Keep audit notes and handoff YAML consistent.

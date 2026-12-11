@@ -1,0 +1,89 @@
+# Reusable workflow: сканирование секретов gitleaks.
+#
+# Бинарник gitleaks скачивается с GitHub Releases и проверяется по закреплённой SHA-256
+# (вместо gitleaks-action: не нужна лицензия для организаций и нет стороннего кода в цепочке).
+# Режимы:
+#   pr   — только коммиты PR (origin/<base>..HEAD); нужен fetch-depth: 0
+#   full — вся история репозитория (push в основную ветку, ночной прогон)
+# Отчёт (с редактированием значений секретов) прикладывается артефактом при находках.
+#
+# Использование:
+#   gitleaks:
+#     uses: ./.github/workflows/reusable-gitleaks.yml
+#     with:
+#       mode: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+#       base_ref: ${{ github.base_ref }}
+
+name: Reusable gitleaks
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: 'pr | full'
+        type: string
+        default: full
+      base_ref:
+        description: 'Base branch name for mode=pr (e.g. main)'
+        type: string
+        default: main
+      config_path:
+        type: string
+        default: .gitleaks.toml
+      gitleaks_version:
+        description: 'Must match gitleaks_sha256'
+        type: string
+        default: '8.30.1'
+      gitleaks_sha256:
+        description: 'SHA-256 of gitleaks_<version>_linux_x64.tar.gz'
+        type: string
+        default: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Secrets scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks (checksum-verified)
+        env:
+          GL_VERSION: ${{ inputs.gitleaks_version }}
+          GL_SHA256: ${{ inputs.gitleaks_sha256 }}
+        run: |
+          set -euo pipefail
+          tarball="gitleaks_${GL_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${tarball}" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VERSION}/${tarball}"
+          echo "${GL_SHA256}  ${RUNNER_TEMP}/${tarball}" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/gitleaks-bin"
+          tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}/gitleaks-bin" gitleaks
+          echo "${RUNNER_TEMP}/gitleaks-bin" >> "$GITHUB_PATH"
+
+      - name: Scan
+        env:
+          MODE: ${{ inputs.mode }}
+          BASE_REF: ${{ inputs.base_ref }}
+          CONFIG: ${{ inputs.config_path }}
+        run: |
+          set -euo pipefail
+          args=(git --config "$CONFIG" --redact --verbose --report-format json --report-path "${RUNNER_TEMP}/gitleaks-report.json")
+          if [ "$MODE" = "pr" ]; then
+            git fetch --no-tags origin "${BASE_REF}"
+            args+=(--log-opts="origin/${BASE_REF}..HEAD")
+          fi
+          gitleaks "${args[@]}" .
+
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gitleaks-report
+          path: ${{ runner.temp }}/gitleaks-report.json
+          if-no-files-found: ignore

@@ -1,0 +1,26 @@
+# gitleaks: конфигурация сканирования секретов (CI: .github/workflows/reusable-gitleaks.yml,
+# локально: pre-commit, см. docs/process/hooks-and-guards.md).
+# Расширяем штатный набор правил и добавляем allowlist ТОЛЬКО для заведомых плейсхолдеров.
+title = "sdlc-laravel-vue gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Шаблоны, примеры и плейсхолдеры (не настоящие секреты)"
+paths = [
+  '''(^|/)\.env\.(example|sample|dist|testing)$''',
+  '''(^|/)[^/]*\.example(\.[a-z]+)?$''',
+  '''(^|/)tests?/(fixtures|stubs)/''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)composer\.lock$''',
+  '''(^|/)\.gitleaks\.toml$''',
+]
+regexes = [
+  '''<[A-Za-z0-9_ .-]{2,40}>''',                       # <project-name>, <secret>
+  '''(?i)(change[-_ ]?me|changeme|your[-_ ]?(token|key|secret|password)|replace[-_ ]?me)''',
+  '''(?i)(example|dummy|placeholder|not[-_ ]a[-_ ]secret)''',
+  '''x{6,}|\*{6,}''',
+  '''sk_live_abc123''',                                   # учебный антипример в laravel-best-practices
+]
+stopwords = ["example", "placeholder", "changeme"]

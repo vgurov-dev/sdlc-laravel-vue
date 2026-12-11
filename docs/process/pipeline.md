@@ -48,7 +48,7 @@ Stage order and lane matrix: **`config.yaml`**. Terms: **`glossary.md`**.
 
 | Duty | Rule |
 | --- | --- |
-| Epic state | Only this role advances `current_stage`; appends `events.log`. |
+| Epic state | Only this role advances `current_stage`; appends `events.log`. Next wave: `python3 .cursor/scripts/next-wave.py --epic <epic>` (deterministic, from `config.yaml` + `state.yaml` + `events.log`). |
 | GitHub **orchestrator** queue | Issues labeled `orchestrator`. **Chunk** the queue — one cone / related set per wave. Do **not** dump all issues at once. |
 | Daily report | On **orchestrator-labeled feature PRs** only: essence, gaps, QA completeness, agent learnings. Other PRs are out of scope. |
 | GitHub status | Issues have **no Status field**. In Progress = a **comment on the issue**, not a Projects board column. |

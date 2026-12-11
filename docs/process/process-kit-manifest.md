@@ -27,6 +27,11 @@
 | `scripts/ci/validate-pipeline-auditors.py` + test | process CI gate |
 | `scripts/ci/project-profile-lint.py` + test | profile schema gate |
 | `scripts/ci/validate-process-kit.py` + test | Layer 1 completeness |
+| `scripts/ci/validate-audit-reports.py` + test | гейт против пустых/формальных аудитов |
+| `.cursor/hooks.json`, `.cursor/hooks/{sdlc_hooks.py,config.json}`, `.cursor/sandbox.json` | хуки оркестратора, guard'ы shell/secrets/prod, sandbox (см. `hooks-and-guards.md`) |
+| `.cursor/scripts/next-wave.py` + `scripts/ci/test_next_wave.py` | детерминированный расчёт следующей волны |
+| `.gitleaks.toml`, `.github/workflows/reusable-gitleaks.yml` | сканирование секретов |
+| `scripts/ci/check-actions-pinned.py`, `scripts/ci/token-baseline.py`, `docs/process/token-{baseline.md,budget.json}` | pin actions по SHA; бюджет контекста |
 | `project-profile.yaml` (kit ships `project-profile.example.yaml` — copy and fill) | instance profile (Layer 2 template source) |
 
 ### Layer 2 — Parameterized (copy + fill `project-profile.yaml`)
@@ -98,7 +103,7 @@ Guard — job stays green no-op until code exists:
 - id: detect
   run: echo "has_php=$([ -f src/composer.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 - if: steps.detect.outputs.has_php == 'true'
-  uses: shivammathur/setup-php@v2
+  uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
   # ...
 - if: steps.detect.outputs.has_php != 'true'
   run: echo "No PHP app yet — skipping (bootstrap phase)"
